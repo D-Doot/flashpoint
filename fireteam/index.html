@@ -26,6 +26,9 @@
 --ink:#e8ecdf;--mute:#a3ad97;--line:#3a4334;
 --olive:#4f5b2c;--acc:#3ec7f2;--accInk:#06202b;
 --bad:#ff6b5e;--warn:#f2b84b;--ok:#7fd28a}
+/* fallback for browsers without the light-dark colour function (Chrome before 123, e.g. Android 7 tablets): use the dark palette */
+@supports not (color:#fff){:root{color-scheme:dark;--bg:#161a14;--panel:#20261d;--panel2:#2a3126;--ink:#e8ecdf;--mute:#a3ad97;--line:#3a4334;--olive:#4f5b2c;--acc:#3ec7f2;--accInk:#06202b;--bad:#ff6b5e;--warn:#f2b84b;--ok:#7fd28a;}}
+
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
