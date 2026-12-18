@@ -406,7 +406,7 @@ function openDraft(s){let d=JSON.parse(JSON.stringify(s));if(!d.custom){d.id=uid
 function renderBuilder(){
  if(!S.draft){S.draft=template();saveDraft()}
  const d=S.draft,g=d.grid,hasImg=!!(d.map&&d.map.img);
- const tools=[['red','Red deploy'],['blue','Blue deploy'],['zone','Zone'],['blast','Hazard'],['hl','Highlight'],['clear','Clear fill'],['Rr','Red respawn'],['Rb','Blue respawn'],['lv+','Raise level'],['lv-','Lower level'],['wk','Walkway'],['hw','Half-cube wall'],['br','Barrier'],['ht','Hatch'],...Object.keys(TOK).filter(k=>!k.startsWith('MC')).map(k=>['t:'+k,k]),['mc','Man Cannon'],['erase','Erase']];
+ const tools=[['red','Red deploy'],['blue','Blue deploy'],['zone','Zone'],['blast','Hazard'],['hl','Highlight'],['Rr','Red respawn'],['Rb','Blue respawn'],['lv+','Raise level'],['lv-','Lower level'],['wk','Walkway'],['hw','Half-cube wall'],['br','Barrier'],['ht','Hatch'],...Object.keys(TOK).filter(k=>!k.startsWith('MC')).map(k=>['t:'+k,k]),['mc','Man Cannon'],['erase','Erase']];
  $('#main').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row">
   <button class="btn pri" id="bSave">Save scenario</button><button class="btn" id="bNew">New blank</button>
   <select id="bOpen" style="width:auto" aria-label="Open a saved scenario"><option value="">Open saved…</option>${S.custom.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>
@@ -438,7 +438,7 @@ function renderBuilder(){
    <label class="row">Token text/VP <input type="text" id="ttxt" value="${esc(S.tokText)}" style="width:80px;min-height:36px"></label>
    <button class="btn sm" id="gClear">Clear map</button></div>
   <div style="margin-top:8px" id="gbox">${gridSVG(g,true)}</div>
-  <p class="small mute">Drag to paint fills. Click a cube to place or swap a token. Raise level adds a building storey (L2 is the roof of a 1-cube building; objectives and markers on a building go on its highest level). Walkway, Half-cube wall, Barrier and Hatch toggle on and off. Respawn markers go in the dashed slots around the edge: pick Red respawn or Blue respawn and click a slot. Click a marker again with the same colour to remove it, or use Erase on it. A respawning model enters the cube next to the marker on level 1.</p>
+  <p class="small mute">Drag to paint fills. Erase (tap or drag) clears everything in a cube: fill, zone, token and terrain, and removes Respawn markers on the edge. Click a cube to place or swap a token. Raise level adds a building storey (L2 is the roof of a 1-cube building; objectives and markers on a building go on its highest level). Walkway, Half-cube wall, Barrier and Hatch toggle on and off. Respawn markers go in the dashed slots around the edge: pick Red respawn or Blue respawn and click a slot. Click a marker again with the same colour to remove it, or use Erase on it. A respawning model enters the cube next to the marker on level 1.</p>
   <div class="fld"><label for="f-cap">Map key</label><input type="text" id="f-cap" value="${esc(d.mapCaption||'')}" placeholder="e.g. W marks a Weapon Drop Marker cube."></div>
   ${hasImg?`<details><summary>Original map for reference</summary><img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px"></details>`:''}`}
   </div>
@@ -502,12 +502,12 @@ function bindBuilder(){const d=S.draft,g=d.grid;
    else if(t==='clear'){delete c.f;delete c.z}
    else if(t==='lv+'||t==='lv-'){if(!first)return;const v=(c.lv||0)+(t==='lv+'?1:-1);if(v>0)c.lv=Math.min(5,v);else delete c.lv}
    else if(['wk','hw','br','ht'].includes(t)){if(!first)return;if(c[t])delete c[t];else c[t]=1}
-   else if(t==='erase'){if(!first)return;delete c.t;delete c.c;delete c.v}
+   else if(t==='erase'){if(!Object.keys(c).length){delete g.cells[k];return}delete g.cells[k];return true}
    else if(t.startsWith('t:')||t==='mc'){if(!first)return;if(t==='mc'&&!S.mcDir){toast('Pick a Man Cannon direction first.');return}const tk=t==='mc'?'MC'+S.mcDir:t.slice(2);if(c.t===tk&&(c.c||'')===S.tokCol&&(c.v||'')===((tk==='VP'||tk==='TXT')?S.tokText:'')){delete c.t;delete c.c;delete c.v}else{c.t=tk;c.c=S.tokCol;if(tk==='VP'||tk==='TXT')c.v=S.tokText;else delete c.v}}
    else{if(!Object.keys(c).length)delete g.cells[k];return}
    if(!Object.keys(c).length)delete g.cells[k];return true};
   const redraw=()=>{gb.innerHTML=gridSVG(g,true)};
-  gb.onpointerdown=e=>{painting=['red','blue','zone','blast','hl','clear'].includes(S.tool);if(apply(e.target,true)){saveDraft();redraw();if(!painting)upd()}};
+  gb.onpointerdown=e=>{painting=['red','blue','zone','blast','hl','clear','erase'].includes(S.tool);if(apply(e.target,true)){saveDraft();redraw();if(!painting)upd()}};
   gb.onpointermove=e=>{if(!painting||!(e.buttons&1))return;const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.dataset&&el.dataset.c&&apply(el,false)){saveDraft();redraw()}};
   window.onpointerup=()=>{if(painting){painting=false;upd()}};
  }
