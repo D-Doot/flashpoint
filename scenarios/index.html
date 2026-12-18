@@ -176,7 +176,7 @@ function md(src){
 
 /* ---------- map drawing (custom grid maps) ---------- */
 const U=40;
-const TOK={W:'Weapon drop',B:'Bomb',F:'Flag',O:'Objective',S:'Power Seed',PS:'Seed station',ES:'Extraction site',X:'Zone mark',GEN:'Generator',VP:'VP marker',MCR:'Man Cannon',MCL:'Man Cannon',MCU:'Man Cannon',MCD:'Man Cannon',MCUR:'Man Cannon',MCDR:'Man Cannon',MCDL:'Man Cannon',MCUL:'Man Cannon',TXT:'Text label'};
+const TOK={W:'Weapon Drop marker',B:'Bomb',F:'Flag',O:'Objective (Oddball or VP objective)',S:'Power Seed',PS:'Power Seed Station',ES:'Extraction site',X:'Zone to secure',GEN:'Generator',VP:'Victory Point marker (value from Token text)',MCR:'Man Cannon',MCL:'Man Cannon',MCU:'Man Cannon',MCD:'Man Cannon',MCUR:'Man Cannon',MCDR:'Man Cannon',MCDL:'Man Cannon',MCUL:'Man Cannon',TXT:'Custom text label (from Token text)'};
 function blankGrid(w,h){return{w,h,cells:{},edges:{}}}
 function gridSVG(g,edit){
  const W=(g.w+2)*U,H=(g.h+2)*U;let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scenario map, ${g.w} by ${g.h} cubes" ${edit?'id="gsvg"':''}>`;
@@ -427,7 +427,8 @@ function renderBuilder(){
   <div class="panel pad editor">
   ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
   ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
-  <div class="pal" role="toolbar" aria-label="Map tools">${tools.map(t=>`<button data-tool="${t[0]}" aria-pressed="${S.tool===t[0]}">${esc(t[1])}</button>`).join('')}</div>
+  <div class="pal" role="toolbar" aria-label="Map tools">${tools.map(t=>`<button data-tool="${t[0]}" aria-pressed="${S.tool===t[0]}" title="${esc(t[0].startsWith('t:')?TOK[t[0].slice(2)]:t[1])}">${esc(t[1])}</button>`).join('')}</div>
+  <details style="margin:0 0 8px" open><summary>Token key</summary><div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px">${Object.keys(TOK).filter(k=>!k.startsWith('MC')).map(k=>`<div><b>${esc(k)}</b> ${esc(TOK[k])}</div>`).join('')}<div><b>R</b> Respawn marker (board edge)</div><div><b>L2, L3…</b> Building roof level</div></div></details>
   <div id="mcPick" class="row small" style="margin:0 0 8px;${S.tool==='mc'?'':'display:none'}"><span>Man Cannon direction:</span>
    <div style="display:grid;grid-template-columns:repeat(3,40px);gap:3px" role="group" aria-label="Man Cannon direction">${MCD.map(d=>d?`<button class="btn sm" style="min-width:0;padding:0;font-size:18px;${S.mcDir===d[0]?'background:var(--acc);color:var(--accInk);border-color:var(--acc)':''}" data-mc="${d[0]}" aria-pressed="${S.mcDir===d[0]}" aria-label="${d[2]}">${d[1]}</button>`:'<span></span>').join('')}</div>
    <span class="mute">${S.mcDir?'Tap a cube to place it.':'Pick a direction, then tap a cube.'}</span></div>
