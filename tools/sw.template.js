@@ -21,7 +21,8 @@ self.addEventListener('install',e=>{
     const post=async m=>{for(const cl of await self.clients.matchAll({includeUncontrolled:true}))cl.postMessage(m)};
     const queue=[...todo];
     const worker=async()=>{while(queue.length){const u=queue.shift();
-      const r=await fetch(u,{cache:'reload'});if(!r.ok)throw new Error(u+' '+r.status);
+      let r=null;for(let a=0;a<3&&!(r&&r.ok);a++){if(a)await new Promise(z=>setTimeout(z,1500*a));try{r=await fetch(u,{cache:'reload'})}catch(err){r=null}}
+      if(!r||!r.ok)throw new Error('Could not download '+u);
       await c.put(u,r);done++;if(done%10===0||done===todo.length)post({type:'fp-progress',done,total:todo.length})}};
     await Promise.all([worker(),worker(),worker(),worker()]);
     await c.put(META,new Response(JSON.stringify(FILES),{headers:{'Content-Type':'application/json'}}));

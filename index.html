@@ -77,7 +77,10 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};
     if(m.type==='fp-progress'){if(m.done>=m.total){ready()}else{pg.hidden=false;pg.max=m.total;pg.value=m.done;st.textContent='Saving for offline use: '+m.done+' of '+m.total+' files…'}}
     if(m.type==='fp-version')ready(m.version)});
+  const failed=()=>{st.innerHTML='Could not finish saving for offline use. Check your connection, then <a href="" onclick="location.reload();return false">try again</a>.';pg.hidden=true};
   navigator.serviceWorker.register('sw.js').then(async reg=>{
+    const watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='redundant'&&!navigator.serviceWorker.controller)failed()});
+    watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
     if(navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage('fp-version')}
     else{st.textContent='Saving for offline use…';await navigator.serviceWorker.ready;ready()}
   }).catch(()=>{st.textContent='Offline storage is not available in this browser.'});
