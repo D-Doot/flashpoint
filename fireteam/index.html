@@ -40,6 +40,7 @@ button{cursor:pointer}
 .hdr .in{max-width:1240px;margin:0 auto}
 .hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .hact{display:flex;gap:8px;align-items:flex-start;padding-top:6px}
+.hb#lockLay{white-space:nowrap}.hb[aria-pressed=true]{background:#5a4a12;border-color:#d9a441}
 .hb{min-height:44px;padding:6px 16px;border-radius:6px;border:1px solid #9aa874;background:#2c3418;color:#f1f4e8;font:600 16px Saira,sans-serif;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px}
 .hb:hover{background:#3a4520}.ld>summary::-webkit-details-marker{display:none}
 .ld{position:relative}.ldp{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(420px,90vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 8px 24px #0005}
@@ -252,6 +253,8 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 #pv.show{display:block}
 #tv{display:none;position:fixed;inset:0;z-index:60;background:#111410;color:#e9ece4;overflow:auto;padding:0 14px 24px}
 #tv.show{display:block}
+/* full screen: hide the Card size / New turn / New game / Team / One unit / Full screen / Close bar (Josh) */
+#tv.fs .tvb{display:none}.tvt .fsx{display:none}#tv.fs .tvt .fsx{display:inline-block;vertical-align:middle;margin-left:12px;min-height:34px;padding:2px 12px;border:1px solid #5a6650;border-radius:6px;background:#1c2219;color:#c9d1c0;font:600 14px Saira,sans-serif;cursor:pointer}
 .tvbar{position:sticky;top:0;z-index:2;background:#111410ee;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 0}
 .tvt .turn{display:inline-block;background:#5b6b3a;color:#fff;border-radius:6px;padding:2px 12px;margin-right:12px;font-family:"Saira Condensed",Saira,sans-serif;font-weight:800;font-size:24px;vertical-align:middle}.tvt .turn.rsT{background:#7a2a22;font-size:20px;padding:3px 10px}
 .tvt .nxt{display:inline-block;vertical-align:middle;margin-right:12px;min-height:38px;padding:2px 14px;border:1px solid #2fbf4a;border-radius:6px;background:#17261a;color:#e9ece4;font:800 20px "Saira Condensed",Saira,sans-serif;cursor:pointer}
@@ -349,7 +352,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 <header class="hdr"><div class="in">
 <div class="hrow"><div><h1>Flashpoint fireteam builder</h1>
 <p>Set a point limit, pick a faction, then add units and kit them out. The total updates as you go.</p></div>
-<div class="hact"><button class="hb" id="save">Save</button><button class="hb" id="newft">New</button><button class="hb" id="sharebtn">Share</button>
+<div class="hact"><button class="hb" id="save">Save</button><button class="hb" id="newft">New</button><button class="hb" id="sharebtn">Share</button><button class="hb" id="lockLay" aria-pressed="false" title="Stop cards in the fireteam trays from being dragged">Lock layout</button>
 <details class="ld" id="ldBox"><summary class="hb">Load <span aria-hidden="true">▾</span></summary><div class="ldp"><div class="ldh">Saved in this browser</div><div class="saved" id="saved"></div></div></details></div></div>
 <div class="setup">
  <div><label for="fname">Fireteam name</label><input id="fname" placeholder="Unnamed fireteam" autocomplete="off"></div>
@@ -415,7 +418,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 <footer id="foot"></footer>
 
 <div class="panel pop" id="pop" role="dialog" aria-live="polite"><button aria-label="Close" id="popX">×</button><h4></h4><p></p></div>
-<div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><button class="nxt" id="tvTurn2" type="button" title="Start the next turn (tap twice)">Next turn</button><b id="tvName"></b><span id="tvMeta"></span></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
+<div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><button class="nxt" id="tvTurn2" type="button" title="Start the next turn (tap twice)">Next turn</button><b id="tvName"></b><span id="tvMeta"></span><button class="fsx" id="tvFsX" type="button" title="Leave full screen and show the menu again">Exit full screen</button></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
 <div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div><button class="btn pri lbadd" id="lbAddB" type="button" hidden>+ Add to fireteam</button><div id="lbMsg" class="lbmsg" hidden role="status"></div></div>
 <div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
 <div class="dlg" id="shp" role="dialog" aria-label="Share this fireteam" hidden><div class="pkin" id="shpIn"></div></div>
@@ -2844,7 +2847,7 @@ function tray(u,m,i){const cs=trayCards(u,m);if(!cs.length)return '';
  const sel=selCard&&selCard[0]===i?selCard[1]:null;
  return `<div class="tray-wrap"><div class="tray" data-tray="${i}" data-h="${H.toFixed(3)}" style="height:${(H*60).toFixed(0)}px">${cs.map(([k,t,src,name])=>{const p=pos(m,k);
   return `<button class="c${sel===k?' sel':''}" data-tc="${i}:${k}" title="${esc(name)}" aria-label="${esc(name)} card" data-box="${p[0]},${p[1]},${SZ[t][0]},${SZ[t][1]}" style="z-index:${zOf(k,p[2])}"><img loading="lazy" src="${esc(src)}" alt="" draggable="false"></button>`}).join('')}</div>
-  <div class="tbar">${sel?`<span>${esc((cs.find(c=>c[0]===sel)||[])[3]||'')}</span><button data-tz="${i}:${sel}:front">Bring to front</button><button data-tz="${i}:${sel}:back">Send to back</button><button data-card="${esc((cs.find(c=>c[0]===sel)||[])[2]||'')}">Full size</button>`:'<span>Drag cards to arrange. Tap a card to lift it to the top and restack it.</span>'}${m.lay?`<button data-tsave="${i}">Save as default layout</button><button data-treset="${i}">Reset layout</button>`:''}${prefs.layout&&!m.lay?`<button data-tforget>Restore original default</button>`:''}<button data-thide="${i}">Hide cards</button></div></div>`}
+  <div class="tbar">${prefs.lockLay?`<span>Layout locked. Double-click a card for full size.</span>`:sel?`<span>${esc((cs.find(c=>c[0]===sel)||[])[3]||'')}</span><button data-tz="${i}:${sel}:front">Bring to front</button><button data-tz="${i}:${sel}:back">Send to back</button><button data-card="${esc((cs.find(c=>c[0]===sel)||[])[2]||'')}">Full size</button>`:'<span>Drag cards to arrange. Tap a card to lift it to the top and restack it.</span>'}${prefs.lockLay?'':m.lay?`<button data-tsave="${i}">Save as default layout</button><button data-treset="${i}">Reset layout</button>`:''}${!prefs.lockLay&&prefs.layout&&!m.lay?`<button data-tforget>Restore original default</button>`:''}<button data-thide="${i}">Hide cards</button></div></div>`}
 function layoutTrays(){for(const tr of document.querySelectorAll('.tray[data-h]')){const fixed=+tr.dataset.ppi||0;if(fixed)tr.style.width=(+tr.dataset.w*fixed)+'px';const ppi=fixed||tr.clientWidth/TW;if(!ppi)continue;
  tr.style.height=(+tr.dataset.h*ppi)+'px';
  for(const c of tr.querySelectorAll('[data-box]')){const[x,y,w,h]=c.dataset.box.split(',').map(Number);
@@ -3071,7 +3074,7 @@ $('#team').addEventListener('pointerdown',e=>{const c=e.target.closest('[data-tc
  const tr=c.parentElement,r=tr.getBoundingClientRect(),[i,k]=c.dataset.tc.split(':');
  drag={c,i:+i,k,r,sx:e.clientX,sy:e.clientY,l:c.offsetLeft,t:c.offsetTop,moved:false};c.setPointerCapture(e.pointerId);c.classList.add('drag')});
 $('#team').addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
- if(!drag.moved&&Math.hypot(dx,dy)<5)return;drag.moved=true;
+ if(prefs.lockLay||!drag.moved&&Math.hypot(dx,dy)<5)return;drag.moved=true;
  const W_=drag.r.width,H_=drag.r.height,cw=drag.c.offsetWidth,ch=drag.c.offsetHeight;
  drag.nl=Math.max(-cw*0.6,Math.min(W_-cw*0.4,drag.l+dx));drag.nt=Math.max(0,Math.min(H_-ch*0.4,drag.t+dy));
  drag.c.style.left=drag.nl+'px';drag.c.style.top=drag.nt+'px'});
@@ -3079,7 +3082,7 @@ let lastTap=null;
 function endDrag(e){if(!drag)return;const d=drag;drag=null;d.c.classList.remove('drag');
  if(!d.moved){const now=Date.now(),key=d.i+':'+d.k;
   if(lastTap&&lastTap.key===key&&now-lastTap.t<450){lastTap=null;const im=d.c.querySelector('img');if(im)showCard(im.getAttribute('src'));return}
-  lastTap={key,t:now};selCard=selCard&&selCard[0]===d.i&&selCard[1]===d.k?null:[d.i,d.k];renderTeam();return}
+  lastTap={key,t:now};if(prefs.lockLay)return;selCard=selCard&&selCard[0]===d.i&&selCard[1]===d.k?null:[d.i,d.k];renderTeam();return}
  const m=S.units[d.i],u=unitDef(m.unit);let H=0;trayCards(u,m).forEach(([k,t])=>{const p=pos(m,k);H=Math.max(H,p[1]+SZ[t][1])});H+=0.1;
  const ppi=d.r.width/TW,z=pos(m,d.k)[2];
  commit(()=>{m.lay=Object.assign({},m.lay||{});trayCards(u,m).forEach(([k])=>{if(!m.lay[k])m.lay[k]=[...defPos(k,m)]});m.lay[d.k]=[+(d.nl/ppi).toFixed(2),+(d.nt/ppi).toFixed(2),z]})}
@@ -3139,7 +3142,7 @@ function renderPK(){const m=S.units.find(x=>x.uid===pkU);if(!m){$('#pk').hidden=
  kit.g.forEach((g,k)=>{if(g&&G(g))car+=row('Grenade',G(g),'g'+k,kit.f['g'+k])});kit.i.forEach((g,k)=>{if(g&&I(g))car+=row('Item',I(g),'i'+k,kit.f['i'+k])});
  const ob=kit.o&&OB(kit.o);if(ob)car+=`<div class="pkr"><span>Objective: <b>${esc(ob.name)}</b><small style="color:#d9a441">${ob.slot?'uses the '+ob.slot+' slot':'objective'}</small></span><button data-dropobj>Drop</button></div>`;
  const isV=!!(game[m.uid]||{}).vip;car+=`<div class="pkr"><span>VIP marker${isV?' <small style="color:#d9a441">this unit is the VIP (+2 Health)</small>':''}</span><button data-vip>${isV?'Remove VIP':'Make VIP'}</button></div>`;
- let h=`<h3>${esc(u.name)}</h3><div class="sub">Gear found in battle is free. Carry limit: 1 extra weapon, 2 grenades, 2 items. Respawn resets to the bought loadout.</div><h4>Carrying</h4>${car||'<div class="sub">Nothing extra.</div>'}`;
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">${esc(u.name)}</h3><button class="pri" data-pkclose>Done</button></div><div class="sub">Gear found in battle is free. Carry limit: 1 extra weapon, 2 grenades, 2 items. Respawn resets to the bought loadout.</div><h4>Carrying</h4>${car||'<div class="sub">Nothing extra.</div>'}`;
  if(pkPend){const[cat,id]=pkPend;const x=cat==='o'?OB(id):cat==='w'?W(id):cat==='g'?G(id):I(id);const slots=cat==='o'?['i0','i1']:cat==='w'?['weapon']:cat==='g'?['g0','g1']:['i0','i1'];
   const nm=sl=>{const v=sl==='weapon'?kit.w:sl[0]==='g'?kit.g[+sl[1]]:kit.i[+sl[1]];const o=sl==='weapon'?W(v):sl[0]==='g'?G(v):I(v);return o?o.name:''};
   h+=`<div class="pkwarn">No free ${cat==='w'?'weapon slot':cat==='g'?'grenade slot':'item slot'} for <b>${esc(x.name)}</b>. Drop one to pick it up${cat==='w'?' (a dropped weapon is gone until respawn)':''}:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${slots.map(sl=>`<button class="pri" data-swap="${sl}">Drop ${esc(nm(sl))}</button>`).join('')}<button data-swap="">Cancel</button></div></div>`}
@@ -3206,6 +3209,8 @@ function offerShared(x){pendingShare=x;const f=D.factions.find(f_=>f_.id===x.fac
 async function checkHash(){const h=decodeURIComponent(location.hash||'');if(!/^#fp-/.test(h))return;try{offerShared(await readCode(h))}catch(e){toast('That share link is damaged or incomplete.',false)}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 window.addEventListener('hashchange',checkHash);
 $('#sharebtn').addEventListener('click',openShare);
+function syncLock(){const b=$('#lockLay'),on=!!prefs.lockLay;b.setAttribute('aria-pressed',on);b.textContent=on?'\u{1F512} Locked':'Lock layout';b.title=on?'Click to allow dragging cards again':'Stop cards in the fireteam trays from being dragged'}
+$('#lockLay').addEventListener('click',()=>{prefs.lockLay=!prefs.lockLay;store.set(PREF,prefs);syncLock();selCard=null;renderTeam();toast(prefs.lockLay?'Layout locked. Cards can no longer be dragged.':'Layout unlocked.',false)});syncLock();
 $('#shp').addEventListener('click',async e=>{if(e.target===$('#shp')||e.target.closest('[data-shclose]')){$('#shp').hidden=true;pendingShare=null;return}
  if(e.target.closest('#shCopy')){const v=$('#shUrl').value;try{await navigator.clipboard.writeText(v);toast('Link copied.',false)}catch(err){$('#shUrl').select();toast('Copy was blocked. The link is selected, so copy it by hand.',false)}return}
  if(e.target.closest('#shOpen')){try{offerShared(await readCode($('#shIn').value))}catch(err){toast('That is not a valid share link or code.',false)}return}
@@ -3284,7 +3289,8 @@ const tvRO=new ResizeObserver(()=>{if($('#tv').classList.contains('show'))render
 $('#tvOpen').addEventListener('click',()=>pregame(openTV));
 async function openTV(){$('#tv').classList.add('show');document.body.style.overflow='hidden';renderTV();$('#tv').scrollTop=0;requestAnimationFrame(mobScroll);try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
 function mobScroll(){const tv=$('#tv');if(!tv.classList.contains('mob')||!tv.classList.contains('show'))return;const tr=[...document.querySelectorAll('#tvGrid .tray, #tvGrid .tvu')].find(e=>e.offsetParent);if(!tr)return;const nav=$('#tvNav');const nh=nav?nav.getBoundingClientRect().height:0;tv.scrollTop=Math.max(0,tr.getBoundingClientRect().top-tv.getBoundingClientRect().top+tv.scrollTop-nh-8)}
-document.addEventListener('fullscreenchange',()=>setTimeout(mobScroll,150));
+document.addEventListener('fullscreenchange',()=>{$('#tv').classList.toggle('fs',document.fullscreenElement===$('#tv'));setTimeout(mobScroll,150)});
+$('#tvFsX').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
 $('#tvTeam').addEventListener('click',()=>{prefs.team=TEAM()==='red'?'blue':'red';store.set(PREF,prefs);renderTV()});
 $('#tvOne').addEventListener('click',()=>{prefs.tvSingle=!prefs.tvSingle;store.set(PREF,prefs);renderTV();requestAnimationFrame(mobScroll)});
 // ---- quick swap / discard: long-press (touch) or click-and-hold (mouse) a gear card in Play mode ----
