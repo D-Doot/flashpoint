@@ -162,6 +162,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <label class="l" for="tpl">Card art from</label>
     <select class="f" id="tpl"></select>
     <p class="note" id="unitInfo"></p>
+    <div id="cfWrap" hidden><label class="l" for="cfName">Custom faction name</label><input class="f" id="cfName" maxlength="40" placeholder="e.g. Swords of Sanghelios"></div>
     <div id="destWrap" hidden><label class="l" for="destSel">Field for faction</label><select class="f" id="destSel"></select><p class="note" style="margin:4px 0 0">House rule: Core and Support units from the UNSC (ODST units included), Banished and Covenant (except the San'Shyuum) can be fielded by either of the other two factions. Not for the ODST Corps or Jiralhanae Hunting Party detachments.</p></div>
     <div id="ccWrap" hidden><label class="l" for="ccSel">Melee on the card</label><select class="f" id="ccSel"></select><p class="note" id="ccNote" hidden>Dual Wield is on, so the model fights with its fists (both hands hold guns).</p></div>
     <label class="l" for="cname">Card name (optional)</label>
@@ -280,7 +281,11 @@ const M={K:0.66,
  c:{RA:2.32,FI:1.19,SV:0.77,SP:3.52,AR:3.06,HP:2.7,ES:2.46,TAC:5.3,EV:3.02},
  loo:{n:73,within1:53,exact:20,max:5,sn:18,swithin1:15,smax:4}};
 const TUNE=[['RA','Range (RA)'],['FI','Fight (FI)'],['SV','Save (SV)'],['SP','Move (SP first value)'],['AR','Armour (AR, max 3)'],['HP','Health (HP)'],['ES','Energy Shield (max 4)'],['TAC','Tactician']];
-const FACNAME={'odst-corps':'UNSC','jiralhanae-hunting-party':'BANISHED'};
+const FACNAME={'odst-corps':'UNSC','jiralhanae-hunting-party':'BANISHED',custom:'CUSTOM FACTION'};
+// Josh 2026-12-18: a 'Custom' faction lists every non-Legend unit from UNSC, Banished and Covenant; the unit is fielded as faction 'custom' with a grey frame
+const isCustomFac=()=>S.fid==='custom';
+const MAINFAC=['unsc','banished','covenant'];// Josh: Custom faction draws only from the main factions, no detachments
+const facCH=()=>isCustomFac()?CH.filter(c=>c.tier!=='Legend'&&MAINFAC.includes(c.fid)):CH.filter(c=>c.fid===S.fid);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,W={},WN={},CH=[],S;
 const toast=(t)=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)};
@@ -410,8 +415,9 @@ function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeap
  return{total,raw,lines,official:official&&!(tc-ccc)&&!swc&&!(isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length||wkOn().length))&&!(S.wid2==='none'&&sideOf())&&!dualOn(),offUnit:off&&off.u}}
 
 // ---------- UI: selectors ----------
-function fillFactions(){$('#fac').innerHTML=D.factions.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');$('#fac').value=S.fid}
-function fillUnits(){const cs=CH.filter(c=>c.fid===S.fid);
+function fillFactions(){$('#fac').innerHTML=D.factions.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')+'<option value="custom">Custom (any unit)</option>';$('#fac').value=S.fid}
+function fillUnits(){const cs=facCH();
+ if(isCustomFac()){$('#unit').innerHTML=D.factions.map(f=>[f,cs.filter(c=>c.fid===f.id)]).filter(g=>g[1].length).map(([f,l])=>`<optgroup label="${esc(f.name)}">${l.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</optgroup>`).join('');$('#unit').value=S.cid;return}
  const grp=[['Spartans',cs.filter(c=>c.spartan&&c.tier!=='Legend')],['Spartan Legends',cs.filter(c=>c.spartan&&c.tier==='Legend')],['Legends',cs.filter(c=>!c.spartan&&c.tier==='Legend')],['Core units',cs.filter(c=>!c.spartan&&c.tier==='Core')],['Support units',cs.filter(c=>!c.spartan&&c.tier==='Support')]];
  $('#unit').innerHTML=grp.filter(g=>g[1].length).map(([n,l])=>`<optgroup label="${n}">${l.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</optgroup>`).join('');
  $('#unit').value=S.cid}
@@ -451,8 +457,10 @@ const ccOf=()=>{const u=tpl(),w=W[S.wid];return u.ccUpgrade&&!w.profiles.some(p=
 const ccMode=()=>ccOf()?(dualOn()?'base':(S.cc||'both')):'both';// Josh: Dual Wield forces Fists only
 const CROSS={unsc:['banished','covenant'],banished:['unsc','covenant'],covenant:['unsc','banished']};
 const crossOpts=()=>{const c=ch();return c.name==="San'Shyuum"?[]:(CROSS[c.fid]||[])};
-function destOf(){const c=ch(),o=crossOpts();return S.dest&&o.includes(S.dest)?S.dest:c.fid}
-function fillDest(){const c=ch(),o=crossOpts();$('#destWrap').hidden=!o.length;if(!o.length){S.dest='';return}
+function destOf(){if(isCustomFac())return'custom';const c=ch(),o=crossOpts();return S.dest&&o.includes(S.dest)?S.dest:c.fid}
+function fillDest(){$('#cfWrap').hidden=!isCustomFac();if(document.activeElement!==$('#cfName'))$('#cfName').value=S.facName||'';
+
+const c=ch(),o=isCustomFac()?[]:crossOpts();$('#destWrap').hidden=!o.length;if(!o.length){S.dest='';return}
  const nm=id=>esc((D.factions.find(f=>f.id===id)||{}).name||id);
  $('#destSel').innerHTML=`<option value="">${nm(c.fid)} (own faction)</option>`+o.map(id=>`<option value="${id}">${nm(id)} (cross-faction)</option>`).join('');$('#destSel').value=o.includes(S.dest)?S.dest:''}
 function fillCC(){const cc=ccOf();$('#ccWrap').hidden=!cc;if(!cc)return;
@@ -561,16 +569,18 @@ function snapshot(){const c=ch(),u=tpl(),w=W[S.wid],k=cost(),r=result(k.total);
  {const sw=w2();if(sw)sw.profiles.forEach(p=>rows.push({name:sw.name,range:p.range,ap:p.ap,keywords:p.keywords,hi:true}))}
  const g=S.gren&&D.grenades.find(x=>x.id===S.gren);if(g)rows.push({name:g.name,range:g.range,ap:g.ap,keywords:g.keywords});
  {const sd=sideOf(),gone=sideGone();const bg=grenGone()&&builtGren();base.filter(p=>p.range!=='CC'&&!(gone&&sd&&p.name===sd.name)&&!(bg&&p.name===bg.name)).forEach(p=>rows.push(p))}
- return{v:1,grenOff:grenGone(),wkAdd:{...(S.wkAdd||{})},dual:dualOn(),portrait:S.portrait||'',wid2:S.wid2==='none'&&sideOf()?'none':(w2()?S.wid2:''),weapon2:w2()?w2().name:'',hidePts:!!S.hidePts,fid:c.fid,team:destOf(),dest:S.dest||'',cid:c.id,tpl:u.id,wid:w.id,mode:S.mode,gren:S.gren,cc:S.cc,kwAdd:{...S.kwAdd},kwDel:[...S.kwDel],tune:{...S.tune},ev:S.ev,name:S.name.trim(),
+ return{v:1,grenOff:grenGone(),wkAdd:{...(S.wkAdd||{})},dual:dualOn(),portrait:S.portrait||'',wid2:S.wid2==='none'&&sideOf()?'none':(w2()?S.wid2:''),weapon2:w2()?w2().name:'',hidePts:!!S.hidePts,facName:isCustomFac()?(S.facName||'').trim():'',fid:c.fid,team:destOf(),dest:S.dest||'',cid:c.id,tpl:u.id,wid:w.id,mode:S.mode,gren:S.gren,cc:S.cc,kwAdd:{...S.kwAdd},kwDel:[...S.kwDel],tune:{...S.tune},ev:S.ev,name:S.name.trim(),
   ccUp:cc&&cm==='both'?{...cc}:null,cardType:(r.kws.includes('Support')?'Support':'Core')===u.tier?u.cardType:(r.kws.includes('Support')?'Support':'Core')+' Unit',baseId:u.id,card:u.card,unitName:u.name,tier:u.tier==='Legend'?'Legend':(r.kws.includes('Support')?'Support':'Core'),weapon:w.name,pts:k.total,official:k.official,stats:r.stats,kws:r.kws,changed:r.changed,rows,saved:Date.now()}}
 // cross-faction: recolour the card frame from the home faction's palette to the fielding faction's (portrait left alone)
 // anchors sampled from the real cards: lightness and saturation of the dark, mid and light frame colours
 const PAL={unsc:{h:183,src:h=>h>=150&&h<=215,L:[0.22,0.36,0.80],S:[0.70,0.46,0.34]},
  banished:{h:355,src:h=>h>=325||h<=20,L:[0.24,0.39,0.85],S:[0.84,0.79,0.57]},
- covenant:{h:283,src:h=>h>=255&&h<=310,L:[0.15,0.31,0.88],S:[0.58,0.46,0.39]}};
+ covenant:{h:283,src:h=>h>=255&&h<=310,L:[0.15,0.31,0.88],S:[0.58,0.46,0.39]},
+ custom:{h:215,src:()=>false,L:[0.20,0.36,0.84],S:[0.08,0.07,0.06]}};
+const PALSRC={'odst-corps':'unsc','jiralhanae-hunting-party':'banished'};
 function palMap(A,B,l){const a=A.L,b=B.L;if(l<=a[0])return[l+b[0]-a[0],B.S[0]/A.S[0]];if(l>=a[2])return[l+b[2]-a[2],B.S[2]/A.S[2]];
  const i=l<a[1]?0:1,t=(l-a[i])/(a[i+1]-a[i]);return[b[i]+t*(b[i+1]-b[i]),(B.S[i]+t*(B.S[i+1]-B.S[i]))/(A.S[i]+t*(A.S[i+1]-A.S[i]))]}
-function recolor(x,from,to){const A=PAL[from],B=PAL[to];if(!A||!B)return;const id=x.getImageData(0,0,1000,700),d=id.data;
+function recolor(x,from,to){const A=PAL[from]||PAL[PALSRC[from]],B=PAL[to];if(!A||!B)return;const id=x.getImageData(0,0,1000,700),d=id.data;
  for(let i=0;i<d.length;i+=4){const p=i>>2,X=p%1000,Y=(p/1000)|0;if(X>45&&X<371&&Y>142&&Y<398)continue;
   const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,c=mx-mn;if(c<0.04)continue;
   let sat=c/(1-Math.abs(2*l-1));let h=mx===r?60*(((g-b)/c)%6):mx===g?60*((b-r)/c+2):60*((r-g)/c+4);if(h<0)h+=360;if(!A.src(h)||sat<0.1)continue;
@@ -606,7 +616,7 @@ async function drawCard(cv,e){if(!e.card)return;const tok=(cv._tok=(cv._tok||0)+
  if(e.name){x.fillStyle=tb0;x.fillRect(sx-12,46,tl-sx+6,40);x.fillStyle='#fff';x.textAlign='left';const t=e.name.toUpperCase();x.font=`700 ${fit(t,tl-sx-20,38,700)}px Saira`;x.fillText(t,sx,67)}
  // subtitle
  x.fillStyle=hb;x.fillRect(sx-6,88,Math.min(560,tl-sx+40),26);x.fillStyle='rgba(255,255,255,.85)';x.textAlign='left';x.font='500 17px Saira';
- const tf=e.team||e.fid,fac=(FACNAME[tf]||(D.factions.find(f=>f.id===tf)||{}).name||'').toUpperCase();
+ const tf=e.team||e.fid,fac=(tf==='custom'&&e.facName?e.facName:FACNAME[tf]||(D.factions.find(f=>f.id===tf)||{}).name||'').toUpperCase();
  x.fillText(`${fac} • ${e.tier==='Legend'?'LEGEND':e.tier==='Support'?'SUPPORT UNIT':'CORE UNIT'} • ${e.official&&tf===e.fid?'STANDARD':'CUSTOM'}`,sx,102);
  // points tag
  const tb=(()=>{const d=x.getImageData(956,66,10,16).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}return`rgb(${r/n|0},${g/n|0},${b/n|0})`})();
@@ -632,7 +642,7 @@ async function drawCard(cv,e){if(!e.card)return;const tok=(cv._tok=(cv._tok||0)+
 // ---------- saved ----------
 const saved=()=>LS.get('cub-saved',[]);
 async function renderSaved(){const l=saved();
- $('#savedList').innerHTML=l.length?l.map((e,i)=>`<div class="panel"><canvas data-i="${i}" width="1000" height="700" style="width:100%;height:auto;border-radius:6px;display:block;margin-bottom:8px"></canvas><h3>${esc(e.name||e.unitName)} · ${e.pts} pts</h3><p class="note">${esc(e.unitName)} with ${esc(e.weapon)}${e.team&&e.team!==e.fid?' · fielded by '+esc((D.factions.find(f=>f.id===e.team)||{}).name||e.team):''}</p><div class="btns"><button class="btn" data-load="${i}">Edit</button><button class="btn" data-dl="${i}">Download card</button><button class="btn" data-ex="${i}">Export</button><button class="btn" data-del="${i}">Delete</button></div></div>`).join(''):'<p class="mute">No saved units yet. Build one and press Save unit.</p>';
+ $('#savedList').innerHTML=l.length?l.map((e,i)=>`<div class="panel"><canvas data-i="${i}" width="1000" height="700" style="width:100%;height:auto;border-radius:6px;display:block;margin-bottom:8px"></canvas><h3>${esc(e.name||e.unitName)} · ${e.pts} pts</h3><p class="note">${esc(e.unitName)} with ${esc(e.weapon)}${e.team&&e.team!==e.fid?' · fielded by '+esc(e.team==='custom'?(e.facName||'Custom faction'):(D.factions.find(f=>f.id===e.team)||{}).name||e.team):''}</p><div class="btns"><button class="btn" data-load="${i}">Edit</button><button class="btn" data-dl="${i}">Download card</button><button class="btn" data-ex="${i}">Export</button><button class="btn" data-del="${i}">Delete</button></div></div>`).join(''):'<p class="mute">No saved units yet. Build one and press Save unit.</p>';
  document.querySelectorAll('#savedList canvas').forEach(cv=>drawCard(cv,l[+cv.dataset.i]).catch(()=>{}))}
 async function saveFile(filename,blob){try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename,data:blob});return}}catch(e){if(e&&e.code==='declined')return}
  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
@@ -645,8 +655,8 @@ async function exportUnit(e){const cv=document.createElement('canvas');cv.width=
  return{id:`custom-${slug(name)}-${slug(e.weapon)}-${(e.saved||Date.now()).toString(36)}`,name,tier:e.tier,group:'',cardType:e.cardType||(e.tier+' Unit'),
   defaultWeapon:e.weapon,pts:e.pts,stats:{...e.stats},keywords:[...e.kws],weapons,
   ...(e.ccUp?{ccUpgrade:{name:e.ccUp.name,cost:e.ccUp.cost,range:e.ccUp.range,ap:e.ccUp.ap,keywords:[...(e.ccUp.keywords||[])],replaces:e.ccUp.replaces}}:{}),
-  notes:`Custom unit built from ${e.unitName}${e.baseId?' ('+e.baseId+')':''} with the custom unit builder.${(e.team||e.fid)!==e.fid?' Cross-faction: '+e.fid+' unit fielded by '+e.team+'.':''}`,
-  custom:{faction:e.team||e.fid,homeFaction:e.fid,crossFaction:(e.team||e.fid)!==e.fid,baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official},
+  notes:`Custom unit built from ${e.unitName}${e.baseId?' ('+e.baseId+')':''} with the custom unit builder.${e.team==='custom'?' Custom faction'+(e.facName?' "'+e.facName+'"':'')+': '+e.fid+' unit.':(e.team||e.fid)!==e.fid?' Cross-faction: '+e.fid+' unit fielded by '+e.team+'.':''}`,
+  custom:{faction:e.team||e.fid,factionName:e.team==='custom'?(e.facName||'Custom'):undefined,homeFaction:e.fid,crossFaction:e.team!=='custom'&&(e.team||e.fid)!==e.fid,customFaction:e.team==='custom',baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official},
   card:cv.toDataURL('image/jpeg',0.9)}}
 async function exportFile(list,send){const units=[];for(const e of list)units.push(await exportUnit(e));
  const fid=new Set(list.map(e=>e.fid));
@@ -659,7 +669,7 @@ const asText=e=>`${e.name||e.unitName} (${e.unitName}) – ${e.pts} pts${e.offic
 
 // ---------- model page ----------
 function renderModel(){const fx=n=>(Math.round(n*10)/10).toFixed(1);
- const sp=CH.filter(c=>c.fid===S.fid).sort((a,b)=>b.value-a.value),fn=(D.factions.find(f=>f.id===S.fid)||{}).name;
+ const sp=CH.filter(c=>c.fid===ch().fid).sort((a,b)=>b.value-a.value),fn=(D.factions.find(f=>f.id===ch().fid)||{}).name;
  const L=M.loo;
  $('#v-model').innerHTML=`
  <div class="panel"><h2 class="h">A weapon swap costs about two-thirds of the difference in pick-up points</h2>
@@ -700,7 +710,7 @@ function renderKwDefs(){const q=$('#kwq').value.trim().toLowerCase(),tag=kwKinds
  $('#kwDefs').innerHTML=rows.map(r=>`<div class="kwdef"><h3>${esc(r.n)} ${r.g.unit?'<span class="tag">unit</span>':''}${r.g.weapon?'<span class="tag">weapon</span>':''}${r.house?'<span class="tag std">custom keyword</span>':''}${r.mine?`<span class="tag">${r.mine.pts>0?'+':''}${r.mine.pts} pts${r.mine.max>1?' per level, max '+r.mine.max:''}</span><button class="btn sm" data-cked="${esc(r.n)}">Edit</button><button class="btn sm" data-ckdel="${esc(r.n)}">Delete</button>`:''}</h3><p>${esc(r.t)}</p></div>`).join('')||'<p class="note">No keyword matches.</p>'}
 function setTab(t){['build','saved','kw','model'].forEach(k=>{$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)});if(t==='saved')renderSaved();if(t==='model')renderModel();if(t==='kw')renderKwDefs()}
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
-$('#fac').addEventListener('change',e=>{S.fid=e.target.value;S.dest='';S.portrait='';const c=CH.find(c=>c.fid===S.fid&&c.spartan)||CH.find(c=>c.fid===S.fid);S.cid=c.id;S.tpl=c.units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.wid=wDefault(tpl());fillUnits();fillTpl();fillWeapons();render()});
+$('#fac').addEventListener('change',e=>{S.fid=e.target.value;S.dest='';S.portrait='';const fc=facCH(),c=fc.find(c=>c.id===S.cid)||fc.find(c=>c.spartan)||fc[0];S.cid=c.id;S.tpl=c.units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.wid=wDefault(tpl());fillUnits();fillTpl();fillWeapons();render()});
 $('#unit').addEventListener('change',e=>{S.portrait='';S.cid=e.target.value;S.tpl=ch().units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.wid=wDefault(tpl());fillTpl();fillWeapons();render()});
 $('#tpl').addEventListener('change',e=>{S.tpl=e.target.value;S.wid=wDefault(tpl());S.grenOff=false;S.gren='';fillTpl();render()});
 $('#wq').addEventListener('input',fillWeapons);
@@ -710,6 +720,7 @@ $('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if
 $('#tune').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');if(!b)return;const k=b.dataset.tn,[lo,hi]=tuneLimits(k);S.tune[k]=Math.max(lo,Math.min(hi,S.tune[k]+ +b.dataset.d));render()});
 $('#evade').addEventListener('change',e=>{S.ev=e.target.checked;render()});
 $('#hidePts').addEventListener('change',e=>{S.hidePts=e.target.checked;render()});
+$('#cfName').addEventListener('input',e=>{S.facName=e.target.value;clearTimeout(S._t);S._t=setTimeout(render,250)});
 $('#cname').addEventListener('input',e=>{S.name=e.target.value;clearTimeout(S._t);S._t=setTimeout(render,250)});
 $('#save').addEventListener('click',()=>{const l=saved();l.unshift(snapshot());LS.set('cub-saved',l);toast('Saved. See Saved units.')});
 $('#png').addEventListener('click',()=>dlCard(snapshot()));
@@ -767,7 +778,7 @@ $('#kwPrices').addEventListener('change',e=>{const i=e.target.closest('[data-kwp
 $('#kwReset').addEventListener('click',()=>{KWP={...KW_DEFAULT};LS.set('cub-kwprices',{});render()});
 $('#expAll').addEventListener('click',()=>{const l=saved();if(!l.length)return toast('No saved units yet');exportFile(l)});
 $('#savedList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=saved();
- if(b.dataset.load!=null){const s=l[+b.dataset.load];if(!CH.find(c=>c.id===s.cid)||!W[s.wid])return toast('That unit is no longer in the data');S={...defState(),mode:s.mode||'advanced',fid:s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,wid2:s.wid2||'',portrait:s.portrait||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render()}
+ if(b.dataset.load!=null){const s=l[+b.dataset.load];if(!CH.find(c=>c.id===s.cid)||!W[s.wid])return toast('That unit is no longer in the data');S={...defState(),mode:s.mode||'advanced',fid:s.team==='custom'?'custom':s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,facName:s.facName||'',wid2:s.wid2||'',portrait:s.portrait||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render()}
  if(b.dataset.dl!=null)dlCard(l[+b.dataset.dl]);
  if(b.dataset.ex!=null)exportFile([l[+b.dataset.ex]]);
  if(b.dataset.del!=null){l.splice(+b.dataset.del,1);LS.set('cub-saved',l);renderSaved()}});
