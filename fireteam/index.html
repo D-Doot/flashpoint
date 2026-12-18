@@ -56,8 +56,8 @@ button{cursor:pointer}
 .tog input{width:22px;height:22px;accent-color:var(--acc)}
 .meter{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px}
 /* phones and tablets: once the meter sticks to the top, hide its button row so it does not cover the list */
-@media(max-width:1200px){.meter.stuck .tools{display:none}}
-@media(pointer:coarse) and (max-width:1400px){.meter.stuck .tools{display:none}}
+@media(max-width:1200px){.meter.thide .tools{display:none}.meter .ttgl{display:inline-flex!important}.meter .bar{flex-basis:100px}}
+@media(pointer:coarse) and (max-width:1400px){.meter.thide .tools{display:none}.meter .ttgl{display:inline-flex!important}.meter .bar{flex-basis:100px}}
 .meter .in{max-width:1240px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pts{font-family:"Saira Condensed";font-weight:800;font-size:30px;white-space:nowrap}
 .pts small{font-size:18px;color:var(--mute);font-weight:600}
@@ -65,6 +65,7 @@ button{cursor:pointer}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
 .over .bar i{background:var(--bad)}.over .pts{color:var(--bad)}
 .meter .stat{color:var(--mute);font-size:14px}
+.ttgl{display:none!important;flex:none;min-height:32px;padding:2px 10px;font-size:14px}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 .btn{min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
 .btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
@@ -87,8 +88,8 @@ section{margin-bottom:22px}
 section>h2{font-size:26px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mute)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
-.picker{position:sticky;top:76px;max-height:calc(100vh - 92px);display:flex;flex-direction:column}
-@media(max-width:860px){.picker{position:static;max-height:none}}
+.picker{position:sticky;top:calc(var(--mh,66px) + 10px);max-height:calc(100vh - var(--mh,66px) - 26px);display:flex;flex-direction:column}
+@media(max-width:860px){.picker{position:static;max-height:none}.picker .ltabs{position:sticky;top:var(--mh,66px);z-index:4;background:var(--panel);border-radius:8px 8px 0 0}}
 .picker .head{padding:12px;border-bottom:1px solid var(--line)}
 .ltabs{display:flex;border-bottom:1px solid var(--line)}
 #tabs button{min-width:0;padding:0 2px;font-size:14px;white-space:nowrap}
@@ -345,8 +346,9 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 <div class="meter" id="meter"><div class="in">
  <div class="pts" id="ptsTxt">0 <small>/ 200 pts</small></div>
  <div class="bar" role="progressbar" aria-label="Points used" id="bar"><i style="width:0"></i></div>
+ <button class="btn ttgl" id="toolsTgl" type="button" aria-controls="meterTools" aria-expanded="true">Tools &#9652;</button>
  <div class="stat" id="statTxt"></div>
- <div class="tools">
+ <div class="tools" id="meterTools">
   <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
   <button class="btn" id="tvOpen">Play mode</button>
   <button class="btn" id="printv">Print view</button>
@@ -3323,7 +3325,14 @@ $('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
  $('#foot').innerHTML=`<details><summary>About the data</summary>Game data version ${esc(D.version)}, taken from the uploaded rules files. Assumptions this builder makes (edit data.json to change the data): ${D.rules._assumptions.map(esc).join(' ')}</details>`;
  placeArmory();render();setTimeout(checkHash,0);if(lastSession){const f=D.factions.find(f=>f.id===lastSession.faction);$('#resumeTxt').textContent=`Your last fireteam (${lastSession.name||'Unnamed'}, ${f?f.name:''}, ${lastSession.units.length} units) wasn't loaded.`;$('#resume').style.display='flex'}}).catch(err=>{$('#ulist').innerHTML=`<div class="empty">Could not load data.json (${esc(err.message)}).</div>`});
 // mark the points meter as stuck once it reaches the top (used by the mobile CSS above)
-{const sn=$('#meterSentinel'),mt=$('#meter');if(sn&&mt){const f=()=>mt.classList.toggle('stuck',sn.getBoundingClientRect().top<0);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}}
+{const sn=$('#meterSentinel'),mt=$('#meter'),tg=$('#toolsTgl');if(sn&&mt&&tg){
+ // phones/tablets: the tools row hides while the meter is stuck (unless peeked), or always if the user hid it
+ const TK='hfp-builder-tools-hidden';let off=false,peek=false,stuck=false;try{off=localStorage.getItem(TK)==='1'}catch(e){}
+ const mh=()=>document.documentElement.style.setProperty('--mh',mt.offsetHeight+'px');
+ const paint=()=>{const hid=off||(stuck&&!peek);mt.classList.toggle('thide',hid);tg.innerHTML=hid?'Tools &#9662;':'Tools &#9652;';tg.title=hid?'Show the Undo / Play mode / Print view / Copy list buttons':'Hide those buttons';tg.setAttribute('aria-expanded',String(!hid));mh()};
+ const f=()=>{const st=sn.getBoundingClientRect().top<0;if(st!==stuck){stuck=st;if(!st)peek=false;paint()}};
+ tg.addEventListener('click',()=>{if(mt.classList.contains('thide')){off=false;if(stuck)peek=true}else{off=true;peek=false}try{localStorage.setItem(TK,off?'1':'0')}catch(e){}paint()});
+ addEventListener('scroll',f,{passive:true});addEventListener('resize',()=>{f();mh()});if(window.ResizeObserver)new ResizeObserver(mh).observe(mt);f();paint()}}
 // mobile: open the folded unit search, and fold it again when it is left empty
 {const hd=$('#paneU .head'),sb=$('#search'),tg=$('#searchTgl');if(hd&&sb&&tg){tg.addEventListener('click',()=>{hd.classList.add('srch');tg.setAttribute('aria-expanded','true');sb.focus()});sb.addEventListener('blur',()=>{if(!sb.value){hd.classList.remove('srch');tg.setAttribute('aria-expanded','false')}})}}
 

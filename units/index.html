@@ -119,6 +119,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 .kwdef{border-top:1px solid var(--line);padding:10px 0}.kwdef:first-child{border-top:0}.kwdef h3{margin:0 0 4px;font-size:17px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kwdef p{margin:0;line-height:1.45}
+
+/* full-size card viewer (double-tap / double-click a card) */
+#card,#savedList canvas{touch-action:manipulation;cursor:zoom-in}
+#cardZoom{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:8px;cursor:zoom-out}
+#cardZoom[hidden]{display:none}
+#cardZoom img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+#cardZoom.rot img{flex:none;max-width:none;max-height:none;width:min(calc(100vh - 16px),calc((100vw - 16px) / .7));transform:rotate(90deg)}
+#cardZoom .zx{position:absolute;top:10px;right:12px;color:#fff;font-size:15px;opacity:.85}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -769,6 +777,19 @@ fetch('data.json').then(r=>r.text()).then(t=>new Response(t.replace(/"cards\//g,
  const s=LS.get('cub-current',null);S=s&&CH.find(c=>c.id===s.cid)&&W[s.wid]?{...defState(),...s,tune:{...blankTune(),...s.tune},kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])]}:defState();
  if(!ch().units.some(u=>u.id===S.tpl))S.tpl=ch().units[0].id;
  fillFactions();fillUnits();fillTpl();fillWeapons();render()}).catch(err=>{$('#v-build').innerHTML=`<div class="panel">Could not load the unit data (${esc(err.message)}).</div>`});
+// ---------- full-size card viewer ----------
+{const zm=document.createElement('div');zm.id='cardZoom';zm.hidden=true;zm.setAttribute('role','dialog');zm.setAttribute('aria-label','Full size card');zm.innerHTML='<img alt="Full size card"><span class="zx">Tap anywhere to close</span>';document.body.appendChild(zm);const zi=zm.querySelector('img');
+ let ot=0;const open=cv=>{ot=Date.now();zi.src=cv.toDataURL('image/png');zm.classList.toggle('rot',innerHeight>innerWidth*1.15);zm.hidden=false};
+ const close=()=>{zm.hidden=true;zi.removeAttribute('src')};
+ zm.addEventListener('click',()=>{if(Date.now()-ot>450)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!zm.hidden)close()});
+ const isCard=t=>t&&t.tagName==='CANVAS'&&(t.id==='card'||t.closest('#savedList'));
+ document.addEventListener('dblclick',e=>{if(isCard(e.target)){e.preventDefault();open(e.target)}});
+ let lt=0,lc=null,lx=0,ly=0;
+ document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!isCard(e.target))return;const n=Date.now();
+  if(lc===e.target&&n-lt<350&&Math.abs(e.clientX-lx)<30&&Math.abs(e.clientY-ly)<30){lt=0;lc=null;e.preventDefault();open(e.target);return}
+  lt=n;lc=e.target;lx=e.clientX;ly=e.clientY});
+}
+
 
 async function fpSendToFireteam(out){const K='hfp-inbox-custom-v1';let q=[];try{q=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
  q.push(out);try{localStorage.setItem(K,JSON.stringify(q))}catch(e){return toast('Not enough storage space to send. Use Export for builders instead.')}
