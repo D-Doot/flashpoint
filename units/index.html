@@ -34,7 +34,7 @@ button{cursor:pointer}
 .hdr h1{font-size:clamp(28px,4.4vw,44px);font-weight:800}
 .hdr p{color:#bfe0e2;margin:2px 0 10px;max-width:760px}
 .nav{display:flex;gap:2px;overflow-x:auto}
-.nav button{min-height:48px;padding:6px 16px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#bfe0e2;font-family:"Saira Condensed";font-weight:700;font-size:19px;white-space:nowrap}
+.nav button{flex:0 0 auto;min-height:48px;padding:6px 16px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#bfe0e2;font-family:"Saira Condensed";font-weight:700;font-size:19px;white-space:nowrap}
 .nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .page{max-width:1300px;margin:0 auto;padding:16px}
 .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:start}
@@ -135,9 +135,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
  <h1>Custom unit builder</h1>
  <p>Give a unit a weapon it doesn't normally carry, or tune its stats. Points come from a cost model fitted to the official unit and weapon cards. Legends are left out, a Support unit that ends up above 25 pts loses Support, and any unit at 65 pts or more becomes a High Value Target (HVT).</p>
  <nav class="nav" role="tablist">
-  <button role="tab" id="t-build" aria-selected="true" data-tab="build">Builder</button>
+  <button role="tab" id="t-build" aria-selected="true" data-tab="build">Unit designer</button>
   <button role="tab" id="t-saved" aria-selected="false" data-tab="saved">Saved units</button>
-  <button role="tab" id="t-kw" aria-selected="false" data-tab="kw">Keywords &amp; weapons</button>
+  <button role="tab" id="t-weapons" aria-selected="false" data-tab="weapons">Weapon designer</button>
+  <button role="tab" id="t-kw" aria-selected="false" data-tab="kw">Keyword definitions</button>
   <button role="tab" id="t-model" aria-selected="false" data-tab="model">How costs are worked out</button>
  </nav>
 </div></header>
@@ -206,7 +207,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div class="kwadd"><select class="f" id="kwSel"></select><select class="f" id="kwLvl" aria-label="Level"></select><button class="btn" id="kwAdd">Add</button></div>
     <div id="wkWrap"><label class="l" for="wkSel">Add a custom weapon keyword to the main weapon</label>
     <div class="kwadd"><select class="f" id="wkSel"></select><select class="f" id="wkLvl" aria-label="Level"></select><button class="btn" id="wkAddBtn">Add</button></div></div>
-    <p class="note" id="wkNone">Make your own unit or weapon keywords on the Keywords &amp; weapons tab.</p>
+    <p class="note" id="wkNone">Make your own unit or weapon keywords on the Keyword definitions tab.</p>
     <details class="kwp"><summary>Keyword prices</summary><p class="note">If you change a price here and a unit uses that keyword, its points get a * (designer set price), because they are no longer priced by the standard rules.</p><div id="kwPrices"></div><button class="btn" id="kwReset">Reset to defaults</button></details>
    </div>
   </div>
@@ -273,7 +274,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
    <div class="btns"><button class="btn pri" id="ckSave" type="button">Save keyword</button><button class="btn" id="ckClear" type="button">Clear</button></div>
    <p class="note" id="ckMsg" role="status"></p>
   </details>
-  <details id="cwBox" style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Make your own weapon</summary>
+  <p class="note" id="kwCount"></p>
+  <div id="kwDefs"></div>
+ </div>
+</section>
+<section id="v-weapons" hidden>
+  <div class="panel" id="cwBox">
+  <h2 class="h">Weapon designer</h2>
    <p class="note">Custom weapons are saved on this device and appear in every unit's weapon and 2nd weapon lists. You set the pick-up price yourself, so the weapon's name gets a * and any unit carrying one shows its points with * (designer set price). A unit pays 0.66 × the pick-up price, like any weapon. Exports, imports and unit links carry the weapon.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <div style="flex:2 1 200px"><label class="l" for="cwName">Name</label><input class="f" id="cwName" maxlength="40" placeholder="e.g. M90 Shotgun Mk II"></div>
@@ -284,10 +291,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
    <div class="btns"><button class="btn" id="cwAddP" type="button">Add a profile</button><button class="btn pri" id="cwSave" type="button">Save weapon</button><button class="btn" id="cwClear" type="button">Clear</button></div>
    <p class="note" id="cwMsg" role="status"></p>
    <div id="cwList"></div>
-  </details>
-  <p class="note" id="kwCount"></p>
-  <div id="kwDefs"></div>
- </div>
+  </div>
 </section>
 <section id="v-model" hidden></section>
 </main>
@@ -738,7 +742,7 @@ function renderModel(){const fx=n=>(Math.round(n*10)/10).toFixed(1);
  <p>So every unit splits into two parts: the <b>body</b> (stats, keywords, sidearms, grenades) and the <b>main weapon</b>, worth ${M.K} × its pick-up points. The body value is the average of official points minus the weapon part, across that unit's loadouts. A custom unit is body + ${M.K} × new weapon, rounded.</p>
  <p>Extra melee weapons that have no pick-up card (Fists, Sangheili and Jiralhanae Fists, Combat Knives, the Large Shield, the Throne) count as free. Losing one to a sword or hammer gives no refund, and a unit's body is not charged for carrying one.</p>
  <p><b>How well it holds up:</b> hiding one official loadout at a time and predicting it from the unit's other loadouts gets ${L.within1} of ${L.n} within 1 pt (${L.exact} exact), worst miss ${L.max} pts. For Spartans it is ${L.swithin1} of ${L.sn} within 1 pt, worst miss ${L.smax} (the JFO, whose Concussion Rifle loadout costs 6 more than its Target Locator one).</p></div>
- <div class="panel"><h2 class="h">${esc(fn)} body values</h2><p class="note" style="margin-top:0">Points for each unit before its main weapon. Change the faction on the Builder tab to see another list. ~ means the weapon had no pick-up card and its value was estimated.</p>
+ <div class="panel"><h2 class="h">${esc(fn)} body values</h2><p class="note" style="margin-top:0">Points for each unit before its main weapon. Change the faction on the Unit designer tab to see another list. ~ means the weapon had no pick-up card and its value was estimated.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Official loadouts</th><th class="n">Body</th></tr></thead><tbody>${sp.map(c=>`<tr><td>${esc(c.label)}</td><td>${c.vals.map(v=>`${esc(v.u.defaultWeapon)} ${v.u.pts}${v.pick.est?'~':''}`).join(' · ')}</td><td class="n">${fx(c.value)}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel"><h2 class="h">RA, FI and SV get dearer the better the unit already is</h2>
  <p>These are house prices, set on purpose to be higher than the official cards imply. Each stat has a weight (RA 2.5, FI 2.25, SV 2; FI was raised and RA lowered after the Legend cards showed 3+ Fight is worth more than the old weights gave) times a step value that grows as the stat improves: 6+ is 0, 5+ is 1, 4+ is 2 and 3+ is 4.25. That sum is then multiplied by 1 + 0.05 for every point the total RA+FI+SV is below 13, so a 3/3/3 unit (total 9) pays 1.2 times. A change costs the difference between the new and the old value, so making a stat worse gives points back. Nothing can go better than 3+.</p>
@@ -769,7 +773,7 @@ function renderKwDefs(){const q=$('#kwq').value.trim().toLowerCase(),tag=kwKinds
  document.querySelectorAll('#kwf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kf===KWF));
  $('#kwCount').textContent=`${rows.length} of ${all.length} keywords`;
  $('#kwDefs').innerHTML=rows.map(r=>`<div class="kwdef"><h3>${esc(starKw(r.n))} ${r.g.unit?'<span class="tag">unit</span>':''}${r.g.weapon?'<span class="tag">weapon</span>':''}${r.house?'<span class="tag std">custom keyword</span>':''}${r.mine?`<span class="tag">${r.mine.pts>0?'+':''}${r.mine.pts} pts${r.mine.max>1?' per level, max '+r.mine.max:''}</span><button class="btn sm" data-cked="${esc(r.n)}">Edit</button><button class="btn sm" data-ckdel="${esc(r.n)}">Delete</button>`:''}</h3><p>${esc(r.t)}</p></div>`).join('')||'<p class="note">No keyword matches.</p>'}
-function setTab(t){['build','saved','kw','model'].forEach(k=>{$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)});if(t==='saved')renderSaved();if(t==='model')renderModel();if(t==='kw')renderKwDefs()}
+function setTab(t){['build','saved','weapons','kw','model'].forEach(k=>{$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)});try{$('#t-'+t).scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}if(t==='saved')renderSaved();if(t==='model')renderModel();if(t==='kw')renderKwDefs()}
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('#fac').addEventListener('change',e=>{S.fid=e.target.value;S.dest='';S.portrait='';const fc=facCH(),c=fc.find(c=>c.id===S.cid)||fc.find(c=>c.spartan)||fc[0];S.cid=c.id;S.tpl=c.units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillUnits();fillTpl();fillWeapons();render()});
 $('#unit').addEventListener('change',e=>{S.portrait='';S.cid=e.target.value;S.tpl=ch().units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillTpl();fillWeapons();render()});
@@ -858,7 +862,7 @@ function ckClear(){['#ckName','#ckText'].forEach(x=>$(x).value='');$('#ckPts').v
 $('#ckClear').addEventListener('click',ckClear);
 $('#cwAddP').addEventListener('click',()=>{const r=[...document.querySelectorAll('.cwp')].find(x=>x.hidden);if(r)r.hidden=false;else $('#cwMsg').textContent='Up to 3 profiles.'});
 $('#cwClear').addEventListener('click',cwClearForm);
-document.querySelectorAll('[data-mkw]').forEach(b=>b.addEventListener('click',()=>{setTab('kw');const d=$('#cwBox');d.open=true;d.scrollIntoView({block:'start'});$('#cwName').focus()}));
+document.querySelectorAll('[data-mkw]').forEach(b=>b.addEventListener('click',()=>{setTab('weapons');scrollTo(0,0);$('#cwName').focus()}));
 $('#cwSave').addEventListener('click',()=>{const name=$('#cwName').value.trim().replace(/\s+/g,' '),pts=parseFloat($('#cwPts').value),msg=$('#cwMsg'),editing=$('#cwName').disabled;
  if(!name)return msg.textContent='Give the weapon a name.';if(!editing&&(WN[name]||CW.some(w=>w.name===name)))return msg.textContent='A weapon with that name already exists.';
  if(!(pts>=0))return msg.textContent='Set the pick-up points.';
