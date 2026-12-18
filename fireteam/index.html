@@ -101,6 +101,8 @@ section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mut
 .cimp{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}.cimp .btn{min-height:36px;padding:2px 12px;font-size:14px}.cimp span{color:var(--mute);font-size:13px}
 .lnk{border:0;background:none;padding:0 2px;color:var(--acc);text-decoration:underline;font:inherit;font-size:inherit;cursor:pointer}
 @media(min-width:1201px){.mOnly{display:none!important}}
+/* phones and tablets: the unit search box stays folded behind a Search button until it is opened or holds text */
+@media(max-width:1200px){#paneU .head #search{display:none}#paneU .head.srch #search{display:block}#paneU .head.srch #searchTgl{display:none!important}}
 @media(max-width:1200px){.ltabs button{font-size:16px;padding:0 4px}.armory.moved{display:none}}
 #tvNav{display:none}
 #tv .ov{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
@@ -359,7 +361,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
    <div class="head">
     <h2 style="font-size:24px;margin-bottom:8px">Add units</h2>
     <input id="search" type="search" placeholder="Search units or weapons" autocomplete="off">
-    <div class="cimp"><button class="btn" id="cImpBtn" type="button">Import custom units</button><span id="cImpN"></span><input type="file" id="cImp" accept=".json,application/json" multiple hidden></div>
+    <div class="cimp"><button class="btn mOnly" id="searchTgl" type="button" aria-expanded="false" aria-controls="search">&#128269; Search</button><button class="btn" id="cImpBtn" type="button">Import custom units</button><span id="cImpN"></span><input type="file" id="cImp" accept=".json,application/json" multiple hidden></div>
     <div class="tabs" role="tablist" id="tabs"></div>
    </div>
    <div class="ulist" id="ulist"><div class="empty">Loading game data…</div></div>
@@ -3322,6 +3324,8 @@ $('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
  placeArmory();render();setTimeout(checkHash,0);if(lastSession){const f=D.factions.find(f=>f.id===lastSession.faction);$('#resumeTxt').textContent=`Your last fireteam (${lastSession.name||'Unnamed'}, ${f?f.name:''}, ${lastSession.units.length} units) wasn't loaded.`;$('#resume').style.display='flex'}}).catch(err=>{$('#ulist').innerHTML=`<div class="empty">Could not load data.json (${esc(err.message)}).</div>`});
 // mark the points meter as stuck once it reaches the top (used by the mobile CSS above)
 {const sn=$('#meterSentinel'),mt=$('#meter');if(sn&&mt){const f=()=>mt.classList.toggle('stuck',sn.getBoundingClientRect().top<0);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}}
+// mobile: open the folded unit search, and fold it again when it is left empty
+{const hd=$('#paneU .head'),sb=$('#search'),tg=$('#searchTgl');if(hd&&sb&&tg){tg.addEventListener('click',()=>{hd.classList.add('srch');tg.setAttribute('aria-expanded','true');sb.focus()});sb.addEventListener('blur',()=>{if(!sb.value){hd.classList.remove('srch');tg.setAttribute('aria-expanded','false')}})}}
 
 (function(){const K='hfp-inbox-custom-v1';
  function take(){let q;try{q=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){q=[]}
