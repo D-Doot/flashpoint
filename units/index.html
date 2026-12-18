@@ -137,7 +137,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
  <nav class="nav" role="tablist">
   <button role="tab" id="t-build" aria-selected="true" data-tab="build">Builder</button>
   <button role="tab" id="t-saved" aria-selected="false" data-tab="saved">Saved units</button>
-  <button role="tab" id="t-kw" aria-selected="false" data-tab="kw">Keyword definitions</button>
+  <button role="tab" id="t-kw" aria-selected="false" data-tab="kw">Keywords &amp; weapons</button>
   <button role="tab" id="t-model" aria-selected="false" data-tab="model">How costs are worked out</button>
  </nav>
 </div></header>
@@ -176,12 +176,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div class="seg" id="wtabs" role="tablist" style="margin-bottom:8px"><button data-wt="w" role="tab">Weapons</button><button data-wt="s" role="tab">2nd weapon <span id="sCount"></span></button><button data-wt="g" role="tab">Grenades <span id="gCount"></span></button></div>
     <div id="wTab">
      <input class="f" type="search" id="wq" placeholder="Search weapons or keywords" aria-label="Search weapons">
+     <button class="btn sm" type="button" data-mkw="1" style="margin:4px 0 6px">+ Make your own weapon</button>
      <div class="wlist" id="wlist" role="group" aria-label="Weapons"></div>
      <div id="dualWrap" hidden style="margin-top:8px"><label class="ck"><input type="checkbox" id="dual"> <span id="dualLab">Dual wield</span></label>
       <p class="note" style="margin:2px 0 0"><b>Dual Wield</b> (custom keyword): when this weapon attacks, either fire it twice, as if the model had Fast Transition but only for this weapon, or fire once at one target with +1 die and +2 Weight of Fire, without Optics. Spartans and Sangheili only, pairs of the same one-handed weapon only. Costs <span id="dualK"></span>.</p></div>
     </div>
     <div id="sTab" hidden>
      <input class="f" type="search" id="sq" placeholder="Search weapons or keywords" aria-label="Search second weapons">
+     <button class="btn sm" type="button" data-mkw="1" style="margin:4px 0 6px">+ Make your own weapon</button>
      <div class="wlist" id="slist" role="group" aria-label="Second weapon"></div>
      <p class="note" id="sNote"></p>
     </div>
@@ -204,7 +206,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div class="kwadd"><select class="f" id="kwSel"></select><select class="f" id="kwLvl" aria-label="Level"></select><button class="btn" id="kwAdd">Add</button></div>
     <div id="wkWrap"><label class="l" for="wkSel">Add a custom weapon keyword to the main weapon</label>
     <div class="kwadd"><select class="f" id="wkSel"></select><select class="f" id="wkLvl" aria-label="Level"></select><button class="btn" id="wkAddBtn">Add</button></div></div>
-    <p class="note" id="wkNone">Make your own unit or weapon keywords on the Keyword definitions tab.</p>
+    <p class="note" id="wkNone">Make your own unit or weapon keywords on the Keywords &amp; weapons tab.</p>
     <details class="kwp"><summary>Keyword prices</summary><p class="note">If you change a price here and a unit uses that keyword, its points get a * (designer set price), because they are no longer priced by the standard rules.</p><div id="kwPrices"></div><button class="btn" id="kwReset">Reset to defaults</button></details>
    </div>
   </div>
@@ -856,6 +858,7 @@ function ckClear(){['#ckName','#ckText'].forEach(x=>$(x).value='');$('#ckPts').v
 $('#ckClear').addEventListener('click',ckClear);
 $('#cwAddP').addEventListener('click',()=>{const r=[...document.querySelectorAll('.cwp')].find(x=>x.hidden);if(r)r.hidden=false;else $('#cwMsg').textContent='Up to 3 profiles.'});
 $('#cwClear').addEventListener('click',cwClearForm);
+document.querySelectorAll('[data-mkw]').forEach(b=>b.addEventListener('click',()=>{setTab('kw');const d=$('#cwBox');d.open=true;d.scrollIntoView({block:'start'});$('#cwName').focus()}));
 $('#cwSave').addEventListener('click',()=>{const name=$('#cwName').value.trim().replace(/\s+/g,' '),pts=parseFloat($('#cwPts').value),msg=$('#cwMsg'),editing=$('#cwName').disabled;
  if(!name)return msg.textContent='Give the weapon a name.';if(!editing&&(WN[name]||CW.some(w=>w.name===name)))return msg.textContent='A weapon with that name already exists.';
  if(!(pts>=0))return msg.textContent='Set the pick-up points.';
