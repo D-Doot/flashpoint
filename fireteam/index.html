@@ -3283,6 +3283,8 @@ $('#tvOne').addEventListener('click',()=>{prefs.tvSingle=!prefs.tvSingle;store.s
 // ---- quick swap / discard: long-press (touch) or click-and-hold (mouse) a gear card in Play mode ----
 let lp=null,lpDone=false,qsS=null,qsQ='';
 const qsCat=k=>k==='weapon'?'w':k==='obj'?'o':k[0];
+// quick swap only offers objectives that fit the slot held: the item slot takes only item-slot objectives (core Flag); the weapon slot takes weapon-slot ones (OP Flag, Oddball Reloaded) and the ones that sit over the weapon card (Oddball, Power Seed, Bomb). Grenades take none.
+const qsObjFits=(o,cat)=>!o.marker&&(cat==='i'?o.slot==='item':cat==='w'?(o.slot==='weapon'||!o.slot):false);
 function qsOpen(uid,k){qsS={uid,k};qsQ='';qsRender();$('#rp').hidden=false;setTimeout(()=>{const q=$('#qsQ');if(q&&!MOB.matches)q.focus()},30)}
 function qsRender(){const m=S.units.find(x=>x.uid===qsS.uid);if(!m){$('#rp').hidden=true;return}const kit=kitOf(m),k=qsS.k,cat=qsCat(k);
  const cur=k==='weapon'?W(kit.w):k==='obj'?OB(kit.o):cat==='g'?G(kit.g[+k[1]]):I(kit.i[+k[1]]);if(!cur){$('#rp').hidden=true;return}
@@ -3293,7 +3295,7 @@ function qsRender(){const m=S.units.find(x=>x.uid===qsS.uid);if(!m){$('#rp').hid
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="pri" data-qdrop>Discard ${esc(cur.name)}</button><button data-qview>View card</button><button data-rpclose>Cancel</button></div>
  <h4 style="margin:10px 0 6px">Swap for a ${label} found in battle</h4><input id="qsQ" type="search" placeholder="Search" value="${esc(qsQ)}" autocomplete="off" style="width:100%;margin-bottom:8px">
  <div class="pkl">${list.filter(x=>!held(x)&&(!q||x.name.toLowerCase().includes(q))).map(x=>`<div class="pkr"><span>${esc(x.name)}${cat==='o'?`<small style="color:#a9b0a0">${esc(x.scenarios)}</small>`:''}</span><button data-qsw="${esc(x.id)}">Swap</button></div>`).join('')||'<div class="sub">Nothing else to swap to.</div>'}</div>
- ${cat!=='o'?`<h4 style="margin:12px 0 6px">Swap for an objective</h4><div class="pkl">${(D.objectives||[]).filter(o=>!o.marker&&kit.o!==o.id&&(!q||o.name.toLowerCase().includes(q))).map(o=>`<div class="pkr"><span>${esc(o.name)}<small style="color:#a9b0a0">${esc(o.scenarios)}${o.slot?' \u00b7 takes the '+o.slot+' slot':''}</small></span><button data-qso="${esc(o.id)}">Swap</button></div>`).join('')}</div>`:''}`}
+ ${(cat==='w'||cat==='i')&&(D.objectives||[]).some(o=>qsObjFits(o,cat))?`<h4 style="margin:12px 0 6px">Swap for an objective</h4><div class="pkl">${(D.objectives||[]).filter(o=>qsObjFits(o,cat)&&kit.o!==o.id&&(!q||o.name.toLowerCase().includes(q))).map(o=>`<div class="pkr"><span>${esc(o.name)}<small style="color:#a9b0a0">${esc(o.scenarios)}${o.slot?' \u00b7 takes the '+o.slot+' slot':''}</small></span><button data-qso="${esc(o.id)}">Swap</button></div>`).join('')}</div>`:''}`}
 $('#rp').addEventListener('click',e=>{if(!qsS||$('#rp').hidden)return;const m=S.units.find(x=>x.uid===qsS.uid);if(!m)return;const k=qsS.k,cat=qsCat(k);
  if(e.target.closest('[data-rpclose]')||e.target===$('#rp')){qsS=null;return}
  if(e.target.closest('[data-qview]')){const kit=kitOf(m),x=k==='weapon'?W(kit.w):k==='obj'?OB(kit.o):cat==='g'?G(kit.g[+k[1]]):I(kit.i[+k[1]]);$('#rp').hidden=true;qsS=null;const src=k==='obj'?OCARD(x):x&&x.card;if(src)showCard(src);return}
