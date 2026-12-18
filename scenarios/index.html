@@ -423,7 +423,7 @@ function renderBuilder(){
   </div>
 
   <div class="row" style="justify-content:space-between;margin:16px 0 6px"><h3 style="font-size:24px">Map</h3>
-  <label class="row" style="font-weight:600"><input type="checkbox" id="f-btb" ${d.board==='16x8'?'checked':''} style="width:22px;height:22px"> Double-wide 16x8 (Big Team Battle)</label></div>
+  <label class="row" style="font-weight:600"><input type="checkbox" id="f-btb" ${d.board==='16x8'?'checked':''} style="width:22px;height:22px"> Double-wide 16x8 (Big Team Battles)</label></div>
   <div class="panel pad editor">
   ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
   ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
