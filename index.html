@@ -81,7 +81,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(async reg=>{
     const watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='redundant'&&!navigator.serviceWorker.controller)failed()});
     watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
-    if(navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage('fp-version')}
+    if(navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage('fp-version');navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload())}
     else{st.textContent='Saving for offline use…';await navigator.serviceWorker.ready;ready()}
   }).catch(()=>{st.textContent='Offline storage is not available in this browser.'});
 }else st.textContent='This browser cannot save the apps for offline use.';
