@@ -235,6 +235,10 @@ tr.extra td{color:var(--acc)}
 .lb.show{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px #000}
 .lb .lbn{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;opacity:.8;pointer-events:none}
 .lb .lbn[hidden]{display:none}
+.lb .lbadd{position:absolute;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));cursor:pointer}
+.lb .lbadd[hidden],.lb .lbmsg[hidden]{display:none}
+.lb .lbmsg{position:absolute;left:50%;top:20px;transform:translateX(-50%);padding:8px 14px;border-radius:6px;font-weight:600;color:#fff;pointer-events:none;max-width:90%;text-align:center}
+.lb .lbmsg.ok{background:#1f7a3a}.lb .lbmsg.bad{background:#a5322a}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:14px}
 footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}footer details[open] summary{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -403,7 +407,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 
 <div class="panel pop" id="pop" role="dialog" aria-live="polite"><button aria-label="Close" id="popX">×</button><h4></h4><p></p></div>
 <div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><b id="tvName"></b><span id="tvMeta"></span></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
-<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div><button class="btn pri lbadd" id="lbAddB" type="button" hidden>+ Add to fireteam</button><div id="lbMsg" class="lbmsg" hidden role="status"></div></div>
 <div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
 <div class="dlg" id="shp" role="dialog" aria-label="Share this fireteam" hidden><div class="pkin" id="shpIn"></div></div>
 <div class="dlg" id="pgc" role="dialog" aria-label="List check before the game" hidden><div class="pkin" id="pgcIn"></div></div>
@@ -3005,21 +3009,32 @@ $('#tabs').addEventListener('click',e=>{if(e.target.dataset.tab){tab=e.target.da
 $('#ulist').addEventListener('click',e=>{const cd=e.target.closest('[data-cdel]');if(cd){const id=cd.dataset.cdel;const x=custom.find(c=>c.id===id);custom=custom.filter(c=>c.id!==id);store.set(CUST,custom);applyCustom();render();return toast(`Removed custom unit ${x?x.name:''}. Import its file again to get it back.`,false)}const c=e.target.closest('[data-card]');if(c)return showCard(c.dataset.card,c);const id=e.target.closest('[data-add]')?.dataset.add;if(!id)return;const u=unitDef(id);if(atLimit(u))return;
  commit(()=>S.units.push({uid:newUid(),unit:id,cc:false,grenades:[null,null]}),`Added ${u.name}.`)});
 // card lightbox. Opened from a list (units, armory), swipe up/down, mouse wheel or arrow keys to step through that list's cards in their shown order.
-let lbList=[],lbAt=0;
+let lbList=[],lbAt=0,lbAdd=[],lbSolo=null,lbMsgT=0;
+const lbId=()=>lbList.length?lbAdd[lbAt]:lbSolo;
+function lbAddNow(){const id=lbId();if(!id)return;const b=$('#paneU').querySelector(`[data-add="${CSS.escape(id)}"]`),u=unitDef(id);const m=$('#lbMsg');
+ if(!b||b.disabled){m.textContent=`Can't add ${u?u.name:'this unit'}: ${u&&u.tier==='Legend'?'already in your fireteam':'limit reached'}`;m.className='lbmsg bad'}
+ else{b.click();m.textContent=`Added ${u?u.name:'unit'} to your fireteam`;m.className='lbmsg ok'}
+ m.hidden=false;clearTimeout(lbMsgT);lbMsgT=setTimeout(()=>m.hidden=true,1800);lbNav()}
 function showCard(src,btn){const l=$('#lb');l.querySelector('img').src=src;l.classList.add('show');
  const box=btn&&btn.closest('.ulist,#alist');lbList=box?[...box.querySelectorAll('[data-card]')].filter(b=>b.offsetParent!==null&&b.dataset.card):[];
- lbAt=Math.max(0,lbList.indexOf(btn));if(lbList.length<2)lbList=[];lbNav()}
-function lbNav(){const n=$('#lbN');if(!lbList.length){n.hidden=true;return}n.hidden=false;n.textContent=`${lbAt+1} / ${lbList.length} · ${matchMedia('(hover:none)').matches?'swipe up or down':'scroll or use the arrow keys'}`}
+ lbAt=Math.max(0,lbList.indexOf(btn));lbAdd=lbList.map(b=>{const a=b.closest('.urow')?.querySelector('[data-add]');return a?a.dataset.add:null});
+ lbSolo=btn&&btn.closest('.urow')?.querySelector('[data-add]')?.dataset.add||null;if(lbList.length<2){lbList=[];lbAdd=[]}lbNav()}
+function lbNav(){const n=$('#lbN'),ab=$('#lbAddB'),id=lbId(),touch=matchMedia('(hover:none)').matches;
+ ab.hidden=!id||touch;if(id){const b=$('#paneU').querySelector(`[data-add="${CSS.escape(id)}"]`),u=unitDef(id);ab.disabled=!b||b.disabled;ab.textContent=ab.disabled?(u&&u.tier==='Legend'?'Already in fireteam':'Limit reached'):'+ Add to fireteam'}
+ const parts=[];if(lbList.length)parts.push(`${lbAt+1} / ${lbList.length}`,touch?'swipe up or down':'scroll or use the arrow keys');if(id&&touch)parts.push('swipe right to add');
+ n.hidden=!parts.length;n.textContent=parts.join(' · ')}
 function lbStep(d){if(!lbList.length)return;const j=lbAt+d;if(j<0||j>=lbList.length)return;lbAt=j;const im=$('#lb img');
  im.style.transition='none';im.style.transform=`translateY(${d*40}px)`;im.style.opacity='.3';im.src=lbList[j].dataset.card;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{im.style.transition='transform .18s ease,opacity .18s ease';im.style.transform='';im.style.opacity=''}));lbNav()}
-const lbClose=()=>{$('#lb').classList.remove('show');lbList=[]};
+const lbClose=()=>{$('#lb').classList.remove('show');lbList=[];lbAdd=[];lbSolo=null;$('#lbMsg').hidden=true};
+$('#lbAddB').addEventListener('click',e=>{e.stopPropagation();lbAddNow()});
 $('#lb').addEventListener('click',()=>{if(Date.now()-lbSw>400)lbClose()});
 let lbX=0,lbY=0,lbSw=0;
 $('#lb').addEventListener('touchstart',e=>{const t=e.touches[0];lbX=t.clientX;lbY=t.clientY},{passive:true});
-$('#lb').addEventListener('touchmove',e=>{if(lbList.length)e.preventDefault()},{passive:false});
+$('#lb').addEventListener('touchmove',e=>{if(lbList.length||lbId())e.preventDefault()},{passive:false});
 $('#lb').addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-lbX,dy=t.clientY-lbY;
- if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.2){lbSw=Date.now();lbStep(dy<0?1:-1)}});
+ if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.2){lbSw=Date.now();lbStep(dy<0?1:-1)}
+ else if(dx>60&&dx>Math.abs(dy)*1.2&&lbId()){lbSw=Date.now();const im=$('#lb img');im.style.transition='transform .2s ease';im.style.transform='translateX(60px)';setTimeout(()=>{im.style.transform=''},200);lbAddNow()}});
 let lbWh=0;$('#lb').addEventListener('wheel',e=>{if(!lbList.length)return;e.preventDefault();if(Math.abs(e.deltaY)<4)return;const n=Date.now();if(n-lbWh<260)return;lbWh=n;lbStep(e.deltaY>0?1:-1)},{passive:false});
 addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))return;
  if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();lbStep(1)}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();lbStep(-1)}else if(e.key==='Escape')lbClose()});
