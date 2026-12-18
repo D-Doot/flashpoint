@@ -176,7 +176,7 @@ function md(src){
 
 /* ---------- map drawing (custom grid maps) ---------- */
 const U=40;
-const TOK={W:'Weapon drop',B:'Bomb',F:'Flag',O:'Objective',S:'Power Seed',PS:'Seed station',ES:'Extraction site',X:'Zone mark',GEN:'Generator',VP:'VP marker',MCR:'Man Cannon ›',MCL:'Man Cannon ‹',MCU:'Man Cannon ˄',MCD:'Man Cannon ˅',TXT:'Text label'};
+const TOK={W:'Weapon drop',B:'Bomb',F:'Flag',O:'Objective',S:'Power Seed',PS:'Seed station',ES:'Extraction site',X:'Zone mark',GEN:'Generator',VP:'VP marker',MCR:'Man Cannon',MCL:'Man Cannon',MCU:'Man Cannon',MCD:'Man Cannon',MCUR:'Man Cannon',MCDR:'Man Cannon',MCDL:'Man Cannon',MCUL:'Man Cannon',TXT:'Text label'};
 function blankGrid(w,h){return{w,h,cells:{},edges:{}}}
 function gridSVG(g,edit){
  const W=(g.w+2)*U,H=(g.h+2)*U;let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scenario map, ${g.w} by ${g.h} cubes" ${edit?'id="gsvg"':''}>`;
@@ -199,7 +199,7 @@ function gridSVG(g,edit){
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y];if(!c||!c.t)continue;const cx=U+x*U+U/2,cy=U+y*U+U/2,fc=col(c.c);
   const tx=(s,fs=U*.42,fill='#fff')=>`<text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${fs}" fill="${fill}">${esc(s)}</text>`;
   if(c.t==='W')o+=tx('W',U*.6,'#fff')+`<text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${U*.6}" fill="none" stroke="#0007" stroke-width="1">W</text>`;
-  else if(c.t.startsWith('MC')){const r={MCR:0,MCD:90,MCL:180,MCU:270}[c.t];o+=`<rect x="${cx-U*.42}" y="${cy-U*.42}" width="${U*.84}" height="${U*.84}" rx="4" fill="#f2d21b"/><g transform="rotate(${r} ${cx} ${cy})"><path d="M${cx-10} ${cy-9}l9 9-9 9M${cx} ${cy-9}l9 9-9 9" fill="none" stroke="#222" stroke-width="4"/></g>`}
+  else if(c.t.startsWith('MC')){const r={MCR:0,MCDR:45,MCD:90,MCDL:135,MCL:180,MCUL:225,MCU:270,MCUR:315}[c.t];o+=`<rect x="${cx-U*.42}" y="${cy-U*.42}" width="${U*.84}" height="${U*.84}" rx="4" fill="#f2d21b"/><g transform="rotate(${r} ${cx} ${cy})"><path d="M${cx-10} ${cy-9}l9 9-9 9M${cx} ${cy-9}l9 9-9 9" fill="none" stroke="#222" stroke-width="4"/></g>`}
   else if(c.t==='GEN')o+=`<circle cx="${cx}" cy="${cy}" r="${U*.4}" fill="#9aa3a8" stroke="${fc}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${U*.16}" fill="#4dd0ff"/>`;
   else if(c.t==='TXT')o+=`<rect x="${cx-U*.45}" y="${cy-U*.3}" width="${U*.9}" height="${U*.6}" rx="4" fill="${fc}"/>`+tx((c.v||'?').slice(0,4),U*.34);
   else{const lab=c.t==='VP'?(c.v||'?')+'VP':c.t;o+=`<circle cx="${cx}" cy="${cy}" r="${U*.4}" fill="${fc}" stroke="#fff" stroke-width="2"/>`+tx(lab,lab.length>2?U*.28:U*.42)}
@@ -218,7 +218,7 @@ function gridSVG(g,edit){
 const TER={lv:'L2, L3…: building, the number is the roof level',wk:'Walkway or balcony (half capacity)',hw:'Full-height wall making two half-cubes',br:'Low barrier (cross freely)',ht:'Hatch'};
 function gridLegend(g){const used=new Set();Object.values(g.cells).forEach(c=>{for(const k in TER)if(c[k])used.add(k);if(c.t)used.add('t:'+c.t);if(c.f)used.add('f:'+c.f)});if(Object.keys(g.edges).length)used.add('R');
  const F={red:'Red deployment',blue:'Blue deployment',zone:'Zone',blast:'Hazard area',hl:'Highlighted cube'};const out=[];
- used.forEach(u=>{if(u.startsWith('t:'))out.push(u.slice(2).replace(/^MC.*/,'Man Cannon')+': '+TOK[u.slice(2)].replace(/ [›‹˄˅]$/,''));else if(u.startsWith('f:'))out.push(F[u.slice(2)]);else if(u==='R')out.push('R: Respawn marker (enter into the cube next to it, level 1)');else out.push(TER[u])});
+ used.forEach(u=>{if(u.startsWith('t:'))out.push(u.slice(2).startsWith('MC')?'Man Cannon (arrow shows the direction of travel)':u.slice(2)+': '+TOK[u.slice(2)]);else if(u.startsWith('f:'))out.push(F[u.slice(2)]);else if(u==='R')out.push('R: Respawn marker (enter into the cube next to it, level 1)');else out.push(TER[u])});
  return [...new Set(out)].join(' · ')}
 /* ---------- rollers ---------- */
 function rollerHTML(r,key){const last=S.rollLast[key];
@@ -395,6 +395,7 @@ function bindPlayTop(){$('#pNew').onclick=()=>{const id=$('#pSel').value;const g
  const v=$('#pView');if(v)v.onclick=()=>{S.sel=S.game.sid;go('browse')}}
 
 /* ---------- builder ---------- */
+const MCD=[['UL','↖','up left'],['U','↑','up'],['UR','↗','up right'],['L','←','left'],null,['R','→','right'],['DL','↙','down left'],['D','↓','down'],['DR','↘','down right']];
 const uid=()=>'c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function template(){return{id:uid(),custom:true,name:'New scenario',set:'Custom',board:'8x8',flavour:'',intro:'',
  sections:[{h:'Scenario Setup',md:'- Place Weapon Drop Markers in cubes marked W.\n- Place Respawn Markers in the locations marked R.\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers).'},{h:'Scenario Rules',md:''},{h:'Victory Conditions',md:'This game will last up to 8 rounds, or until one player reaches 35 Victory Points.\n\n- Score VPs as appropriate for each Achievement you accomplish'}],
@@ -405,7 +406,7 @@ function openDraft(s){let d=JSON.parse(JSON.stringify(s));if(!d.custom){d.id=uid
 function renderBuilder(){
  if(!S.draft){S.draft=template();saveDraft()}
  const d=S.draft,g=d.grid,hasImg=!!(d.map&&d.map.img);
- const tools=[['red','Red deploy'],['blue','Blue deploy'],['zone','Zone'],['blast','Hazard'],['hl','Highlight'],['clear','Clear fill'],['Rr','Red respawn'],['Rb','Blue respawn'],['lv+','Raise level'],['lv-','Lower level'],['wk','Walkway'],['hw','Half-cube wall'],['br','Barrier'],['ht','Hatch'],...Object.keys(TOK).map(k=>['t:'+k,k.startsWith('MC')?TOK[k]:k]),['erase','Erase']];
+ const tools=[['red','Red deploy'],['blue','Blue deploy'],['zone','Zone'],['blast','Hazard'],['hl','Highlight'],['clear','Clear fill'],['Rr','Red respawn'],['Rb','Blue respawn'],['lv+','Raise level'],['lv-','Lower level'],['wk','Walkway'],['hw','Half-cube wall'],['br','Barrier'],['ht','Hatch'],...Object.keys(TOK).filter(k=>!k.startsWith('MC')).map(k=>['t:'+k,k]),['mc','Man Cannon'],['erase','Erase']];
  $('#main').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row">
   <button class="btn pri" id="bSave">Save scenario</button><button class="btn" id="bNew">New blank</button>
   <select id="bOpen" style="width:auto" aria-label="Open a saved scenario"><option value="">Open saved…</option>${S.custom.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>
@@ -427,6 +428,9 @@ function renderBuilder(){
   ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
   ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
   <div class="pal" role="toolbar" aria-label="Map tools">${tools.map(t=>`<button data-tool="${t[0]}" aria-pressed="${S.tool===t[0]}">${esc(t[1])}</button>`).join('')}</div>
+  <div id="mcPick" class="row small" style="margin:0 0 8px;${S.tool==='mc'?'':'display:none'}"><span>Man Cannon direction:</span>
+   <div style="display:grid;grid-template-columns:repeat(3,40px);gap:3px" role="group" aria-label="Man Cannon direction">${MCD.map(d=>d?`<button class="btn sm" style="min-width:0;padding:0;font-size:18px;${S.mcDir===d[0]?'background:var(--acc);color:var(--accInk);border-color:var(--acc)':''}" data-mc="${d[0]}" aria-pressed="${S.mcDir===d[0]}" aria-label="${d[2]}">${d[1]}</button>`:'<span></span>').join('')}</div>
+   <span class="mute">${S.mcDir?'Tap a cube to place it.':'Pick a direction, then tap a cube.'}</span></div>
   <div class="row small">
    <label class="row">Token colour <select id="tcol" style="width:auto;min-height:36px"><option value="">Neutral</option><option value="r" ${S.tokCol==='r'?'selected':''}>Red</option><option value="b" ${S.tokCol==='b'?'selected':''}>Blue</option></select></label>
    <label class="row">Zone label <input type="text" id="zlab" value="${esc(S.zoneLabel)}" style="width:70px;min-height:36px"></label>
@@ -479,7 +483,8 @@ function bindBuilder(){const d=S.draft,g=d.grid;
   const ng=blankGrid(w,h);for(const k in g.cells){const [x,y]=k.split(',').map(Number);if(x<w&&y<h)ng.cells[k]=g.cells[k]}for(const k in g.edges){const [sd,i]=k.split(':');if(+i<((sd==='top'||sd==='bottom')?w:h))ng.edges[k]=g.edges[k]}d.grid=ng;upd(true)};
  const im=$('#f-img');if(im)im.onchange=e=>{d.useImg=e.target.checked;upd(true)};
  const cap=$('#f-cap');if(cap)cap.oninput=e=>{d.mapCaption=e.target.value;upd()};
- on('[data-tool]','onclick',function(){S.tool=this.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b===this))});
+ on('[data-tool]','onclick',function(){S.tool=this.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b===this));const mp=$('#mcPick');if(mp)mp.style.display=S.tool==='mc'?'':'none'});
+ on('[data-mc]','onclick',function(){S.mcDir=this.dataset.mc;renderBuilder()});
  const tc=$('#tcol');if(tc)tc.onchange=e=>S.tokCol=e.target.value;
  const zl=$('#zlab');if(zl)zl.oninput=e=>S.zoneLabel=e.target.value;
  const tt=$('#ttxt');if(tt)tt.oninput=e=>S.tokText=e.target.value;
@@ -497,7 +502,7 @@ function bindBuilder(){const d=S.draft,g=d.grid;
    else if(t==='lv+'||t==='lv-'){if(!first)return;const v=(c.lv||0)+(t==='lv+'?1:-1);if(v>0)c.lv=Math.min(5,v);else delete c.lv}
    else if(['wk','hw','br','ht'].includes(t)){if(!first)return;if(c[t])delete c[t];else c[t]=1}
    else if(t==='erase'){if(!first)return;delete c.t;delete c.c;delete c.v}
-   else if(t.startsWith('t:')){if(!first)return;const tk=t.slice(2);if(c.t===tk&&(c.c||'')===S.tokCol&&(c.v||'')===((tk==='VP'||tk==='TXT')?S.tokText:'')){delete c.t;delete c.c;delete c.v}else{c.t=tk;c.c=S.tokCol;if(tk==='VP'||tk==='TXT')c.v=S.tokText;else delete c.v}}
+   else if(t.startsWith('t:')||t==='mc'){if(!first)return;if(t==='mc'&&!S.mcDir){toast('Pick a Man Cannon direction first.');return}const tk=t==='mc'?'MC'+S.mcDir:t.slice(2);if(c.t===tk&&(c.c||'')===S.tokCol&&(c.v||'')===((tk==='VP'||tk==='TXT')?S.tokText:'')){delete c.t;delete c.c;delete c.v}else{c.t=tk;c.c=S.tokCol;if(tk==='VP'||tk==='TXT')c.v=S.tokText;else delete c.v}}
    else{if(!Object.keys(c).length)delete g.cells[k];return}
    if(!Object.keys(c).length)delete g.cells[k];return true};
   const redraw=()=>{gb.innerHTML=gridSVG(g,true)};
