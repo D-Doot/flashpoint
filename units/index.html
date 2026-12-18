@@ -168,7 +168,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <label class="l" for="cname">Card name (optional)</label>
     <input class="f" id="cname" maxlength="40" placeholder="e.g. Spartan Zvezda Marksman">
     <label class="ck" style="margin-top:8px"><input type="checkbox" id="hidePts"> Hide points on the card</label>
-    <label class="l" for="forcePts">Set your own points cost (optional)</label><div style="display:flex;gap:8px;align-items:center"><input class="f" id="forcePts" type="number" min="1" max="999" step="1" placeholder="Use the calculated cost" style="max-width:220px"><button class="btn sm" id="forceClr" type="button">Clear</button></div><p class="note" style="margin:4px 0 0">Your cost replaces the calculation. The card then shows the points with a * and "Builder set price" above them.</p>
+    <label class="l" for="forcePts">Set your own points cost (optional)</label><div style="display:flex;gap:8px;align-items:center"><input class="f" id="forcePts" type="number" min="1" max="999" step="1" placeholder="Use the calculated cost" style="max-width:220px"><button class="btn sm" id="forceClr" type="button">Clear</button></div><p class="note" style="margin:4px 0 0">Your cost replaces the calculation. The card then shows the points with a * and "Designer set price" above them.</p>
     </div>
    </div>
    <div class="panel" id="wPanel">
@@ -420,7 +420,7 @@ function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeap
  if(isFull()){tpl().keywords.filter(k=>S.kwDel.includes(kwKey(k))).forEach(k=>{const v=-kwPrice(kwKey(k),kwLvl(k));tc+=v;lines.push([`Remove ${k}`,v])});
   wkOn().forEach(([n,l])=>{const v=wkPrice(n,l);tc+=v;lines.push([`${wkLabel(n,l)} on ${W[S.wid].name}`,v])});
   Object.entries(S.kwAdd).forEach(([n,l])=>{const v=kwPrice(n,l);tc+=v;lines.push([`Add ${KW_LEVELLED[n]?n+'('+l+')':n}`,v])})}
- raw+=tc;const calc=Math.max(1,Math.round(raw)),fp=Math.round(+S.forcePts||0),forced=fp>0;const total=forced?fp:calc;if(forced)lines.push([`Builder set price (calculated ${calc})`,fp-raw]);
+ raw+=tc;const calc=Math.max(1,Math.round(raw)),fp=Math.round(+S.forcePts||0),forced=fp>0;const total=forced?fp:calc;if(forced)lines.push([`Designer set price (calculated ${calc})`,fp-raw]);
  return{total,raw,calc,forced,lines,official:!forced&&official&&!(tc-ccc)&&!swc&&!(isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length||wkOn().length))&&!(S.wid2==='none'&&sideOf())&&!dualOn(),offUnit:off&&off.u}}
 
 // ---------- UI: selectors ----------
@@ -526,7 +526,7 @@ function fillKw(){const u=tpl(),fmt=v=>(v>0?'+':'')+(Math.round(v*10)/10);
 const kwDesc=n=>{const d=D.keywords[n]||D.keywords[n.replace(/\(.*\)$/,'')]||'';return(typeof d==='string'?d:JSON.stringify(d)).slice(0,300)};
 function render(){fixWid();fillTune();fillDest();fillPortrait();fillDual();const c=ch(),w=W[S.wid],k=cost();
  $('#tot').innerHTML=`${k.total}${k.forced?'*':''}<small> pts</small>`;
- $('#totNote').textContent=k.forced?`Builder set price. The calculation gives ${k.calc} pts.`:k.official?'Official points, this is a standard loadout':(Object.values(effTune()).some(Boolean)||evOn()||isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length)?'Estimate. Weapon swap is usually within 1 pt; stat tuning is rougher':'Estimate, usually within 1 pt of how the designers price swaps');
+ $('#totNote').textContent=k.forced?`Designer set price. The calculation gives ${k.calc} pts.`:k.official?'Official points, this is a standard loadout':(Object.values(effTune()).some(Boolean)||evOn()||isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length)?'Estimate. Weapon swap is usually within 1 pt; stat tuning is rougher':'Estimate, usually within 1 pt of how the designers price swaps');
  $('#bd').innerHTML=k.lines.map(([a,b])=>`<span>${esc(a)}</span><b>${b>=0&&k.lines[0][0]!==a?'+':''}${(Math.round(b*10)/10).toFixed(Math.abs(b-Math.round(b))<.05?0:1)}</b>`).join('')+`<span class="sum">Total, rounded</span><b class="sum">${k.total}</b>`;
  const rows=[...c.vals.map(v=>({n:v.u.defaultWeapon,p:v.u.pts,me:false})),...(k.official?[]:[{n:w.name+' (custom)',p:k.total,me:true}])].map(r=>k.official&&r.n===k.offUnit.defaultWeapon?{...r,me:true}:r).sort((a,b)=>a.p-b.p);
  const mx=Math.max(...rows.map(r=>r.p));
@@ -639,7 +639,7 @@ async function drawCard(cv,e){if(!e.card)return;const tok=(cv._tok=(cv._tok||0)+
  const tb=(()=>{const d=x.getImageData(956,66,10,16).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}return`rgb(${r/n|0},${g/n|0},${b/n|0})`})();
  x.fillStyle=tb;x.fillRect(tl+26,52,968-(tl+26),40);x.fillStyle='#fff';x.textAlign='right';
  const pt=(e.hidePts?e.weapon:`${e.weapon} [${e.pts}${e.forced?'*':''}+ PTS]`).toUpperCase();const fz=e.forced&&!e.hidePts;x.font=`600 ${fit(pt,952-(tl+36),fz?22:26,600)}px Saira`;x.fillText(pt,952,fz?79:73);
- if(fz){x.font='600 12px Saira';x.textAlign='right';x.fillStyle='rgba(255,255,255,.85)';x.fillText('* BUILDER SET PRICE',952,61)}
+ if(fz){x.font='600 12px Saira';x.textAlign='right';x.fillStyle='rgba(255,255,255,.85)';x.fillText('* DESIGNER SET PRICE',952,61)}
  // weapon table
  const body=rgb(36,478),hdr=rgb(60,440);let hi=null;
  for(let y=470;y<668;y+=3){const c=rgb(50,y);if(Math.abs(c[0]-body[0])+Math.abs(c[1]-body[1])+Math.abs(c[2]-body[2])>45&&c[0]+c[1]+c[2]>330){hi=c;break}}
