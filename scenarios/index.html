@@ -415,15 +415,15 @@ function renderBuilder(){
   <div class="panel pad">
   <div class="fld"><label for="f-name">Name</label><input type="text" id="f-name" value="${esc(d.name)}"></div>
   <div class="two"><div class="fld"><label for="f-set">Category</label><input type="text" id="f-set" list="setlist" value="${esc(d.set||'Custom')}"><datalist id="setlist">${['Custom',...SETS].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
-  <div class="fld"><label for="f-board">Board</label><select id="f-board"><option ${d.board==='8x8'?'selected':''}>8x8</option><option ${d.board==='16x8'?'selected':''}>16x8</option></select></div>
   <div class="fld"><label for="f-rounds">Max rounds</label><input type="number" id="f-rounds" min="0" value="${d.rounds||''}" placeholder="none"></div></div>
   <div class="two"><div class="fld"><label for="f-slab">Score name</label><input type="text" id="f-slab" value="${esc(d.score?d.score.label:'')}" placeholder="blank: no score track"></div>
   <div class="fld"><label for="f-stgt">Score to win</label><input type="number" id="f-stgt" min="0" value="${d.score&&d.score.target||''}" placeholder="none"></div></div>
-  <div class="row"><label class="row"><input type="checkbox" id="f-elim" ${d.elim?'checked':''}> Elimination (no respawns)</label><label class="row"><input type="checkbox" id="f-btb" ${d.btb?'checked':''}> Big Team Battle</label></div>
+  <div class="row"><label class="row"><input type="checkbox" id="f-elim" ${d.elim?'checked':''}> Elimination (no respawns)</label></div>
   <div class="fld" style="margin-top:8px"><label for="f-flav">Flavour text</label><textarea id="f-flav" style="min-height:60px">${esc(d.flavour)}</textarea></div>
   </div>
 
-  <h3 style="font-size:24px;margin:16px 0 6px">Map</h3>
+  <div class="row" style="justify-content:space-between;margin:16px 0 6px"><h3 style="font-size:24px">Map</h3>
+  <label class="row" style="font-weight:600"><input type="checkbox" id="f-btb" ${d.board==='16x8'?'checked':''} style="width:22px;height:22px"> Double-wide 16x8 (Big Team Battle)</label></div>
   <div class="panel pad editor">
   ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
   ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
@@ -479,9 +479,12 @@ function bindBuilder(){const d=S.draft,g=d.grid;
  $('#f-slab').oninput=e=>{const v=e.target.value.trim();d.score=v?{...(d.score||{}),label:v}:null;upd()};
  $('#f-stgt').oninput=e=>{if(!d.score)d.score={label:'Victory Points'};d.score.target=+e.target.value||null;delete d.score.targetFromPick;delete d.score.options;upd()};
  $('#f-elim').onchange=e=>{d.elim=e.target.checked;upd()};
- $('#f-btb').onchange=e=>{d.btb=e.target.checked;upd()};
- $('#f-board').onchange=e=>{const b=e.target.value;const [w,h]=b.split('x').map(Number);d.board=b;
-  const ng=blankGrid(w,h);for(const k in g.cells){const [x,y]=k.split(',').map(Number);if(x<w&&y<h)ng.cells[k]=g.cells[k]}for(const k in g.edges){const [sd,i]=k.split(':');if(+i<((sd==='top'||sd==='bottom')?w:h))ng.edges[k]=g.edges[k]}d.grid=ng;upd(true)};
+ $('#f-btb').onchange=e=>{const wide=e.target.checked,b=wide?'16x8':'8x8',[w,h]=b.split('x').map(Number);
+  const lost=!wide&&(Object.keys(g.cells).some(k=>+k.split(',')[0]>=8)||Object.keys(g.edges).some(k=>/^(top|bottom):(\d+)$/.test(k)&&+k.split(':')[1]>=8));
+  const apply=()=>{d.board=b;d.btb=wide;
+  const ng=blankGrid(w,h);for(const k in g.cells){const [x,y]=k.split(',').map(Number);if(x<w&&y<h)ng.cells[k]=g.cells[k]}for(const k in g.edges){const [sd,i]=k.split(':');if(+i<((sd==='top'||sd==='bottom')?w:h))ng.edges[k]=g.edges[k]}
+  d.grid=ng;upd(true)};
+  if(lost){e.target.checked=true;confirmDlg('Switch back to 8x8? Everything on the right-hand mat will be removed (Respawn markers on the right edge stay on the right edge).',()=>apply())}else apply()};
  const im=$('#f-img');if(im)im.onchange=e=>{d.useImg=e.target.checked;upd(true)};
  const cap=$('#f-cap');if(cap)cap.oninput=e=>{d.mapCaption=e.target.value;upd()};
  on('[data-tool]','onclick',function(){S.tool=this.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b===this));const mp=$('#mcPick');if(mp)mp.style.display=S.tool==='mc'?'':'none'});
