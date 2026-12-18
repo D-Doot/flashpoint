@@ -103,7 +103,7 @@ section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mut
 .lnk{border:0;background:none;padding:0 2px;color:var(--acc);text-decoration:underline;font:inherit;font-size:inherit;cursor:pointer}
 @media(min-width:1201px){.mOnly{display:none!important}}
 /* phones and tablets: the unit search box stays folded behind a Search button until it is opened or holds text */
-@media(max-width:1200px){#paneU .head #search{display:none}#paneU .head.srch #search{display:block}#paneU .head.srch #searchTgl{display:none!important}#paneU .head>h2{display:none}}
+@media(max-width:1200px){#paneU .head #search{display:none}#paneU .head.srch #search{display:block}#paneU .head.srch #searchTgl{display:none!important}#paneU .head>h2{display:none}.head:not(.asrch) #asearch{display:none}.head.asrch #asearchTgl{display:none!important}#asearchTgl{margin-bottom:8px}}
 @media(max-width:1200px){.ltabs button{font-size:16px;padding:0 4px}.armory.moved{display:none}}
 #tvNav{display:none}
 #tv .ov{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
@@ -398,6 +398,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
   <div class="head">
    <h2 style="font-size:24px;margin-bottom:2px">Armory</h2>
    <div style="color:var(--mute);font-size:13px;margin-bottom:8px">Bought for the fireteam, assigned before each game</div>
+   <button class="btn mOnly" id="asearchTgl" type="button" aria-expanded="false" aria-controls="asearch">&#128269; Search</button>
    <input id="asearch" type="search" placeholder="Search weapons or items" autocomplete="off">
    <div class="tabs" role="tablist" id="atabs"></div>
   </div>
@@ -2876,7 +2877,7 @@ function renderArmory(){const cap=itemCap();
  const boughtW=new Set(S.armory.filter(a=>a.k==='w').map(a=>a.id));
  const n=S.armory.length,un=S.armory.filter(a=>!a.to||!S.units.some(m=>m.uid===a.to)).length;
  $('#atabs').innerHTML=[['w','Weapons'],['i','Items'],['b',`Bought (${n})`]].map(([k,t])=>`<button role="tab" data-atab="${k}" aria-selected="${k===atab}">${t}${k==='b'&&un?` <span style="color:var(--bad,#c0392b)" title="${un} unassigned">•</span>`:''}</button>`).join('');
- $('#asearch').style.display=atab==='b'?'none':'';
+ $('#asearch').style.display=atab==='b'?'none':'';$('#asearchTgl').style.display=atab==='b'?'none':'';
  const qq=aq.toLowerCase();const thumb=(c,nm)=>c?`<button class="thumb" data-card="${esc(c)}" aria-label="View ${esc(nm)} card"><img class="thumb" style="border:0" loading="lazy" src="${esc(c)}" alt=""></button>`:'<span class="thumb none"></span>';
  if(atab==='w'){const l=D.weapons.filter(w=>!qq||(w.name+' '+w.profiles.flatMap(p=>p.keywords).join(' ')).toLowerCase().includes(qq));
   $('#alist').innerHTML=l.length?l.map(w=>{const b=boughtW.has(w.id),p=w.profiles[0]||{};return `<div class="urow">${thumb(w.card,w.name)}<div><b>${esc(w.name)}</b><small>${esc(String(p.range||''))}${p.ap?' · '+esc(p.ap):''}${b?' · bought':''}</small></div><span class="p">${w.pts}</span><button class="add" data-buy="w:${esc(w.id)}" ${b?'disabled':''} aria-label="Buy ${esc(w.name)}">+</button></div>`}).join(''):'<div class="empty">No weapons match.</div>';return}
@@ -3380,6 +3381,10 @@ $('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
   else if(on){lt.classList.remove('ltfix');lt.style.left=lt.style.width='';pk.style.paddingTop=''}};
  lt.addEventListener('click',e=>{if(lt.classList.contains('ltfix')&&e.target.closest('[data-ltab]'))setTimeout(()=>{const m=mt.getBoundingClientRect().bottom;scrollTo(0,scrollY+pk.getBoundingClientRect().top-m);fx()},0)});
  addEventListener('scroll',fx,{passive:true});addEventListener('resize',fx);if(window.ResizeObserver)new ResizeObserver(fx).observe(pk);fx()}}
+
+{const sb=$('#asearch'),tg=$('#asearchTgl');if(sb&&tg){
+ tg.addEventListener('click',()=>{const hd=sb.closest('.head');if(hd)hd.classList.add('asrch');tg.setAttribute('aria-expanded','true');sb.focus()});
+ sb.addEventListener('blur',()=>{if(!sb.value){const hd=sb.closest('.head');if(hd)hd.classList.remove('asrch');tg.setAttribute('aria-expanded','false')}})}}
 
 
 (function(){const K='hfp-inbox-custom-v1';
