@@ -233,6 +233,8 @@ tr.extra td{color:var(--acc)}
 .gear img{height:38px;width:auto;border-radius:3px}
 .lb{position:fixed;inset:0;background:#000c;z-index:3100;display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 .lb.show{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px #000}
+.lb .lbn{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;opacity:.8;pointer-events:none}
+.lb .lbn[hidden]{display:none}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:14px}
 footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}footer details[open] summary{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -401,7 +403,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 
 <div class="panel pop" id="pop" role="dialog" aria-live="polite"><button aria-label="Close" id="popX">×</button><h4></h4><p></p></div>
 <div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><b id="tvName"></b><span id="tvMeta"></span></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
-<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""></div>
+<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div></div>
 <div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
 <div class="dlg" id="shp" role="dialog" aria-label="Share this fireteam" hidden><div class="pkin" id="shpIn"></div></div>
 <div class="dlg" id="pgc" role="dialog" aria-label="List check before the game" hidden><div class="pkin" id="pgcIn"></div></div>
@@ -3000,10 +3002,27 @@ $('#btb').addEventListener('change',e=>commit(()=>S.btb=e.target.checked));
 $('#presets').addEventListener('click',e=>{const p=e.target.dataset.p;if(p)commit(()=>S.limit=+p)});
 $('#search').addEventListener('input',e=>{q=e.target.value;renderPicker()});
 $('#tabs').addEventListener('click',e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;renderPicker()}});
-$('#ulist').addEventListener('click',e=>{const cd=e.target.closest('[data-cdel]');if(cd){const id=cd.dataset.cdel;const x=custom.find(c=>c.id===id);custom=custom.filter(c=>c.id!==id);store.set(CUST,custom);applyCustom();render();return toast(`Removed custom unit ${x?x.name:''}. Import its file again to get it back.`,false)}const c=e.target.closest('[data-card]');if(c)return showCard(c.dataset.card);const id=e.target.closest('[data-add]')?.dataset.add;if(!id)return;const u=unitDef(id);if(atLimit(u))return;
+$('#ulist').addEventListener('click',e=>{const cd=e.target.closest('[data-cdel]');if(cd){const id=cd.dataset.cdel;const x=custom.find(c=>c.id===id);custom=custom.filter(c=>c.id!==id);store.set(CUST,custom);applyCustom();render();return toast(`Removed custom unit ${x?x.name:''}. Import its file again to get it back.`,false)}const c=e.target.closest('[data-card]');if(c)return showCard(c.dataset.card,c);const id=e.target.closest('[data-add]')?.dataset.add;if(!id)return;const u=unitDef(id);if(atLimit(u))return;
  commit(()=>S.units.push({uid:newUid(),unit:id,cc:false,grenades:[null,null]}),`Added ${u.name}.`)});
-function showCard(src){const l=$('#lb');l.querySelector('img').src=src;l.classList.add('show')}
-$('#lb').addEventListener('click',()=>$('#lb').classList.remove('show'));
+// card lightbox. Opened from a list (units, armory), swipe up/down, mouse wheel or arrow keys to step through that list's cards in their shown order.
+let lbList=[],lbAt=0;
+function showCard(src,btn){const l=$('#lb');l.querySelector('img').src=src;l.classList.add('show');
+ const box=btn&&btn.closest('.ulist,#alist');lbList=box?[...box.querySelectorAll('[data-card]')].filter(b=>b.offsetParent!==null&&b.dataset.card):[];
+ lbAt=Math.max(0,lbList.indexOf(btn));if(lbList.length<2)lbList=[];lbNav()}
+function lbNav(){const n=$('#lbN');if(!lbList.length){n.hidden=true;return}n.hidden=false;n.textContent=`${lbAt+1} / ${lbList.length} · ${matchMedia('(hover:none)').matches?'swipe up or down':'scroll or use the arrow keys'}`}
+function lbStep(d){if(!lbList.length)return;const j=lbAt+d;if(j<0||j>=lbList.length)return;lbAt=j;const im=$('#lb img');
+ im.style.transition='none';im.style.transform=`translateY(${d*40}px)`;im.style.opacity='.3';im.src=lbList[j].dataset.card;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{im.style.transition='transform .18s ease,opacity .18s ease';im.style.transform='';im.style.opacity=''}));lbNav()}
+const lbClose=()=>{$('#lb').classList.remove('show');lbList=[]};
+$('#lb').addEventListener('click',()=>{if(Date.now()-lbSw>400)lbClose()});
+let lbX=0,lbY=0,lbSw=0;
+$('#lb').addEventListener('touchstart',e=>{const t=e.touches[0];lbX=t.clientX;lbY=t.clientY},{passive:true});
+$('#lb').addEventListener('touchmove',e=>{if(lbList.length)e.preventDefault()},{passive:false});
+$('#lb').addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-lbX,dy=t.clientY-lbY;
+ if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.2){lbSw=Date.now();lbStep(dy<0?1:-1)}});
+let lbWh=0;$('#lb').addEventListener('wheel',e=>{if(!lbList.length)return;e.preventDefault();if(Math.abs(e.deltaY)<4)return;const n=Date.now();if(n-lbWh<260)return;lbWh=n;lbStep(e.deltaY>0?1:-1)},{passive:false});
+addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))return;
+ if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();lbStep(1)}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();lbStep(-1)}else if(e.key==='Escape')lbClose()});
 $('#team').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tc){if(e.detail===0){const[i,k]=b.dataset.tc.split(':');selCard=selCard&&selCard[0]===+i&&selCard[1]===k?null:[+i,k];renderTeam()}return}
  if(b.dataset.thide){const i=+b.dataset.thide;if(!prefs.hidden.includes(i))prefs.hidden.push(i);selCard=null;return setPrefs()}
@@ -3305,7 +3324,7 @@ $('#pvCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wr
 $('#asearch').addEventListener('input',e=>{aq=e.target.value;renderArmory()});
 $('#atabs').addEventListener('click',e=>{const t=e.target.closest('[data-atab]');if(t){atab=t.dataset.atab;renderArmory()}});
 $('#alist').addEventListener('change',e=>{const ix=e.target.dataset.asg;if(ix!==undefined)commit(()=>S.armory[+ix].to=e.target.value||null)});
-$('#alist').addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(c)return showCard(c.dataset.card);const b=e.target.closest('button');if(!b)return;
+$('#alist').addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(c)return showCard(c.dataset.card,c);const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sell!==undefined)return commit(()=>S.armory.splice(+b.dataset.sell,1),'Removed from the armory.');
  if(b.dataset.buy){const[k,id]=b.dataset.buy.split(':');const x=k==='w'?W(id):I(id);if(k==='i'&&itemCount(id)>=itemCap())return;commit(()=>S.armory.push({k,id,to:null}),`Bought ${x.name}. Assign it in the Bought tab.`)}});
 $('#undo').addEventListener('click',undo);$('#toastUndo').addEventListener('click',()=>{undo();$('#toast').classList.remove('show')});
