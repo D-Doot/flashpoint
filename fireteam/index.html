@@ -1,0 +1,3328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashpoint fireteam builder</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#20261d">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script src="../shell.js" defer></script>
+
+<meta name="claude:search" content="A fireteam builder for the Halo: Flashpoint tabletop skirmish game, with the printed unit, grenade and item card images. Pick a point limit and a faction or detachment, add units, then give them extra weapons, grenades and items and choose Special Orders, Command Upgrades and Fireteam Upgrades while a points meter tracks the total. Lists can be shared by link or QR code. Dark olive and steel army-list tool, similar to a wargame roster builder.">
+<style>
+/* Saira and Saira Condensed (SIL Open Font License), bundled so the Windows and Android apps work offline */
+@font-face{font-family:'Saira';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/saira-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/saira-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/saira-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/saira-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/saira-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/saira-condensed-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ece4,#161a14);--panel:light-dark(#ffffff,#20261d);--panel2:light-dark(#f3f5ef,#2a3126);
+--ink:light-dark(#1b2117,#e8ecdf);--mute:light-dark(#5b6553,#a3ad97);--line:light-dark(#cfd5c6,#3a4334);
+--olive:light-dark(#3f4a24,#4f5b2c);--acc:light-dark(#0a7fb0,#3ec7f2);--accInk:light-dark(#fff,#06202b);
+--bad:light-dark(#c0261c,#ff6b5e);--warn:light-dark(#9a6400,#f2b84b);--ok:light-dark(#2f7a3a,#7fd28a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Saira,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hdr{background:var(--olive);color:#f1f4e8;padding:18px 16px 0}
+.hdr .in{max-width:1240px;margin:0 auto}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.hact{display:flex;gap:8px;align-items:flex-start;padding-top:6px}
+.hb{min-height:44px;padding:6px 16px;border-radius:6px;border:1px solid #9aa874;background:#2c3418;color:#f1f4e8;font:600 16px Saira,sans-serif;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px}
+.hb:hover{background:#3a4520}.ld>summary::-webkit-details-marker{display:none}
+.ld{position:relative}.ldp{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(420px,90vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 8px 24px #0005}
+.ldh{font-size:13px;color:var(--mute);margin-bottom:4px}
+.hdr h1{font-size:clamp(32px,5vw,48px);font-weight:800;letter-spacing:.01em}
+.hdr p{margin:4px 0 14px;color:#d4dbc3;max-width:70ch}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;padding-bottom:16px}
+.setup label{display:block;font-size:14px;color:#d4dbc3;margin-bottom:4px}
+.setup input,.setup select{width:100%;min-height:44px;padding:8px 10px;border-radius:6px;border:1px solid #7d8a5c;background:#2c3418;color:#f1f4e8}
+.presets{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.presets button{min-height:32px;padding:2px 10px;border-radius:5px;border:1px solid #7d8a5c;background:transparent;color:#f1f4e8;font-size:14px}
+.presets button[aria-pressed=true]{background:#f1f4e8;color:#2c3418}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;color:#f1f4e8}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.meter{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px}
+.meter .in{max-width:1240px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pts{font-family:"Saira Condensed";font-weight:800;font-size:30px;white-space:nowrap}
+.pts small{font-size:18px;color:var(--mute);font-weight:600}
+.bar{flex:1 1 200px;height:14px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.over .bar i{background:var(--bad)}.over .pts{color:var(--bad)}
+.meter .stat{color:var(--mute);font-size:14px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+main{max-width:1680px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,330px);gap:20px;align-items:start}
+@media(max-width:1200px){main{grid-template-columns:minmax(0,330px) minmax(0,1fr);grid-template-rows:auto 1fr}main>div{grid-column:2;grid-row:1/span 2}.picker{grid-row:1}.armory{grid-column:1;grid-row:2;position:static;max-height:none}.armory .ulist{max-height:520px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}main>div,.picker,.armory{grid-column:auto;grid-row:auto}}
+.arow{grid-template-columns:auto minmax(0,1fr) auto auto}
+.arow select{grid-column:1/-1;width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:4px 6px}
+.add.rm{border-color:var(--line);color:var(--mute)}
+.bcard{padding:10px 12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.bcard.un{box-shadow:inset 4px 0 0 var(--warn)}
+.bh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.bh b{display:block;font-weight:600;line-height:1.25}.bh small{color:var(--mute);font-size:13px}.bh .p{font-family:"Saira Condensed";font-weight:700;font-size:19px}
+.bimg{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+.bimg img{display:block;width:100%;height:auto;border-radius:6px}.bimg.i img{max-width:100%}
+.bst{font-size:14px;background:var(--panel2);border-radius:6px;padding:8px 10px;display:grid;gap:4px}.bst .rl p{margin:4px 0}
+.bcard select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:4px 6px}
+section{margin-bottom:22px}
+section>h2{font-size:26px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.picker{position:sticky;top:76px;max-height:calc(100vh - 92px);display:flex;flex-direction:column}
+@media(max-width:860px){.picker{position:static;max-height:none}}
+.picker .head{padding:12px;border-bottom:1px solid var(--line)}
+.ltabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{min-width:0;padding:0 2px;font-size:14px;white-space:nowrap}
+.dlg{position:fixed;inset:0;z-index:3000;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto}.dlg[hidden]{display:none}
+.dlg .pkin{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(520px,100%)}
+.dlg h3{margin:0 0 6px;font-family:"Saira Condensed",Saira,sans-serif;font-size:24px}.dlg .sub{color:var(--mute);font-size:14px;margin-bottom:10px}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}.dlg textarea,.dlg input[type=text]{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--panel2);color:var(--ink)}
+.qrbox{display:flex;justify-content:center;margin:12px 0}.qrbox svg{width:min(320px,80vw);height:auto;background:#fff;border-radius:6px}
+.dlg ul{margin:6px 0 0;padding-left:20px}.dlg li{margin:4px 0}.dlg li.bad{color:var(--bad,#b3261e)}
+.cimp{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}.cimp .btn{min-height:36px;padding:2px 12px;font-size:14px}.cimp span{color:var(--mute);font-size:13px}
+.lnk{border:0;background:none;padding:0 2px;color:var(--acc);text-decoration:underline;font:inherit;font-size:inherit;cursor:pointer}
+@media(min-width:1201px){.mOnly{display:none!important}}
+@media(max-width:1200px){.ltabs button{font-size:16px;padding:0 4px}.armory.moved{display:none}}
+#tvNav{display:none}
+#tv .ov{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+#tv .ovr{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px 12px;border:1px solid #3a4434;border-radius:10px;background:#1a1f17;color:inherit;font:inherit;cursor:pointer}
+#tv .ovr.act{border-color:#2fbf4a;background:#17261a}#tv .ovr.dead{border-color:#b3261e;background:#2a1513}
+#tv .ovr .ot{display:flex;align-items:center;gap:8px;font-weight:700}#tv .ovr .on{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#33402c;font-size:14px}#tv .ovr.act .on{background:#2fbf4a;color:#fff}
+#tv .ovr .onm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tv .ovr .ors{font-size:12px;background:#7a2a22;border-radius:999px;padding:1px 8px;font-weight:600}
+#tv .ovr .ol{display:flex;align-items:center;gap:4px;flex-wrap:wrap}#tv .ovr .olb{min-width:64px;font-size:13px;color:#c9d1c0}
+#tv .pp{display:inline-block;width:16px;height:16px;border-radius:3px;border:2px solid #4b8a2e;background:#e9f3e1}#tv .pp.s{border-color:#1d7fc0;background:#dcefff}#tv .pp.s.o{border-color:#d9a441;background:#ffe7a8}#tv .pp.x{background:#c0392b;border-color:#7d1d14}#tv .pp.s.o.x{background:#8a6418;border-color:#4d360a}
+#tv .ovr .ow{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid #1d7fc0;color:#bfe0ff;font-weight:600}#tv .ovr .obw{margin:-4px 0 0 34px;font-size:13px;color:#c9d1c0}#tv .ovr .ow.gone{border-color:#555;color:#888;text-decoration:line-through}#tv .ovr .ow small{font-weight:400;color:#9fb6c9}
+#tv .ovr .oob{font-size:13px;padding:2px 9px;border-radius:999px;background:#d9a441;color:#162a3c;font-weight:700}#tv .ovr .ovip{font-size:12px;background:#d9a441;color:#162a3c;border-radius:999px;padding:1px 8px;font-weight:800}
+#tv .ovr .ocs{display:flex;flex-wrap:wrap;gap:4px}#tv .ovr .oc{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid #b7791f;color:#f2d9a6}#tv .ovr .oc.gone{border-color:#555;color:#888;text-decoration:line-through}
+#tvOne{display:inline-block}@media(max-width:1200px){#tvOne{display:none}}
+#tv .tvb #tvOne[aria-pressed=true]{border-color:#d9a441;color:#d9a441}
+#tv.mob #tvNav{display:flex;align-items:center;gap:8px;margin:0 0 10px;position:sticky;top:0;z-index:2000;background:#111410;padding:6px 0}
+#tvNav button{min-width:48px;min-height:44px;border:1px solid #3d4636;border-radius:8px;background:#1d2219;color:#e9ece4;font:700 22px Saira,sans-serif}
+#tvNav button:disabled{opacity:.35}
+#tv.mob #tvNav{flex-wrap:wrap}#tvNav .qs{flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin}
+#tvNav .qs .q{flex:none;display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;padding:2px 10px 2px 4px;font:600 14px Saira,sans-serif;border-radius:999px}
+#tvNav .qs .q span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tvNav .qs .q i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2a3124;font-size:14px}
+#tvNav .qs .q.on{border-color:#d9a441;box-shadow:inset 0 0 0 1px #d9a441}#tvNav .qs .q.act i{background:#2fbf4a;color:#fff}#tvNav .qs .q .ck{color:#2fbf4a;font-size:18px;font-weight:900;line-height:1}#tvNav .qs .q.act{border-color:#2fbf4a}#tvNav .qs .q.act.on{border-color:#d9a441}
+#tvNav .nm{flex:1;text-align:center;font:700 17px "Saira Condensed",Saira,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tvNav .dots{display:block;margin-top:3px;font-size:0}#tvNav .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3d4636;margin:0 3px}#tvNav .dots i.on{background:#d9a441}
+#tv.mob #tvGrid{display:block;touch-action:pan-y}#tv.mob .tvu h3{flex-wrap:wrap}
+.ltabs button{flex:1;min-height:46px;border:0;background:transparent;font-family:"Saira Condensed",Saira,sans-serif;font-weight:700;font-size:18px;color:var(--mute);border-bottom:3px solid transparent}
+.ltabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{display:flex;flex-direction:column;min-height:0;flex:1}.pane[hidden]{display:none}
+.ulist.cpane{padding:4px 12px 12px}.cpane h3{padding:12px 0 6px!important}.cpane h3 small{font-weight:500;font-size:13px}
+.cpane .opts{grid-template-columns:minmax(0,1fr)}
+.cbox{padding:0}.cbox>summary{padding:12px 14px;cursor:pointer;display:flex;align-items:baseline;gap:10px;list-style:none}
+.cbox>summary::-webkit-details-marker{display:none}
+.cbox>summary::before{content:"\25B8";color:var(--acc);font-size:16px;transition:transform .15s}.cbox[open]>summary::before{transform:rotate(90deg)}
+.cbox .ch{font-family:"Saira Condensed",Saira,sans-serif;font-size:24px;font-weight:700}.cbox .cs{color:var(--mute);font-size:14px;flex:1}
+#cmdList{padding:0 14px 12px;display:grid;gap:8px}
+.csel{border-top:1px solid var(--line);padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:baseline}
+.csel b{font-weight:600}.csel .k{color:var(--mute);font-size:13px;margin-left:6px}.csel .p{font-family:"Saira Condensed";font-weight:800;font-size:19px}
+.csel details{grid-column:1/-1;font-size:14px}.csel summary{color:var(--acc);cursor:pointer}
+.csel .x{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--mute);font-size:18px;line-height:1}
+.picker input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.tabs{display:flex;gap:4px;margin-top:8px}
+.tabs button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:5px;background:transparent;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--olive);color:#f1f4e8;border-color:var(--olive)}
+.ulist{overflow:auto;padding:4px 0}
+@media(max-width:860px){.ulist{max-height:420px}}
+.ulist h3{font-size:15px;color:var(--mute);padding:8px 12px 2px;font-family:Saira;font-weight:600}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
+.urow b{display:block;font-weight:600;line-height:1.25}
+.urow small{color:var(--mute);font-size:13px}
+.urow .p{font-family:"Saira Condensed";font-weight:700;font-size:19px}
+.add{width:44px;height:44px;border-radius:6px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-size:24px;line-height:1}
+.add:hover:not(:disabled){background:var(--acc);color:var(--accInk)}.add:disabled{opacity:.35;cursor:default}
+.empty{padding:22px;color:var(--mute);text-align:center}
+.unit{padding:14px;margin-bottom:12px}
+.unit header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.unit h3{font-size:24px;font-weight:700}
+.unit .sub{color:var(--mute);font-size:14px}
+.asgd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ach{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px}.ach small{color:var(--mute)}
+.ach button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:17px;line-height:1;color:var(--mute);cursor:pointer}.ach button:hover{color:var(--bad,#b3261e);border-color:currentColor}
+.unit .cost{font-family:"Saira Condensed";font-weight:800;font-size:26px;white-space:nowrap}.unit .cost .kit{color:var(--acc);font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0;text-align:center}
+.stats div{background:var(--panel2);border-radius:5px;padding:4px 2px}
+.stats b{display:block;font-family:"Saira Condensed";font-size:20px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:4px;padding:1px 7px;font-size:13px;cursor:help;min-height:26px}
+.chip:hover{border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td:first-child{font-weight:600}
+tr.extra td{color:var(--acc)}
+.loadout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-top:10px}
+.loadout label{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.loadout select{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.uact{display:flex;gap:6px}
+.uact button:disabled{opacity:.35;cursor:default}.uact button{min-width:40px;min-height:40px;padding:4px 10px;border-radius:5px;border:1px solid var(--line);background:transparent;font-size:14px}
+.note{font-size:14px;color:var(--warn);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.opt{padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:2px solid var(--line)}
+.opt[aria-checked=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt[aria-disabled=true]{opacity:.5;cursor:default}
+.opt{min-width:0}.opt .t{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.opt h4{margin:0;font-size:17px;font-weight:600;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.opt .who{font-size:13px;color:var(--mute)}
+.opt .p{font-family:"Saira Condensed";font-weight:800;font-size:20px;white-space:nowrap;flex:0 0 auto}
+.opt details{font-size:14px}.opt summary{color:var(--acc);cursor:pointer;min-height:28px}
+.opt details p{margin:6px 0}
+.opt .flag{font-size:13px;color:var(--warn)}
+.warns{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.warns li{padding:8px 12px;border-radius:6px;background:var(--panel);border-left:4px solid var(--warn);font-size:15px}
+.warns li.bad{border-color:var(--bad)}.warns li.okk{border-color:var(--ok)}
+.warns li:has(.wgo){padding:0}
+.wgo{display:flex;width:100%;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:8px 12px;min-height:40px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;border-radius:6px}
+.wgo:hover{background:var(--panel2)}.wgo span{color:var(--acc);font-size:20px;line-height:1}
+.hl{outline:3px solid var(--acc)!important;outline-offset:3px;border-radius:8px;animation:hlp 1.2s ease-in-out 2}
+@keyframes hlp{50%{outline-color:transparent}}
+@media(prefers-reduced-motion:reduce){.hl{animation:none}}
+.pop{position:fixed;inset:auto 16px 16px auto;max-width:min(420px,calc(100vw - 32px));z-index:20;padding:14px 16px;box-shadow:0 8px 30px #0006;display:none}
+.pop.show{display:block}.pop h4{margin:0 0 6px;font-family:"Saira Condensed";font-size:20px}.pop p{margin:0;font-size:15px;white-space:pre-line}
+.pop button{float:right;margin:-6px -8px 0 8px;width:36px;height:36px;border:0;background:transparent;font-size:22px}
+.saved{display:grid;gap:6px;margin-top:8px}
+.saved div{display:flex;gap:6px;align-items:center}.saved span{flex:1}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:30;display:none;gap:12px;align-items:center}
+.toast.show{display:flex}.toast button{background:transparent;border:1px solid currentColor;border-radius:4px;color:inherit;min-height:36px}
+.icon{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.urow{grid-template-columns:auto minmax(0,1fr) auto auto}
+.thumb{width:64px;height:45px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:var(--panel2);cursor:zoom-in;padding:0;display:block}
+.thumb.none{cursor:default}
+.ucard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:14px;align-items:start}
+@media(max-width:700px){.ucard{grid-template-columns:minmax(0,1fr)}}
+.ucard>button{padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel2);cursor:zoom-in;overflow:hidden}
+.ucard>button img{display:block;width:100%;height:auto}
+.tray-wrap{margin:10px 0}
+.tray{position:relative;width:100%;max-width:680px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:pan-y;isolation:isolate}
+.tray .c{position:absolute;padding:0;border:0;background:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.tray .c img{display:block;width:100%;height:100%;object-fit:fill;border-radius:5px;box-shadow:0 3px 10px #0006;pointer-events:none}
+.tray .c.sel{outline:3px solid var(--acc);outline-offset:1px;border-radius:5px;z-index:999!important}
+.tray .c.drag{cursor:grabbing;z-index:1000!important}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;font-size:14px;color:var(--mute)}
+.tbar button{min-height:36px;padding:2px 10px;border-radius:5px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.gear{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gear button{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);font-size:14px;cursor:zoom-in;min-height:44px}
+.gear img{height:38px;width:auto;border-radius:3px}
+.lb{position:fixed;inset:0;background:#000c;z-index:3100;display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb.show{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px #000}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:14px}
+footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}footer details[open] summary{margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+#pv{display:none;position:fixed;inset:0;z-index:50;background:#fff;color:#000;overflow:auto;padding:16px;font:14px/1.4 "Segoe UI",Arial,Helvetica,sans-serif}
+#pv.show{display:block}
+#tv{display:none;position:fixed;inset:0;z-index:60;background:#111410;color:#e9ece4;overflow:auto;padding:0 14px 24px}
+#tv.show{display:block}
+.tvbar{position:sticky;top:0;z-index:2;background:#111410ee;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 0}
+.tvt .turn{display:inline-block;background:#5b6b3a;color:#fff;border-radius:6px;padding:2px 12px;margin-right:12px;font-family:"Saira Condensed",Saira,sans-serif;font-weight:800;font-size:24px;vertical-align:middle}.tvt .turn.rsT{background:#7a2a22;font-size:20px;padding:3px 10px}
+.tvt b{font-family:"Saira Condensed",Saira,sans-serif;font-size:26px;margin-right:12px}.tvt span{color:#a9b0a0;font-size:15px}
+.tvb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tvb span{color:#a9b0a0;font-size:14px;margin-right:2px}
+.tvb button.armed{background:#d9a441;border-color:#d9a441;color:#111410;box-shadow:0 0 0 3px #d9a44155}
+.tvb button{min-height:44px;min-width:44px;padding:4px 12px;border:1px solid #3d4636;border-radius:6px;background:#1d2219;color:#e9ece4;font:inherit;font-weight:600}
+.tvb button[aria-pressed=true]{background:#5b6b3a;border-color:#5b6b3a}
+#tvOpts .cu{background:#1d2219;border:1px solid #b7791f;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;color:#e9ece4;min-height:34px;cursor:pointer}#tvOpts .cu i{color:#a9b0a0;font-style:normal}#tvOpts .cu b{color:#d9a441;font-size:17px;margin-left:4px;letter-spacing:2px}#tvOpts .cu.done{opacity:.55;text-decoration:line-through;border-color:#3d4636}
+#tvOpts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#tvOpts span{background:#1d2219;border:1px solid #3d4636;border-radius:999px;padding:4px 12px;font-size:14px}#tvOpts i{color:#a9b0a0;font-style:normal}
+#tv .trk{display:grid;gap:6px;margin-top:8px}
+#tv .tr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#tv .tl{min-width:130px;font-size:15px}#tv .tl i{font-style:normal;color:#a9b0a0}
+#tv .bx{display:flex;gap:6px;flex-wrap:wrap}
+#tv .bx button{width:36px;height:36px;border-radius:6px;border:2px solid #6c7a5a;background:#1d2219;padding:0;position:relative}
+#tv .hp .bx button{border-color:#8fbf6a}#tv .sh .bx button{border-color:#5fb4e6}#tv .use .bx button{border-color:#d9a441}
+#tv .bx button[aria-pressed=true]{background:#3a2020;border-color:#e0675c}
+#tv .bx button[aria-pressed=true]::after{content:"\00d7";position:absolute;inset:0;display:grid;place-items:center;color:#ff8a7e;font-size:24px;font-weight:700;line-height:1}
+#tv .use .bx button[aria-pressed=true]{background:#2e2a1c;border-color:#8a7a52}#tv .use .bx button[aria-pressed=true]::after{content:"\2713";color:#d9a441}
+#tv .tb{position:absolute;z-index:5;padding:0;border-radius:3px;border:2px solid #4b8a2e;background:#ffffffe6;box-shadow:0 1px 3px #0009;cursor:pointer}
+#tv .tb.sh{border-color:#1d7fc0}#tv .tb.use{border-color:#b7791f}
+#tv .tb.sh.os{border-color:#d9a441;background:#ffe7a8;box-shadow:0 0 0 1px #7a5512,0 1px 3px #0009}
+#tv .tb.sh.os[aria-pressed=true]{background:#8a6418;border-color:#4d360a}
+#tv .trk .bx button.os{border-color:#d9a441;background:#ffe7a8}
+#tv .trk .bx button.os[aria-pressed=true]{background:#8a6418}
+#tv .vipt{position:absolute;pointer-events:none;object-fit:contain;filter:drop-shadow(0 1px 2px #000a)}
+#tv .tb.vh{border-color:#d9a441;background:#ffe7a8}#tv .tb.vh[aria-pressed=true]{background:#c0392b;border-color:#7d1d14}
+#tv .trk .tr.vh .bx button{border-color:#d9a441;background:#ffe7a8}#tv .pp.v{border-color:#d9a441;background:#ffe7a8}#tv .pp.v.x{background:#c0392b;border-color:#7d1d14}
+#tv .hlf{position:absolute;pointer-events:none;border:3px solid #49d3ff;border-radius:5px;box-shadow:0 0 6px #49d3ff,inset 0 0 4px #49d3ff}
+#tv .tb[aria-pressed=true]{background:#c0392b;border-color:#7d1d14}
+#tv .tb.use[aria-pressed=true]{background:#5c5040;border-color:#2f281f}
+#tv .tb[aria-pressed=true]::after{content:"\00d7";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;line-height:1}
+#tv .tb.use[aria-pressed=true]::after{content:"\2713"}
+#tv .ccoff{position:absolute;pointer-events:none;background:#1a1e17c7;border-radius:3px}
+#tv .ccon{position:absolute;pointer-events:none;background:#2fbf4a;border-radius:50%;box-shadow:0 0 0 1px #fff,0 0 0 2px #2fbf4a}
+#tv .tb.por{background:transparent;border:0;box-shadow:none;border-radius:4px}
+#tv .tb.por[aria-pressed=true]{background:#2f9e4433;box-shadow:inset 0 0 0 4px #2fbf4a,0 0 0 2px #2fbf4a}
+#tv .tb.por::before{content:"";position:absolute;top:5px;left:5px;width:clamp(12px,14%,22px);aspect-ratio:1;box-sizing:border-box;border:2px solid #fff;border-radius:3px;background:#0008;box-shadow:0 0 0 1px #0009;pointer-events:none}
+#tv .tb.por[aria-pressed=true]::before{background:#2fbf4a;border-color:#fff}
+#tv .tb.por[aria-pressed=true]::after{content:"\2713";position:absolute;inset:0;display:grid;place-items:center;color:#2fbf4a;font-size:min(9vw,64px);font-weight:900;text-shadow:0 0 4px #fff,0 0 8px #fff}
+#tv .tb.ico{background:transparent;border:2px dashed transparent;box-shadow:none;border-radius:6px}
+#tv .tb.ico:hover,#tv .tb.ico:focus-visible{border-color:#b7791f}
+#tv .tb.ico[aria-pressed=true]{background:#0000003a;border-color:transparent}
+#tv .tb.ico[aria-pressed=true]::after{content:"";inset:-8%;background:linear-gradient(45deg,transparent 43%,#e0261b 43%,#e0261b 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#e0261b 43%,#e0261b 57%,transparent 57%);filter:drop-shadow(0 0 2px #000)}
+#tv .tray .c.fld img{outline:3px solid #e8b422;outline-offset:-1px}
+#rp{position:fixed;inset:0;z-index:3000;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px;overflow:auto}#rp[hidden]{display:none}#rpIn .rl{line-height:1.5;font-size:16px}#rpIn .rl p{margin:6px 0}
+#tvOpts .tg.ua{border-color:#d9a441;border-style:dashed}
+#tvOpts .tg{background:#1d2219;border:1px solid #3d4636;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;color:#e9ece4;min-height:34px;cursor:pointer}#tvOpts .tg i{color:#a9b0a0;font-style:normal}#tvOpts .ii,#tvOpts .ci{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid #6c7a5a;color:#a9b0a0;font:700 12px/1 Georgia,serif;font-style:italic;margin-left:4px}
+#tvOpts .cuw{display:inline-flex;align-items:center;gap:4px}#tvOpts .ci{width:32px;height:32px;background:#1d2219;cursor:pointer}
+#pk{position:fixed;inset:0;z-index:3000;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px;overflow:auto}#pk[hidden]{display:none}
+.pkin{background:#1a1e17;border:1px solid #3d4636;border-radius:10px;width:min(560px,100%);padding:16px;color:#e9ece4}
+.pkin h3{font-family:"Saira Condensed",Saira,sans-serif;font-size:24px;margin:0 0 4px}.pkin .sub{color:#a9b0a0;font-size:14px;margin-bottom:10px}
+.pkin h4{margin:14px 0 6px;font-size:15px;color:#a9b0a0;font-weight:600}
+.pkr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #2c3327}.pkr span{flex:1}.pkr small{color:#e8b422;margin-left:6px}
+.pkin button{min-height:40px;padding:4px 12px;border:1px solid #3d4636;border-radius:6px;background:#242a1f;color:#e9ece4;font:inherit;font-weight:600}
+.pkin button.pri{background:#5b6b3a;border-color:#5b6b3a}.pkin .tabs2{display:flex;gap:6px;margin:8px 0}.pkin .tabs2 button[aria-pressed=true]{background:#5b6b3a}
+.pkin input{width:100%;min-height:40px;border:1px solid #3d4636;border-radius:6px;background:#111410;color:#e9ece4;padding:6px 10px;font:inherit}
+.pkl{max-height:42vh;overflow:auto}.pkwarn{background:#3a2e12;border:1px solid #e8b422;border-radius:6px;padding:10px;margin:10px 0}
+#tvGrid{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:flex-start}.tvu{max-width:100%}
+.tvu h3 .tn{flex:1;font-size:inherit;color:inherit}.rsp{min-height:34px;padding:2px 12px;border:1px solid #3d4636;border-radius:6px;background:#1d2219;color:#e9ece4;font:600 14px Saira,sans-serif}.rsp:hover{background:#2a3124}.rsp .rsn{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;background:#b3261e;color:#fff;font-size:13px;line-height:20px}
+.tvu h3{align-items:center;font-family:"Saira Condensed",Saira,sans-serif;font-size:20px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.tvu h3 span{color:#a9b0a0;font-size:16px}
+#tv .tray{max-width:100%;background:transparent;border:0;overflow:visible}#tv .tray .c{cursor:zoom-in;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tvnone{background:#1a1e17;border:1px solid #2c3327;border-radius:8px;padding:16px;color:#a9b0a0}
+#pv .pvbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+#pv .pvbar button{min-height:40px;padding:4px 14px;border:1px solid #888;border-radius:5px;background:#f2f2f2;color:#000;font:inherit;font-weight:600}
+#pv .pvbar span{color:#555;font-size:13px}
+#pvDoc{max-width:800px;margin:0 auto}
+#pvDoc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#pvDoc h1{font-size:24px;margin:0}#pvDoc .tot{font-size:18px;font-weight:700}
+#pvDoc .box{border:1px solid #ccc;border-radius:8px;padding:14px 14px 4px;margin:14px 0}
+#pvDoc h2{font-size:18px;margin:0 0 10px;text-transform:uppercase;letter-spacing:0}
+#pvDoc .u,#pvDoc .o{border:1px solid #d4d4d4;border-radius:6px;padding:12px;margin-bottom:12px;break-inside:avoid}
+#pvDoc .uh{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
+#pvDoc .pts{color:#0a8fa8;white-space:nowrap}
+#pvDoc .kw{font-weight:700;margin-top:6px}
+#pvDoc .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#pvDoc .chips span{border:1px solid #d9822b;color:#a85400;background:#fff4ea;border-radius:4px;padding:1px 7px;font-weight:600;font-size:13px}
+#pvDoc hr{border:0;border-top:1px solid #555;margin:10px 0}
+#pvDoc table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:13px;text-align:center}
+#pvDoc th,#pvDoc td{border:1px solid #3a4a5a;padding:6px 4px;text-align:center;font-weight:400}
+#pvDoc th{background:#f0f0f0;text-transform:uppercase;font-size:12px;font-weight:700;color:#000}
+#pvDoc .bl{font-size:13px;margin-bottom:6px}
+#pvDoc .wb{border-left:2px solid #3a4a5a;border-radius:3px;padding:3px 8px;margin:0 0 6px;font-size:13px}
+#pvDoc .wb div{color:#444}#pvDoc .wb.it p{margin:2px 0}
+#pvDoc .o p{margin:4px 0;font-size:13px}
+#pvDoc .m{color:#555;font-size:13px}
+@media print{body>*:not(#pv){display:none!important}#pvDoc .chips span,#pvDoc th{-webkit-print-color-adjust:exact;print-color-adjust:exact}#pv{position:static;display:block!important;padding:0;overflow:visible}#pv .pvbar{display:none}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="in">
+<div class="hrow"><div><h1>Flashpoint fireteam builder</h1>
+<p>Set a point limit, pick a faction, then add units and kit them out. The total updates as you go.</p></div>
+<div class="hact"><button class="hb" id="save">Save</button><button class="hb" id="newft">New</button><button class="hb" id="sharebtn">Share</button>
+<details class="ld" id="ldBox"><summary class="hb">Load <span aria-hidden="true">▾</span></summary><div class="ldp"><div class="ldh">Saved in this browser</div><div class="saved" id="saved"></div></div></details></div></div>
+<div class="setup">
+ <div><label for="fname">Fireteam name</label><input id="fname" placeholder="Unnamed fireteam" autocomplete="off"></div>
+ <div><label for="faction">Faction</label><select id="faction"></select></div>
+ <div><label for="limit">Point limit</label><input id="limit" type="number" min="1" step="5" inputmode="numeric"><div class="presets" id="presets"></div></div>
+ <div><label>&nbsp;</label><label class="tog"><input type="checkbox" id="btb"> Big Team Battle (item cap 4)</label></div>
+</div>
+</div></header>
+
+<div class="meter" id="meter"><div class="in">
+ <div class="pts" id="ptsTxt">0 <small>/ 200 pts</small></div>
+ <div class="bar" role="progressbar" aria-label="Points used" id="bar"><i style="width:0"></i></div>
+ <div class="stat" id="statTxt"></div>
+ <div class="tools">
+  <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="btn" id="tvOpen">Play mode</button>
+  <button class="btn" id="printv">Print view</button>
+  <button class="btn pri" id="copy">Copy list</button>
+ </div>
+</div></div>
+
+<main>
+ <aside class="panel picker" aria-label="Units and command options">
+  <div class="ltabs" role="tablist" id="ltabs"><button role="tab" data-ltab="u" aria-selected="true">Units</button><button role="tab" data-ltab="c" aria-selected="false">Command Options</button><button role="tab" class="mOnly" data-ltab="a" aria-selected="false">Armory</button></div>
+  <div class="pane" id="paneU">
+   <div class="head">
+    <h2 style="font-size:24px;margin-bottom:8px">Add units</h2>
+    <input id="search" type="search" placeholder="Search units or weapons" autocomplete="off">
+    <div class="cimp"><button class="btn" id="cImpBtn" type="button">Import custom units</button><span id="cImpN"></span><input type="file" id="cImp" accept=".json,application/json" multiple hidden></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+   </div>
+   <div class="ulist" id="ulist"><div class="empty">Loading game data…</div></div>
+  </div>
+  <div class="pane" id="paneC" hidden>
+   <div class="ulist cpane">
+    <h3>Special Orders <small>pick 1 to 3</small></h3><div class="opts" id="orders"></div>
+    <h3>Command Upgrades <small>each once</small></h3><div class="opts" id="command"></div>
+    <div id="ftuSec"><h3>Fireteam Upgrades <small>detachment only</small></h3><div class="opts" id="ftu"></div></div>
+   </div>
+  </div>
+  <div class="pane" id="paneA" hidden></div>
+ </aside>
+
+ <div>
+  <div class="panel" id="resume" style="display:none;padding:10px 14px;margin-bottom:14px;align-items:center;gap:10px;flex-wrap:wrap"><span id="resumeTxt" style="flex:1"></span><button class="btn pri" id="resumeYes">Restore it</button><button class="btn" id="resumeNo">Dismiss</button></div>
+  <section><h2>Checks</h2><ul class="warns" id="warns"></ul></section>
+  <section><details class="panel cbox" id="cmdBox" open><summary><span class="ch">Command Options</span> <span class="cs" id="cmdSum"></span></summary><div id="cmdList"></div></details></section>
+  <section><h2>Fireteam <span><span id="ftCount"></span> <button class="btn" id="trayAll" style="min-height:36px;padding:2px 10px;font-size:14px;margin-left:8px">Hide all cards</button></span></h2><div id="team"></div></section>
+ </div>
+ <aside class="panel picker armory" aria-label="Armory">
+  <div class="head">
+   <h2 style="font-size:24px;margin-bottom:2px">Armory</h2>
+   <div style="color:var(--mute);font-size:13px;margin-bottom:8px">Bought for the fireteam, assigned before each game</div>
+   <input id="asearch" type="search" placeholder="Search weapons or items" autocomplete="off">
+   <div class="tabs" role="tablist" id="atabs"></div>
+  </div>
+  <div class="ulist" id="alist"></div>
+ </aside>
+</main>
+<footer id="foot"></footer>
+
+<div class="panel pop" id="pop" role="dialog" aria-live="polite"><button aria-label="Close" id="popX">×</button><h4></h4><p></p></div>
+<div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><b id="tvName"></b><span id="tvMeta"></span></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""></div>
+<div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
+<div class="dlg" id="shp" role="dialog" aria-label="Share this fireteam" hidden><div class="pkin" id="shpIn"></div></div>
+<div class="dlg" id="pgc" role="dialog" aria-label="List check before the game" hidden><div class="pkin" id="pgcIn"></div></div>
+<div class="toast" id="toast"><span></span><button id="toastUndo">Undo</button></div>
+
+<script id="qrlib">/* qrcode-generator 1.4.4, (c) Kazuhiko Arase, MIT licence */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='hfp-builder-current-v1',SAVES='hfp-builder-saves-v1';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lastSession=null;let D,S,hist=[],tab='all',q='';
+const blank=f=>({name:'',faction:f,limit:200,btb:false,units:[],orders:[],command:[],upgrades:[],armory:[]});
+const newUid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// older lists kept weapons/items on each unit; move them into the fireteam armory, assigned to that unit
+function migrate(x){x.armory=x.armory||[];for(const m of x.units||[]){if(!m.uid)m.uid=newUid();if(Array.isArray(m.grenades)){const c=m.grenades.filter(Boolean);m.grenades=[c[0]||null,c[1]||null]}
+ if(m.weapon)x.armory.push({k:'w',id:m.weapon,to:m.uid});(m.items||[]).filter(Boolean).forEach(id=>x.armory.push({k:'i',id,to:m.uid}));
+ delete m.weapon;delete m.items;if(!m.grenades)m.grenades=[null,null]}return x}
+const gCost=m=>m.grenades.reduce((t,g)=>t+(g&&G(g)?G(g).pts:0),0);
+const kitCost=m=>gCost(m)+S.armory.filter(a=>a.to===m.uid).reduce((t,a)=>t+((a.k==='w'?W(a.id):I(a.id))?.pts||0),0);
+const aW=m=>S.armory.find(a=>a.k==='w'&&a.to===m.uid)?.id||null;
+const aI=m=>{const l=S.armory.filter(a=>a.k==='i'&&a.to===m.uid).map(a=>a.id);while(l.length<2)l.push(null);return l};
+
+// sanitize rules HTML to a small set of tags
+function safe(h){const doc=new DOMParser().parseFromString('<div>'+h+'</div>','text/html');
+ const ok=new Set(['P','STRONG','EM','UL','LI','BR']);
+ const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(...c.childNodes);continue}[...c.attributes].forEach(a=>c.removeAttribute(a.name));walk(c)}else if(c.nodeType!==3)c.remove()}};
+ const root=doc.body.firstChild;walk(root);return root.innerHTML}
+
+const fac=()=>D.factions.find(f=>f.id===S.faction)||D.factions[0];
+const unitDef=id=>fac().units.find(u=>u.id===id);
+// custom units imported from the custom unit builder (.flashpoint.json), kept in localStorage
+const CUST='hfp-builder-custom-v1';let custom=store.get(CUST,[]);const CKW='hfp-builder-customkw-v1';let custKw=store.get(CKW,{});
+function custOk(u){const str=v=>typeof v==='string';return u&&str(u.id)&&/^custom-/.test(u.id)&&str(u.name)&&(u.tier==='Core'||u.tier==='Support')&&typeof u.pts==='number'&&isFinite(u.pts)&&u.stats&&typeof u.stats==='object'&&Array.isArray(u.keywords)&&u.keywords.every(str)&&Array.isArray(u.weapons)&&u.weapons.every(w=>w&&str(w.name)&&Array.isArray(w.keywords||[]))&&u.custom&&str(u.custom.faction)}
+function custClean(u){const c=JSON.parse(JSON.stringify(u));c.group='Custom';c._cust=true;c.cardType=typeof c.cardType==='string'?c.cardType:c.tier+' Unit';c.defaultWeapon=typeof c.defaultWeapon==='string'?c.defaultWeapon:(c.weapons[0]?.name||'');
+ ['RA','FI','SV','SP','AR','HP'].forEach(k=>{c.stats[k]=String(c.stats[k]??'—')});c.weapons=c.weapons.map(w=>({name:w.name,range:String(w.range??''),ap:String(w.ap??''),keywords:(w.keywords||[]).map(String)}));
+ if(c.ccUpgrade&&!(typeof c.ccUpgrade.name==='string'&&typeof c.ccUpgrade.replaces==='string'))delete c.ccUpgrade;if(c.ccUpgrade){c.ccUpgrade.cost=+c.ccUpgrade.cost||0;c.ccUpgrade.keywords=(c.ccUpgrade.keywords||[]).map(String)}
+ if(!(typeof c.card==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(c.card)))delete c.card;return c}
+function custFits(c,f){if(c.custom.faction===f.id)return true;if(!f.detachmentOf||c.custom.crossFaction===true)return false;const par=D.factions.find(x=>x.name===f.detachmentOf);return !!par&&par.id===c.custom.faction&&f.units.some(u=>!u._cust&&u.id===c.custom.baseUnit)}
+function applyCustom(){if(!D)return;if(!D._kwBase)D._kwBase=Object.assign({},D.keywords);D.keywords=Object.assign({},D._kwBase);for(const[k,v]of Object.entries(custKw)){if(!(k in D._kwBase)||k==='Dual Wield'||k==='Grenadier')D.keywords[k]=/^custom keyword\b/i.test(v)?v:'Custom keyword. '+v}
+ D.factions.forEach(f=>{f.units=f.units.filter(u=>!u._cust)});D.factions.forEach(f=>{custom.forEach(c=>{if(custFits(c,f))f.units.push(c)})});const n=custom.length;$('#cImpN').textContent=n?`${n} custom unit${n>1?'s':''} loaded`:''}
+async function importCustom(files){let add=0,bad=0,msgs=[];
+ for(const fl of files){let j;try{j=JSON.parse(await fl.text())}catch(e){bad++;msgs.push(`${fl.name}: not a JSON file`);continue}
+  if(!j||j.format!=='flashpoint-custom-units'||j.version!==1||!Array.isArray(j.units)){bad++;msgs.push(`${fl.name}: not a custom unit export`);continue}
+  if(j.keywords&&typeof j.keywords==='object'&&!Array.isArray(j.keywords))for(const[k,v]of Object.entries(j.keywords)){const n=String(k).trim().slice(0,60);if(n&&typeof v==='string'&&v.trim())custKw[n]=v.trim().slice(0,3000)}
+  for(const u of j.units){if(!custOk(u)){bad++;continue}const c=custClean(u);const i=custom.findIndex(x=>x.id===c.id);i>=0?custom[i]=c:custom.push(c);add++}}
+ try{store.set(CUST,custom);localStorage.setItem(CUST,JSON.stringify(custom));store.set(CKW,custKw)}catch(e){custom=store.get(CUST,[]);applyCustom();render();return toast('Not enough storage space for these custom units. Remove some and try again.',false)}
+ applyCustom();render();const fs_=custom.filter(c=>custFits(c,fac())).length;
+ toast(add?`Imported ${add} custom unit${add>1?'s':''}${bad?`, skipped ${bad}`:''}.${fs_?'':' None of them belong to the selected faction.'}`:`Nothing imported.${msgs.length?' '+msgs[0]:''}`,false)}
+const W=id=>D.weapons.find(w=>w.id===id), G=id=>D.grenades.find(g=>g.id===id), I=id=>D.items.find(i=>i.id===id), OB=id=>(D.objectives||[]).find(o=>o.id===id), TEAM=()=>prefs.team==='red'?'red':'blue', OCARD=o=>o?(o.cards?o.cards[/^flag/.test(o.id)?(TEAM()==='red'?'blue':'red'):TEAM()]:o.card):null;
+const baseName=n=>n.replace(/\s*\(.*\)$/,'');
+const legendTaken=u=>u.tier==='Legend'&&S.units.some(m=>{const x=unitDef(m.unit);return x&&x.tier==='Legend'&&baseName(x.name)===baseName(u.name)});
+const maxSame=()=>D.rules.maxSameLoadout||2;
+const sameCount=id=>S.units.filter(m=>m.unit===id).length;
+const atLimit=u=>legendTaken(u)||(u.tier!=='Legend'&&sameCount(u.id)>=maxSame());
+function unitCost(m){const u=unitDef(m.unit);if(!u)return 0;let c=u.pts;
+ if(m.cc&&u.ccUpgrade)c+=u.ccUpgrade.cost;
+ m.grenades.forEach(g=>{if(g&&G(g))c+=G(g).pts});return c}
+const armCost=()=>S.armory.reduce((s,a)=>s+((a.k==='w'?W(a.id):I(a.id))?.pts||0),0);
+const listCost=(arr,src)=>arr.reduce((s,id)=>s+(src.find(o=>o.id===id)?.pts||0),0);
+function totals(){const f=fac();const units=S.units.reduce((s,m)=>s+unitCost(m),0);
+ const orders=listCost(S.orders,f.specialOrders),command=listCost(S.command,f.commandUpgrades),upg=listCost(S.upgrades,f.fireteamUpgrades);
+ const arm=armCost();return{units,arm,orders,command,upg,all:units+arm+orders+command+upg}}
+function itemCap(){return S.btb?D.rules.itemCopiesPerFireteamBTB:D.rules.itemCopiesPerFireteam}
+function itemCount(id){return S.armory.filter(a=>a.k==='i'&&a.id===id).length}
+
+function commit(mut,msg){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();mut();store.set(KEY,S);render();if(msg)toast(msg)}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());store.set(KEY,S);render()}
+
+// does the fireteam satisfy a "needs" list? plain = name/card type, @ = unit keyword, # = weapon name
+function meets(needs){return S.units.some(m=>{const u=unitDef(m.unit);if(!u)return false;
+ const ws=[...u.weapons.map(w=>w.name),aW(m)&&W(aW(m))?.name].filter(Boolean);
+ return needs.some(n=>n[0]==='@'?u.keywords.some(k=>k.toLowerCase().startsWith(n.slice(1).toLowerCase()))
+  :n[0]==='#'?ws.some(w=>w.toLowerCase().includes(n.slice(1).toLowerCase()))
+  :(u.name+' '+u.cardType).toLowerCase().includes(n.toLowerCase()))})}
+
+// ---------- rendering ----------
+function kwChip(k){return `<button class="chip" data-kw="${esc(k)}">${esc(k)}</button>`}
+function profRows(name,profs,cls=''){return profs.map(p=>`<tr class="${cls}"><td>${esc(name)}</td><td>${esc(p.range)}</td><td>${esc(p.ap)}</td><td>${p.keywords.length?p.keywords.map(kwChip).join(' '):'—'}</td></tr>`).join('')}
+
+function renderSetup(){
+ $('#faction').innerHTML=D.factions.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}${f.detachmentOf?' ('+esc(f.detachmentOf)+' detachment)':''}</option>`).join('');
+ $('#faction').value=S.faction;$('#fname').value=S.name;$('#limit').value=S.limit;$('#btb').checked=S.btb;
+ $('#presets').innerHTML=D.rules.pointPresets.map(p=>`<button data-p="${p}" aria-pressed="${S.limit===p}">${p}</button>`).join('');
+}
+function renderPicker(){
+ const f=fac();const tiers=['all','Legend','Core','Support','Custom'].filter(t=>t==='all'||(t==='Custom'?f.units.some(u=>u._cust):f.units.some(u=>!u._cust&&u.tier===t)));
+ if(!tiers.includes(tab))tab='all';
+ $('#tabs').innerHTML=tiers.map(t=>`<button role="tab" data-tab="${t}" aria-selected="${t===tab}">${t==='all'?'All':t==='Legend'?'Legends':t}</button>`).join('');
+ const qq=q.toLowerCase();
+ const list=[...f.units.filter(u=>!u._cust),...f.units.filter(u=>u._cust).sort((a,b)=>(a.tier==="Support")-(b.tier==="Support"))].filter(u=>(tab==='all'?true:tab==='Custom'?u._cust:(!u._cust&&u.tier===tab))&&(!qq||(u.name+' '+u.weapons.map(w=>w.name).join(' ')+' '+u.keywords.join(' ')).toLowerCase().includes(qq)));
+ if(!list.length){$('#ulist').innerHTML='<div class="empty">No units match.</div>';return}
+ let html='',last='';
+ for(const u of list){const grp=u._cust?'Custom units \u00b7 '+u.tier:u.tier+(u.group?' · '+u.group:'');if(grp!==last){html+=`<h3>${esc(grp==='Legend'?'Legends':grp)}</h3>`;last=grp}
+  const taken=atLimit(u);
+  html+=`<div class="urow">${u.card?`<button class="thumb" data-card="${esc(u.card)}" aria-label="View ${esc(u.name)} card"><img class="thumb" style="border:0" loading="lazy" src="${esc(u.card)}" alt=""></button>`:'<span class="thumb none"></span>'}<div><b>${esc(u.name)}</b><small>${u._cust?'Custom \u00b7 ':''}${esc(u.defaultWeapon)}${u._cust?` \u00b7 <button class="lnk" data-cdel="${esc(u.id)}" aria-label="Remove custom unit ${esc(u.name)}">remove</button>`:''}${taken?(u.tier==='Legend'?' · already in fireteam':` · limit ${maxSame()} reached`):''}</small></div><span class="p">${u.pts}</span><button class="add" data-add="${esc(u.id)}" ${taken?'disabled':''} aria-label="Add ${esc(u.name)} with ${esc(u.defaultWeapon)}">+</button></div>`}
+ $('#ulist').innerHTML=html;
+}
+function opts(list,sel,label,dis=()=>false){return `<option value="">${label}</option>`+list.map(o=>`<option value="${esc(o.id)}" ${o.id===sel?'selected':''} ${o.id!==sel&&dis(o)?'disabled':''}>${esc(o.name)} (+${o.pts})${o.id!==sel&&dis(o)?' – taken':''}</option>`).join('')}
+// unit tray: cards at true relative sizes (inches), draggable, with stacking order
+const SZ={unit:[5,3.5],weapon:[3.5,2.5],grenade:[1.5,2.5],item:[2.5,1.5]};
+const DEF={unit:[0,0,9],weapon:[4.8,0,8],g0:[4.9,2.31,2],g1:[6.38,2.31,3],i0:[0,3.32,2],i1:[2.45,3.32,3],obj:[0,4.85,1],vip:[3.6,4.85,2]};
+const TW=8.3;let selCard=null;
+function trayCards(u,m,kit){const out=[];kit=kit||{w:aW(m),g:m.grenades,i:aI(m)};
+ if(u.card)out.push(['unit','unit',u.card,u.name]);
+ const w=kit.w&&W(kit.w);if(w&&w.card)out.push(['weapon','weapon',w.card,w.name]);
+ kit.g.forEach((g,k)=>{const x=G(g);if(x&&x.card)out.push(['g'+k,'grenade',x.card,x.name])});
+ kit.i.forEach((g,k)=>{const x=I(g);if(x&&x.card)out.push(['i'+k,'item',x.card,x.name])});
+ if(kit.f){const o=kit.o&&OB(kit.o);if(o&&OCARD(o))out.push(['obj',o.size==='item'?'item':'weapon',OCARD(o),o.name])}
+ return out}
+function kitOf(m){const g=game[m.uid];if(g&&g.kit)return g.kit;const i=aI(m).slice(0,2);while(i.length<2)i.push(null);return {w:aW(m),g:[m.grenades[0]||null,m.grenades[1]||null],i,f:{}}}
+// built-in default tray layout (Josh's arrangement): weapon right of the unit, grenades under the weapon, items under the unit
+function builtinPos(k,m,kit){if(!m)return DEF[k];kit=kit||{w:aW(m),i:aI(m)};const gy=kit.w?2.31:2.33,ni=(kit.i||[]).filter(Boolean).length;
+ return {unit:[0,0,9],weapon:[4.8,0,8],g0:[4.9,gy,2],g1:[6.38,gy,3],i0:ni===1?[2.45,3.32,2]:[0,3.32,2],i1:[2.45,3.32,3],obj:(kit.o&&OB(kit.o)&&OB(kit.o).size==='item')?(ni?[0,3.32,1]:[2.45,3.32,1]):[4.8,0,19]}[k]||DEF[k]}
+const defPos=(k,m,kit)=>(prefs.layout&&prefs.layout[k])||builtinPos(k,m,kit);
+// layering: unit card always above the weapon card, weapon above grenades/items; saved order only applies within a type
+const zOf=(k,z)=>({unit:3,weapon:2,obj:2}[k]||1)*20+Math.max(0,Math.min(19,Math.round(+z||0)));
+const pos=(m,key,kit)=>(m.lay&&m.lay[key])||defPos(key,m,kit);
+const PREF='hfp-builder-prefs-v2';let prefs=store.get(PREF,{hidden:[]});
+const trayHidden=i=>prefs.all||prefs.hidden.includes(i);
+function setPrefs(){store.set(PREF,prefs);renderTeam()}
+function tray(u,m,i){const cs=trayCards(u,m);if(!cs.length)return '';
+ if(trayHidden(i))return `<div class="tbar"><button data-tshow="${i}">Show cards (${cs.length})</button></div>`;
+ let H=0;cs.forEach(([k,t])=>{const p=pos(m,k);H=Math.max(H,p[1]+SZ[t][1])});H+=0.1;
+ const sel=selCard&&selCard[0]===i?selCard[1]:null;
+ return `<div class="tray-wrap"><div class="tray" data-tray="${i}" data-h="${H.toFixed(3)}" style="height:${(H*60).toFixed(0)}px">${cs.map(([k,t,src,name])=>{const p=pos(m,k);
+  return `<button class="c${sel===k?' sel':''}" data-tc="${i}:${k}" title="${esc(name)}" aria-label="${esc(name)} card" data-box="${p[0]},${p[1]},${SZ[t][0]},${SZ[t][1]}" style="z-index:${zOf(k,p[2])}"><img loading="lazy" src="${esc(src)}" alt="" draggable="false"></button>`}).join('')}</div>
+  <div class="tbar">${sel?`<span>${esc((cs.find(c=>c[0]===sel)||[])[3]||'')}</span><button data-tz="${i}:${sel}:front">Bring to front</button><button data-tz="${i}:${sel}:back">Send to back</button><button data-card="${esc((cs.find(c=>c[0]===sel)||[])[2]||'')}">Full size</button>`:'<span>Drag cards to arrange. Tap a card to lift it to the top and restack it.</span>'}${m.lay?`<button data-tsave="${i}">Save as default layout</button><button data-treset="${i}">Reset layout</button>`:''}${prefs.layout&&!m.lay?`<button data-tforget>Restore original default</button>`:''}<button data-thide="${i}">Hide cards</button></div></div>`}
+function layoutTrays(){for(const tr of document.querySelectorAll('.tray[data-h]')){const fixed=+tr.dataset.ppi||0;if(fixed)tr.style.width=(+tr.dataset.w*fixed)+'px';const ppi=fixed||tr.clientWidth/TW;if(!ppi)continue;
+ tr.style.height=(+tr.dataset.h*ppi)+'px';
+ for(const c of tr.querySelectorAll('[data-box]')){const[x,y,w,h]=c.dataset.box.split(',').map(Number);
+  Object.assign(c.style,{left:x*ppi+'px',top:y*ppi+'px',width:w*ppi+'px',height:h*ppi+'px'})}
+ for(const c of tr.querySelectorAll('[data-pt]')){const[x,y,q]=c.dataset.pt.split(',').map(Number);const z=Math.max((q||0.21)*ppi,12);Object.assign(c.style,{left:(x*ppi-z/2)+'px',top:(y*ppi-z/2)+'px',width:z+'px',height:z+'px'})}}}
+const trayRO=new ResizeObserver(()=>layoutTrays());
+function renderTeam(){renderTeam0();layoutTrays();trayRO.observe($('#team'))}
+function renderTeam0(){
+ $('#trayAll').textContent=prefs.all?'Show all cards':'Hide all cards';$('#trayAll').style.display=S.units.some(m=>unitDef(m.unit)?.card)?'':'none';
+ const f=fac();$('#ftCount').textContent=S.units.length?`${S.units.length} model${S.units.length>1?'s':''}`:'';
+ if(!S.units.length){$('#team').innerHTML='<div class="panel empty">No units yet. Add some from the roster.</div>';return}
+ $('#team').innerHTML=S.units.map((m,i)=>{const u=unitDef(m.unit);
+  if(!u)return `<div class="panel unit"><header><div><h3>Unknown unit</h3><div class="sub">${esc(m.unit)} is not in the ${esc(f.name)} list.</div></div><div class="uact"><button data-rm="${i}">Remove</button></div></header></div>`;
+  const st=u.stats;const wrows=u.weapons.filter(w=>!(m.cc&&u.ccUpgrade&&u.ccUpgrade.replaces===w.name));
+  const grouped={};wrows.forEach(w=>{(grouped[w.name]=grouped[w.name]||[]).push(w)});
+  let rows=Object.entries(grouped).map(([n,ps])=>profRows(n,ps)).join('');
+  if(m.cc&&u.ccUpgrade)rows+=profRows(u.ccUpgrade.name,[u.ccUpgrade],'extra');
+  if(aW(m)&&W(aW(m)))rows+=profRows(W(aW(m)).name,W(aW(m)).profiles,'extra');
+  m.grenades.forEach(g=>{const x=G(g);if(x)rows+=profRows(x.name,[x],'extra')});
+  return `<article class="panel unit" data-ui="${i}"><header><div><h3>${esc(u.name)}</h3><div class="sub">${esc(u.cardType)} · base ${u.pts} pts</div></div><div style="text-align:right"><div class="cost">${unitCost(m)-gCost(m)} pts${kitCost(m)?`<span class="kit"> +${kitCost(m)} pts</span>`:''}</div>${kitCost(m)?`<div class="sub">${unitCost(m)-gCost(m)+kitCost(m)} pts with grenades and assigned equipment</div>`:''}<div class="uact"><button data-mv="${i}:-1" ${i===0?'disabled':''} aria-label="Move ${esc(u.name)} up" title="Move up">\u2191</button><button data-mv="${i}:1" ${i===S.units.length-1?'disabled':''} aria-label="Move ${esc(u.name)} down" title="Move down">\u2193</button>${atLimit(u)?'':`<button data-dup="${i}">Copy</button>`}<button data-rm="${i}">Remove</button></div></div></header>
+  ${tray(u,m,i)}
+  <div class="ucard" style="grid-template-columns:minmax(0,1fr)"><div>
+  <div class="stats">${[['RA','Ranged'],['FI','Fight'],['SV','Survive'],['SP','Speed'],['AR','Armour'],['HP','Health']].map(([k,l])=>`<div title="${l}"><b>${esc(st[k])}</b><span>${k}</span></div>`).join('')}</div>
+  <div class="chips">${u.keywords.map(kwChip).join('')||'<span class="sub">No unit keywords</span>'}</div>
+  <table><thead><tr><th>Weapon</th><th>Range</th><th>AP</th><th>Keywords</th></tr></thead><tbody>${rows}</tbody></table>
+  ${(()=>{const as=S.armory.map((a,ix)=>[a,ix]).filter(([a])=>a.to===m.uid);if(!as.length)return '';return `<div class="asgd"><span class="sub">Assigned from the armory:</span>${as.map(([a,ix])=>{const x=a.k==='w'?W(a.id):I(a.id);return x?`<span class="ach">${esc(x.name)} <small>${a.k==='w'?'weapon':'item'}</small><button data-unasg="${ix}" aria-label="Unassign ${esc(x.name)}" title="Unassign (goes back to the armory)">\u00d7</button></span>`:''}).join('')}</div>`})()}
+  </div></div>
+  <div class="loadout">
+   ${u.ccUpgrade?`<label class="ck"><input type="checkbox" data-cc="${i}" ${m.cc?'checked':''}> ${esc(u.ccUpgrade.name)} (+${u.ccUpgrade.cost})${u.ccUpgrade.replaces?' replaces '+esc(u.ccUpgrade.replaces):''}</label>`:''}
+   ${[0,1].map(k=>`<div><label for="g${i}_${k}">Grenade ${k+1}</label><select id="g${i}_${k}" data-g="${i}_${k}">${opts(D.grenades,m.grenades[k],'None',o=>m.grenades[1-k]===o.id)}</select></div>`).join('')}
+  </div>
+  ${u.notes&&u.unverified?`<div class="note">${esc(u.notes)}</div>`:''}
+ </article>`}).join('');
+}
+let atab='w',aq='';
+function renderArmory(){const cap=itemCap();
+ const boughtW=new Set(S.armory.filter(a=>a.k==='w').map(a=>a.id));
+ const n=S.armory.length,un=S.armory.filter(a=>!a.to||!S.units.some(m=>m.uid===a.to)).length;
+ $('#atabs').innerHTML=[['w','Weapons'],['i','Items'],['b',`Bought (${n})`]].map(([k,t])=>`<button role="tab" data-atab="${k}" aria-selected="${k===atab}">${t}${k==='b'&&un?` <span style="color:var(--bad,#c0392b)" title="${un} unassigned">•</span>`:''}</button>`).join('');
+ $('#asearch').style.display=atab==='b'?'none':'';
+ const qq=aq.toLowerCase();const thumb=(c,nm)=>c?`<button class="thumb" data-card="${esc(c)}" aria-label="View ${esc(nm)} card"><img class="thumb" style="border:0" loading="lazy" src="${esc(c)}" alt=""></button>`:'<span class="thumb none"></span>';
+ if(atab==='w'){const l=D.weapons.filter(w=>!qq||(w.name+' '+w.profiles.flatMap(p=>p.keywords).join(' ')).toLowerCase().includes(qq));
+  $('#alist').innerHTML=l.length?l.map(w=>{const b=boughtW.has(w.id),p=w.profiles[0]||{};return `<div class="urow">${thumb(w.card,w.name)}<div><b>${esc(w.name)}</b><small>${esc(String(p.range||''))}${p.ap?' · '+esc(p.ap):''}${b?' · bought':''}</small></div><span class="p">${w.pts}</span><button class="add" data-buy="w:${esc(w.id)}" ${b?'disabled':''} aria-label="Buy ${esc(w.name)}">+</button></div>`}).join(''):'<div class="empty">No weapons match.</div>';return}
+ if(atab==='i'){const l=D.items.filter(i=>!qq||(i.name+' '+i.type).toLowerCase().includes(qq));
+  $('#alist').innerHTML=l.length?l.map(i=>{const c=itemCount(i.id),full=c>=cap;return `<div class="urow">${thumb(i.card,i.name)}<div><b>${esc(i.name)}</b><small>${esc(i.type||'')}${c?` · ${c}/${cap} bought`:''}</small></div><span class="p">${i.pts}</span><button class="add" data-buy="i:${esc(i.id)}" ${full?'disabled':''} aria-label="Buy ${esc(i.name)}">+</button></div>`}).join(''):'<div class="empty">No items match.</div>';return}
+ if(!n){$('#alist').innerHTML='<div class="empty">Nothing bought yet. Buy weapons and items from the other tabs, then assign them to units here before each game.</div>';return}
+ const label=(m,k)=>{const u=unitDef(m.unit);return `${k+1}. ${u?u.name+' ('+u.defaultWeapon+')':m.unit}`};
+ $('#alist').innerHTML=S.armory.map((a,ix)=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return '';
+  const opt=S.units.map((m,k)=>{let why='';
+   if(m.uid!==a.to){if(a.k==='w'&&aW(m))why='has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='2 items';}}
+   return `<option value="${esc(m.uid)}" ${m.uid===a.to?'selected':''} ${why?'disabled':''}>${esc(label(m,k))}${why?' – '+why:''}</option>`}).join('');
+  const stats=a.k==='w'?x.profiles.map(p=>`<div>${esc(String(p.range||''))} · ${esc(String(p.ap||'AP0'))}${p.keywords&&p.keywords.length?' · '+esc(p.keywords.join(', ')):''}</div>`).join(''):`<div>${esc(x.type||'')}</div>${x.rules?`<div class="rl">${safe(x.rules)}</div>`:''}`;
+  return `<div class="bcard${a.to?'':' un'}"><div class="bh"><div><b>${esc(x.name)}</b><small>${a.k==='w'?'weapon':'item'}${a.to?'':' · unassigned'}</small></div><span class="p">${x.pts}</span><button class="add rm" data-sell="${ix}" aria-label="Remove ${esc(x.name)}">−</button></div>
+  ${x.card?`<button class="bimg ${a.k==='w'?'w':'i'}" data-card="${esc(x.card)}" aria-label="View ${esc(x.name)} card full size"><img loading="lazy" src="${esc(x.card)}" alt="${esc(x.name)} card"></button>`:`<div class="bst">${stats}</div>`}
+  <select data-asg="${ix}" aria-label="Assign ${esc(x.name)}"><option value="">Unassigned</option>${opt}</select></div>`}).join('')}
+function optCards(el,list,sel,key,max){
+ el.innerHTML=list.map(o=>{const on=sel.includes(o.id);const dis=!on&&max&&sel.length>=max;
+  const unmet=o.needs&&!meets(o.needs);
+  return `<div class="panel opt" role="checkbox" tabindex="0" aria-checked="${on}" aria-disabled="${!!dis}" data-${key}="${esc(o.id)}">
+  <div class="t"><h4>${esc(o.name)}</h4><span class="p">${o.pts} pts</span></div>
+  ${o.who?`<div class="who">${esc(o.who)}</div>`:''}
+  ${unmet&&S.units.length?`<div class="flag">${o.needsStrict?'Needs':'No unit can use it yet. Needs'} ${o.needs.map(n=>esc(n.replace(/^[@#]/,''))).join(' or ')}</div>`:''}
+  ${o.rules?`<details><summary>Rules</summary>${safe(o.rules)}</details>`:''}</div>`}).join('')||'<div class="empty">None for this faction.</div>'}
+function renderCmdSel(){const f=fac();
+ const groups=[['Special Order','ord',S.orders,f.specialOrders],['Command Upgrade','cmd',S.command,f.commandUpgrades],['Fireteam Upgrade','ftu',S.upgrades,f.fireteamUpgrades]];
+ let n=0,pts=0,h='';
+ groups.forEach(([lbl,k,sel,list])=>sel.forEach(id=>{const o=list.find(x=>x.id===id);if(!o)return;n++;pts+=o.pts;
+  h+=`<div class="csel"><div><b>${esc(o.name)}</b><span class="k">${lbl}</span></div><span class="p">${o.pts} pts</span><button class="x" data-unopt="${k}:${esc(id)}" aria-label="Remove ${esc(o.name)}">\u00d7</button>${o.rules?`<details><summary>Rules</summary>${safe(o.rules)}</details>`:''}</div>`}));
+ $('#cmdSum').textContent=n?`${n} selected \u00b7 ${pts} pts`:'none selected';
+ $('#cmdList').innerHTML=h||'<div style="color:var(--mute);padding-top:4px">Pick Special Orders and upgrades from the Command Options tab on the left. You need at least one Special Order.</div>';
+ const lt=$('#ltabs [data-ltab="c"]');lt.textContent=n?`Command Options (${n})`:'Command Options';const la=$('#ltabs [data-ltab="a"]');if(la)la.textContent=S.armory.length?`Armory (${S.armory.length})`:'Armory';
+ if(prefs.cmdClosed&&!cmdInit)$('#cmdBox').open=false;cmdInit=true}
+let ltab='u',cmdInit=false;
+const MOB=matchMedia('(max-width:1200px)');let tvIdx=0;
+function placeArmory(){const ar=$('.armory'),hd=document.querySelector('.armory>.head')||document.querySelector('#paneA>.head'),li=$('#alist');
+ if(MOB.matches){$('#paneA').append(hd,li);ar.classList.add('moved')}else{ar.append(hd,li);ar.classList.remove('moved');if(ltab==='a')setLtab('u')}}
+MOB.addEventListener('change',()=>{placeArmory();if($('#tv').classList.contains('show'))renderTV()});
+function renderOptions(){const f=fac();renderCmdSel();
+ optCards($('#orders'),f.specialOrders,S.orders,'ord',D.rules.specialOrdersMax);
+ optCards($('#command'),f.commandUpgrades,S.command,'cmd',0);
+ $('#ftuSec').style.display=f.fireteamUpgrades.length?'':'none';
+ optCards($('#ftu'),f.fireteamUpgrades,S.upgrades,'ftu',0);
+}
+function supportCheck(){const f=fac();const ex=new Set();
+ f.fireteamUpgrades.filter(o=>o.removesSupport&&S.upgrades.includes(o.id)&&(!o.needs||meets(o.needs))).forEach(o=>o.removesSupport.forEach(id=>ex.add(id)));
+ return m=>{const u=unitDef(m.unit);return !!u&&!ex.has(u.id)&&(u.tier==='Support'||u.keywords.some(k=>/^Support\b/.test(k)))}}
+function warnings(){const f=fac(),t=totals(),w=[];
+ if(t.all>S.limit)w.push(['bad',`Over the limit by ${t.all-S.limit} pts.`,'meter']);
+ if(!S.units.length)w.push(['','No units in the fireteam.','units']);
+ if(S.orders.length<D.rules.specialOrdersMin)w.push(['bad','Pick at least one Special Order.','orders']);
+ const seen={};S.units.forEach(m=>{const u=unitDef(m.unit);if(u&&u.tier==='Legend'){const n=baseName(u.name);seen[n]=(seen[n]||0)+1}});
+ Object.entries(seen).filter(([,c])=>c>1).forEach(([n])=>w.push(['bad',`${n} is in the fireteam more than once. Each Legend can only be taken once.`,'u:'+S.units.map((m,i)=>{const u=unitDef(m.unit);return u&&u.tier==='Legend'&&baseName(u.name)===n?i:-1}).filter(i=>i>=0).join(',')]));
+ const lc={};S.units.forEach(m=>{const u=unitDef(m.unit);if(u&&u.tier!=='Legend')lc[u.id]=(lc[u.id]||0)+1});
+ Object.entries(lc).filter(([,c])=>c>maxSame()).forEach(([id,c])=>{const u=unitDef(id);w.push(['bad',`${c} × ${u.name} with ${u.defaultWeapon}: max ${maxSame()} of the same loadout.`,'u:'+S.units.map((m,i)=>m.unit===id?i:-1).filter(i=>i>=0).join(',')])});
+ D.items.forEach(i=>{const c=itemCount(i.id);if(c>itemCap())w.push(['bad',`${c} × ${i.name}: the cap is ${itemCap()} per fireteam.`,'arm:b'])});
+ [...f.specialOrders.filter(o=>S.orders.includes(o.id)),...f.fireteamUpgrades.filter(o=>S.upgrades.includes(o.id))].forEach(o=>{
+  if(o.needs&&!meets(o.needs))w.push([o.needsStrict?'bad':'',`${o.name}: ${o.needsStrict?'requires':'no unit can use it. Needs'} ${o.needs.map(n=>n.replace(/^[@#]/,'')).join(' or ')}.`,(S.orders.includes(o.id)&&f.specialOrders.some(x=>x.id===o.id)?'opt:ord:':'opt:ftu:')+o.id])});
+ {const isSup=supportCheck();const si=S.units.map((m,i)=>isSup(m)?i:-1).filter(i=>i>=0);const mx=Math.floor(S.units.length*(D.rules.supportMaxFraction??0.5));
+  if(si.length>mx)w.push(['bad',`${si.length} of ${S.units.length} units are Support. No more than half your units (rounded down, so ${mx}) can be Support.`,'u:'+si.join(',')])}
+ if(S.btb&&S.limit<D.rules.btbRecommendedPoints)w.push(['',`Big Team Battles recommends ${D.rules.btbRecommendedPoints}+ pts per side.`,'limit']);
+ S.units.forEach((m,i)=>{if(!unitDef(m.unit))w.push(['bad',/^custom-/.test(m.unit)?'A custom unit in this list is not loaded. Import its export file, or remove it.':'A unit from another faction is in the list. Remove it.','u:'+i])});
+ const un=S.armory.filter(a=>!a.to||!S.units.some(m=>m.uid===a.to)).length;if(un)w.push(['',`${un} armory purchase${un>1?'s are':' is'} not assigned to a unit yet. Assign before the game.`,'arm:b']);
+ if(!w.length)w.push(['okk','Fireteam is legal for the rules this builder checks.']);
+ return w}
+function renderMeter(){const t=totals();const over=t.all>S.limit;
+ $('#meter').classList.toggle('over',over);
+ $('#ptsTxt').innerHTML=`${t.all} <small>/ ${S.limit} pts</small>`;
+ $('#bar i').style.width=Math.min(100,S.limit?t.all/S.limit*100:0)+'%';$('#bar').setAttribute('aria-valuenow',t.all);$('#bar').setAttribute('aria-valuemax',S.limit);
+ const tac=S.units.reduce((s,m)=>{const u=unitDef(m.unit);const k=u?.keywords.find(k=>k.startsWith('Tactician'));return s+(k?+(k.match(/\d+/)||[0])[0]:0)},0);
+ $('#statTxt').textContent=`${over?'Over':'Left'}: ${Math.abs(S.limit-t.all)} · units ${t.units} · armory ${t.arm} · orders ${t.orders} · command ${t.command}${fac().fireteamUpgrades.length?' · upgrades '+t.upg:''} · Tactician ${tac}`;
+ $('#undo').disabled=!hist.length;
+ $('#warns').innerHTML=warnings().map(([c,m,g])=>`<li class="${c}">${g?`<button class="wgo" data-go="${esc(g)}" title="Show me">${esc(m)}<span aria-hidden="true">\u203A</span></button>`:esc(m)}</li>`).join('');
+}
+function renderSaved(){const s=store.get(SAVES,[]);
+ $('#saved').innerHTML=s.length?s.map((x,i)=>`<div><span>${esc(x.name||'Unnamed fireteam')} · ${esc(D.factions.find(f=>f.id===x.faction)?.name||x.faction)} · ${x.limit} pts</span><button class="btn" data-load="${i}">Load</button><button class="btn" data-del="${i}">Delete</button></div>`).join(''):'<span class="sub" style="color:var(--mute)">Nothing saved yet.</span>'}
+function render(){renderSetup();renderPicker();renderTeam();renderArmory();renderOptions();renderMeter();renderSaved()}
+
+function printDoc(){const f=fac(),t=totals();
+ const rng=r=>String(r).replace(/^R/,''),ap=a=>(!a||a==='—'||a==='-')?'0':String(a).replace(/^AP/,'');
+ const kws=k=>k.length?k.map(x=>x.replace(/\((\d+)\)/,' ($1)')).join(', '):'None';
+ const wblk=(n,p,tag)=>`<div class="wb"><b>${esc(n)}</b>${tag?` <i>(${tag})</i>`:''} — Range: ${esc(rng(p.range))} | AP: ${esc(ap(p.ap))}<div>Keywords: ${esc(kws(p.keywords))}</div></div>`;
+ let h=`<div class="hd"><h1>${esc(S.name||'Unnamed fireteam')}</h1><div class="tot">${t.all} / ${S.limit} pts</div></div><div class="m">${esc(f.name)}${S.btb?' · Big Team Battle':''} · ${S.units.length} models · units ${t.units} · armory ${t.arm} · orders ${t.orders} · command ${t.command}${f.fireteamUpgrades.length?' · upgrades '+t.upg:''}</div><div class="box"><h2>Roster composition</h2>`;
+ S.units.forEach(m=>{const u=unitDef(m.unit);if(!u)return;const st=u.stats;
+  const es=u.keywords.find(k=>/^Energy Shield\(/.test(k));const sh=es?es.match(/\d+/)[0]:'0';
+  const base=u.weapons.filter(w=>!(m.cc&&u.ccUpgrade&&u.ccUpgrade.replaces===w.name));
+  const names=[...new Set(base.map(w=>w.name))];
+  let wl=base.map(w=>wblk(w.name,w)).join('');
+  if(m.cc&&u.ccUpgrade)wl+=wblk(u.ccUpgrade.name,u.ccUpgrade,'upgrade');
+  const w=aW(m)&&W(aW(m));if(w)w.profiles.forEach(p=>wl+=wblk(w.name,p));
+  m.grenades.map(G).filter(Boolean).forEach(g=>wl+=wblk(g.name,g,'grenade'));
+  const its=aI(m).map(I).filter(Boolean);
+  h+=`<div class="u"><div class="uh"><span>${esc(u.name)} (${esc(u.defaultWeapon)})</span><span class="pts">${unitCost(m)-gCost(m)} pts${kitCost(m)?` +${kitCost(m)} pts`:''}</span></div>
+  <div class="kw">Keywords: ${esc(kws(u.keywords))}</div>
+  ${its.length?`<div class="chips">${its.map(i=>`<span>Utility Item: ${esc(i.name)}</span>`).join('')}</div>`:''}
+  <hr><table><thead><tr><th>Shoot</th><th>Fight</th><th>Survive</th><th>Speed</th><th>Shields</th><th>Armor</th><th>Health</th></tr></thead>
+  <tbody><tr><td>${esc(st.RA)}</td><td>${esc(st.FI)}</td><td>${esc(st.SV)}</td><td>${esc(String(st.SP).replace('/','-'))}</td><td>${esc(sh)}</td><td>${esc(st.AR.replace('—','0'))}</td><td>${esc(st.HP)}</td></tr></tbody></table>
+  <div class="bl"><b>Base Loadout:</b> ${esc(names.join(', '))}</div>${wl}
+  ${its.map(i=>`<div class="wb it"><b>${esc(i.name)}</b> — ${esc(i.type)}<div>${safe(i.rules)}</div></div>`).join('')}</div>`});
+ h+='</div>';
+ const who=a=>{const n=S.units.findIndex(m=>m.uid===a.to);const u=n>=0&&unitDef(S.units[n].unit);return u?`${n+1}. ${u.name} (${u.defaultWeapon})`:'Unassigned'};
+ if(S.armory.length)h+=`<div class="box"><h2>Armory (assign before each game)</h2>`+S.armory.map(a=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return '';const un=who(a)==='Unassigned';
+  const st=!un?'':a.k==='w'?x.profiles.map(p=>wblk(x.name,p)).join(''):`<div class="wb it"><b>${esc(x.name)}</b> — ${esc(x.type||'')}<div>${safe(x.rules||'')}</div></div>`;
+  return `<div class="o"><div class="uh"><span>${esc(x.name)} <i class="m">– ${a.k==='w'?'weapon':'item'} · ${esc(who(a))}</i></span><span class="pts">${x.pts} pts</span></div>${st}</div>`}).join('')+'</div>';
+ const sec=(title,ids,src)=>{const l=ids.map(id=>src.find(o=>o.id===id)).filter(Boolean);if(!l.length)return '';
+  return `<div class="box"><h2>${title}</h2>`+l.map(o=>`<div class="o"><div class="uh"><span>${esc(o.name)}${o.who?` <i class="m">– ${esc(o.who)}</i>`:''}</span><span class="pts">${o.pts} pts</span></div>${o.rules?safe(o.rules):''}</div>`).join('')+'</div>'};
+ h+=sec('Special Orders',S.orders,f.specialOrders)+sec('Command Upgrades',S.command,f.commandUpgrades)+sec('Fireteam Upgrades',S.upgrades,f.fireteamUpgrades);
+ return h}
+function listText(){const f=fac(),t=totals();const L=[`${S.name||'Unnamed fireteam'} – ${f.name}${S.btb?' (Big Team Battle)':''} – ${t.all}/${S.limit} pts`,''];
+ S.units.forEach(m=>{const u=unitDef(m.unit);if(!u)return;const extra=[];
+  if(m.cc&&u.ccUpgrade)extra.push(u.ccUpgrade.name);if(aW(m))extra.push(W(aW(m))?.name);
+  m.grenades.filter(Boolean).forEach(g=>extra.push(G(g)?.name));aI(m).filter(Boolean).forEach(x=>extra.push(I(x)?.name));
+  L.push(`${u.name} [${u.defaultWeapon}] – ${unitCost(m)} pts`+(extra.length?`\n   + ${extra.join(', ')}`:''))});
+ if(S.armory.length){L.push('','Armory (assign before each game)');S.armory.forEach(a=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return;const n=S.units.findIndex(m=>m.uid===a.to);const u=n>=0&&unitDef(S.units[n].unit);L.push(`- ${x.name} (${x.pts}) – ${u?`${n+1}. ${u.name}`:'unassigned'}`)})}
+ const sec=(h,arr,src)=>{if(arr.length){L.push('',h);arr.forEach(id=>{const o=src.find(x=>x.id===id);if(o)L.push(`- ${o.name} (${o.pts})`)})}};
+ sec('Special Orders',S.orders,f.specialOrders);sec('Command Upgrades',S.command,f.commandUpgrades);sec('Fireteam Upgrades',S.upgrades,f.fireteamUpgrades);
+ return L.join('\n')}
+
+let tt;function toast(m,undoable=true){const el=$('#toast');el.querySelector('span').textContent=m;$('#toastUndo').style.display=undoable?'':'none';el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),4000)}
+function showKw(k){const base=k.replace(/\(.*?\)/,'').trim();
+ const key=Object.keys(D.keywords).find(x=>x.toLowerCase()===base.toLowerCase())||Object.keys(D.keywords).find(x=>x.toLowerCase().startsWith(base.toLowerCase()))||Object.keys(D.keywords).find(x=>x.includes('('+base+')'));
+ const p=$('#pop');p.querySelector('h4').textContent=k;p.querySelector('p').textContent=key?D.keywords[key]:'No rules text for this keyword in the keywords file.';p.classList.add('show')}
+
+// ---------- events ----------
+$('#faction').addEventListener('change',e=>{const v=e.target.value;commit(()=>{S.faction=v;S.units=[];S.armory=[];S.orders=[];S.command=[];S.upgrades=[]},'Faction changed, fireteam cleared.')});
+$('#fname').addEventListener('change',e=>commit(()=>S.name=e.target.value.trim()));
+$('#limit').addEventListener('change',e=>{const v=Math.max(1,parseInt(e.target.value)||0);commit(()=>S.limit=v)});
+$('#btb').addEventListener('change',e=>commit(()=>S.btb=e.target.checked));
+$('#presets').addEventListener('click',e=>{const p=e.target.dataset.p;if(p)commit(()=>S.limit=+p)});
+$('#search').addEventListener('input',e=>{q=e.target.value;renderPicker()});
+$('#tabs').addEventListener('click',e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;renderPicker()}});
+$('#ulist').addEventListener('click',e=>{const cd=e.target.closest('[data-cdel]');if(cd){const id=cd.dataset.cdel;const x=custom.find(c=>c.id===id);custom=custom.filter(c=>c.id!==id);store.set(CUST,custom);applyCustom();render();return toast(`Removed custom unit ${x?x.name:''}. Import its file again to get it back.`,false)}const c=e.target.closest('[data-card]');if(c)return showCard(c.dataset.card);const id=e.target.closest('[data-add]')?.dataset.add;if(!id)return;const u=unitDef(id);if(atLimit(u))return;
+ commit(()=>S.units.push({uid:newUid(),unit:id,cc:false,grenades:[null,null]}),`Added ${u.name}.`)});
+function showCard(src){const l=$('#lb');l.querySelector('img').src=src;l.classList.add('show')}
+$('#lb').addEventListener('click',()=>$('#lb').classList.remove('show'));
+$('#team').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tc){if(e.detail===0){const[i,k]=b.dataset.tc.split(':');selCard=selCard&&selCard[0]===+i&&selCard[1]===k?null:[+i,k];renderTeam()}return}
+ if(b.dataset.thide){const i=+b.dataset.thide;if(!prefs.hidden.includes(i))prefs.hidden.push(i);selCard=null;return setPrefs()}
+ if(b.dataset.tshow){const i=+b.dataset.tshow;prefs.all=false;prefs.hidden=prefs.hidden.filter(x=>x!==i);return setPrefs()}
+ if(b.dataset.tsave){const m=S.units[+b.dataset.tsave];prefs.layout=Object.assign({},prefs.layout||{},m.lay);store.set(PREF,prefs);toast('Saved. New units and cards will use this layout.',false);return renderTeam()}
+ if('tforget' in b.dataset){delete prefs.layout;store.set(PREF,prefs);toast('Back to the original default layout.',false);return renderTeam()}
+ if(b.dataset.treset){const i=+b.dataset.treset;return commit(()=>{delete S.units[i].lay})}
+ if(b.dataset.tz){const[i,k,dir]=b.dataset.tz.split(':');const m=S.units[+i],u=unitDef(m.unit);
+  return commit(()=>{m.lay=Object.assign({},m.lay||{});const cs=trayCards(u,m);cs.forEach(([kk])=>{if(!m.lay[kk])m.lay[kk]=[...defPos(kk,m)]});
+   const zs=cs.map(([kk])=>m.lay[kk][2]);m.lay[k]=[m.lay[k][0],m.lay[k][1],dir==='front'?Math.max(...zs)+1:Math.min(...zs)-1]})}
+ if(b.dataset.card)return showCard(b.dataset.card);
+ if(b.dataset.kw)return showKw(b.dataset.kw);
+ if(b.dataset.unasg!==undefined){const a=S.armory[+b.dataset.unasg];if(!a)return;const x=a.k==='w'?W(a.id):I(a.id);return commit(()=>{a.to=null},`${x?x.name:'Gear'} unassigned. It's back in the armory.`)}
+ if(b.dataset.rm){const i=+b.dataset.rm;selCard=null;const gone=S.units[i]?.uid;const n=unitDef(S.units[i].unit)?.name||'unit';commit(()=>{S.units.splice(i,1);S.armory.forEach(x=>{if(x.to===gone)x.to=null})},`Removed ${n}.`)}
+ if(b.dataset.mv){const[i,d]=b.dataset.mv.split(':').map(Number);const j=i+d;if(j<0||j>=S.units.length)return;selCard=null;
+  prefs.hidden=prefs.hidden.map(x=>x===i?j:x===j?i:x);store.set(PREF,prefs);
+  commit(()=>{const t=S.units[i];S.units[i]=S.units[j];S.units[j]=t});requestAnimationFrame(()=>{const el=document.querySelector(`[data-ui="${j}"] [data-mv="${j}:${d}"]`)||document.querySelector(`[data-ui="${j}"] [data-mv]`);if(el){el.focus();el.scrollIntoView({block:'nearest'})}});return}
+ if(b.dataset.dup){const i=+b.dataset.dup;if(atLimit(unitDef(S.units[i].unit)))return;commit(()=>{const c=JSON.parse(JSON.stringify(S.units[i]));c.uid=newUid();delete c.lay;S.units.splice(i+1,0,c)},'Copied unit. Armory kit is not copied.')}});
+// drag handling for tray cards
+let drag=null;
+$('#team').addEventListener('pointerdown',e=>{const c=e.target.closest('[data-tc]');if(!c||e.button>0)return;
+ const tr=c.parentElement,r=tr.getBoundingClientRect(),[i,k]=c.dataset.tc.split(':');
+ drag={c,i:+i,k,r,sx:e.clientX,sy:e.clientY,l:c.offsetLeft,t:c.offsetTop,moved:false};c.setPointerCapture(e.pointerId);c.classList.add('drag')});
+$('#team').addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+ if(!drag.moved&&Math.hypot(dx,dy)<5)return;drag.moved=true;
+ const W_=drag.r.width,H_=drag.r.height,cw=drag.c.offsetWidth,ch=drag.c.offsetHeight;
+ drag.nl=Math.max(-cw*0.6,Math.min(W_-cw*0.4,drag.l+dx));drag.nt=Math.max(0,Math.min(H_-ch*0.4,drag.t+dy));
+ drag.c.style.left=drag.nl+'px';drag.c.style.top=drag.nt+'px'});
+let lastTap=null;
+function endDrag(e){if(!drag)return;const d=drag;drag=null;d.c.classList.remove('drag');
+ if(!d.moved){const now=Date.now(),key=d.i+':'+d.k;
+  if(lastTap&&lastTap.key===key&&now-lastTap.t<450){lastTap=null;const im=d.c.querySelector('img');if(im)showCard(im.getAttribute('src'));return}
+  lastTap={key,t:now};selCard=selCard&&selCard[0]===d.i&&selCard[1]===d.k?null:[d.i,d.k];renderTeam();return}
+ const m=S.units[d.i],u=unitDef(m.unit);let H=0;trayCards(u,m).forEach(([k,t])=>{const p=pos(m,k);H=Math.max(H,p[1]+SZ[t][1])});H+=0.1;
+ const ppi=d.r.width/TW,z=pos(m,d.k)[2];
+ commit(()=>{m.lay=Object.assign({},m.lay||{});trayCards(u,m).forEach(([k])=>{if(!m.lay[k])m.lay[k]=[...defPos(k,m)]});m.lay[d.k]=[+(d.nl/ppi).toFixed(2),+(d.nt/ppi).toFixed(2),z]})}
+$('#team').addEventListener('pointerup',endDrag);$('#team').addEventListener('pointercancel',endDrag);
+
+$('#team').addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.cc){commit(()=>S.units[+d.cc].cc=e.target.checked)}
+ if(d.g){const[i,k]=d.g.split('_').map(Number);commit(()=>{const m=S.units[i];const a=[m.grenades[0]||null,m.grenades[1]||null];a[k]=e.target.value||null;const c=a.filter(Boolean);m.grenades=[c[0]||null,c[1]||null]})}
+ });
+function toggleOpt(el){const t=el.closest('.opt');if(!t||t.getAttribute('aria-disabled')==='true')return;
+ const map={ord:'orders',cmd:'command',ftu:'upgrades'};const k=Object.keys(map).find(k=>t.dataset[k]);const id=t.dataset[k];
+ commit(()=>{const a=S[map[k]];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1)})}
+for(const id of ['#orders','#command','#ftu']){
+ $(id).addEventListener('click',e=>{if(e.target.closest('details'))return;toggleOpt(e.target)});
+ $(id).addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('opt')){e.preventDefault();toggleOpt(e.target)}})}
+$('#ltabs').addEventListener('click',e=>{const t=e.target.closest('[data-ltab]');if(t)setLtab(t.dataset.ltab)});
+$('#cmdList').addEventListener('click',e=>{const b=e.target.closest('[data-unopt]');if(!b)return;const[k,id]=b.dataset.unopt.split(':');const map={ord:'orders',cmd:'command',ftu:'upgrades'};commit(()=>{const a=S[map[k]];const i=a.indexOf(id);if(i>=0)a.splice(i,1)})});
+$('#cmdBox>summary').addEventListener('click',()=>setTimeout(()=>{prefs.cmdClosed=!$('#cmdBox').open;store.set(PREF,prefs)},0));
+function clearHl(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+function setLtab(t){if(t==='a'&&!MOB.matches)t='u';ltab=t;$('#paneU').hidden=t!=='u';$('#paneC').hidden=t!=='c';$('#paneA').hidden=t!=='a';document.querySelectorAll('#ltabs [data-ltab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ltab===t))}
+function goCheck(g){clearHl();let els=[],scroll=null;
+ if(g==='meter'){els=[$('.meter')]}
+ else if(g==='limit'){els=[$('#limit').parentElement,$('#btb').closest('div')]}
+ else if(g==='units'){setLtab('u');els=[$('.picker')]}
+ else if(g==='orders'){setLtab('c');const o=$('#orders');els=[o];scroll=o.previousElementSibling;$('#paneC .ulist').scrollTop=0}
+ else if(g.startsWith('opt:')){setLtab('c');const[,k,id]=g.split(':');const el=document.querySelector(`[data-${k}="${CSS.escape(id)}"]`);if(el){els=[el];el.scrollIntoView({block:'nearest'})}}
+ else if(g.startsWith('arm:')){atab=g.split(':')[1];renderArmory();if(MOB.matches){setLtab('a');els=[$('.picker')]}else els=[$('.armory')]}
+ else if(g.startsWith('u:')){if(prefs.all){}els=g.slice(2).split(',').map(i=>document.querySelector(`[data-ui="${i}"]`)).filter(Boolean)}
+ els=els.filter(Boolean);if(!els.length)return;els.forEach(e=>e.classList.add('hl'));
+ const tgt=scroll||els[0];const r=tgt.getBoundingClientRect();if(r.bottom<70||r.top>innerHeight-40)tgt.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ setTimeout(()=>{const off=()=>{clearHl();document.removeEventListener('pointerdown',off,true);document.removeEventListener('keydown',off,true)};document.addEventListener('pointerdown',off,true);document.addEventListener('keydown',off,true)},0)}
+$('#warns').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goCheck(b.dataset.go)});
+const GAME='hfp-builder-game-v1';let game=store.get(GAME,{});let turn=store.get('hfp-builder-turn-v1',1);
+function trackers(u,m,kit){kit=kit||kitOf(m);const out=[];const hp=parseInt(u.stats.HP)||0;if(hp)out.push(['hp','Health',hp,'hp']);if((game[m.uid]||{}).vip)out.push(['vh','VIP Health',2,'vh']);
+ const es=u.keywords.find(k=>/^Energy Shield\(/.test(k));if(es)out.push(['sh','Shields',+es.match(/\d+/)[0],'sh']);
+ const uses=(name,kws,rules)=>{const t=(kws||[]).join(' ')+' '+(rules||'');return /Two[- ]Use/i.test(t)?2:/(One|Single)[- ]Use/i.test(t)?1:0};
+ const gren=u.keywords.some(k=>/^Grenadier\b/i.test(k));
+ u.weapons.forEach((w,k)=>{if(m.cc&&u.ccUpgrade&&u.ccUpgrade.replaces===w.name)return;let n=uses(w.name,w.keywords);if(gren&&n&&((w.keywords||[]).includes('Grenade')||/grenade$/i.test(w.name)))n=2;if(n)out.push(['w'+k,w.name,n,'use'])});
+ if(m.cc&&u.ccUpgrade){const n=uses(u.ccUpgrade.name,u.ccUpgrade.keywords);if(n)out.push(['cc',u.ccUpgrade.name,n,'use'])}
+ kit.g.forEach((g,k)=>{const x=G(g);const n=x&&(gren?2:uses(x.name,x.keywords));if(n)out.push(['g'+k,x.name,n,'use'])});
+ [...(kit.w?[{k:'w',id:kit.w}]:[]),...kit.i.filter(Boolean).map(id=>({k:'i',id}))].forEach(a=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return;const n=a.k==='w'?uses(x.name,x.profiles.flatMap(p=>p.keywords)):uses(x.name,[],x.rules);if(n)out.push([a.k+':'+a.id,x.name,n,'use'])});
+ if(kit.i.includes('hardlight-shield')&&!out.some(o=>o[0]==='i:hardlight-shield'))out.push(['i:hardlight-shield','Hardlight Shield',1,'use']);
+ return out}
+const hasOS=(m,kit)=>{kit=kit||kitOf(m);const u=unitDef(m.unit);return kit.i.includes('overshield')&&!!u&&u.keywords.some(k=>/^Energy Shield\(/.test(k))};
+const FREE=k=>k==='hp'||k==='sh'||k==='vh'||/^(w\d+|cc|w:.+|g\d)$/.test(k);
+const mset=(st,k)=>{const v=st[k];return Array.isArray(v)?new Set(v):new Set(Array.from({length:v||0},(_,j)=>j))};
+const isOn=(st,k,j)=>FREE(k)?mset(st,k).has(j):j<(st[k]||0);
+const cnt=(st,k)=>FREE(k)?mset(st,k).size:(st[k]||0);
+function trkHtml(u,m,list){const st=game[m.uid]||{};return `<div class="trk">${(list||trackers(u,m)).map(([k,l,n,c])=>{const v=cnt(st,k);
+ return `<div class="tr ${c}"><span class="tl">${esc(l)}${c==='use'?'':` <i>${n-v}/${n}</i>`}</span><span class="bx">${k==='sh'&&hasOS(m)?`<button class="os" data-trk="${esc(m.uid)}|os|0" aria-pressed="${!!st['i:overshield']}" title="Overshield: used up first" aria-label="Overshield box${st['i:overshield']?', lost':''}"></button>`:''}${Array.from({length:n},(_,j)=>`<button data-trk="${esc(m.uid)}|${esc(k)}|${j}" aria-pressed="${isOn(st,k,j)}" aria-label="${esc(l)} ${c==='use'?'use':'box'} ${j+1}${isOn(st,k,j)?(c==='use'?', used':', lost'):''}"></button>`).join('')}</span></div>`}).join('')}</div>`}
+let pkU=null,pkTab='w',pkQ='',pkPend=null;
+function kitSet(m,kit){const g=game[m.uid]=game[m.uid]||{};g.kit=kit;store.set(GAME,game)}
+function clearUse(m,key){const g=game[m.uid];if(g)delete g[key]}
+function renderPK(){const m=S.units.find(x=>x.uid===pkU);if(!m){$('#pk').hidden=true;return}const u=unitDef(m.unit);const kit=kitOf(m);
+ const row=(lbl,x,slot,fl)=>`<div class="pkr"><span>${lbl}: <b>${esc(x.name)}</b>${fl?'<small>picked up</small>':'<small style="color:#a9b0a0">bought</small>'}</span><button data-drop="${slot}">Drop</button></div>`;
+ let car='';if(kit.w&&W(kit.w))car+=row('Weapon',W(kit.w),'weapon',kit.f.weapon);
+ kit.g.forEach((g,k)=>{if(g&&G(g))car+=row('Grenade',G(g),'g'+k,kit.f['g'+k])});kit.i.forEach((g,k)=>{if(g&&I(g))car+=row('Item',I(g),'i'+k,kit.f['i'+k])});
+ const ob=kit.o&&OB(kit.o);if(ob)car+=`<div class="pkr"><span>Objective: <b>${esc(ob.name)}</b><small style="color:#d9a441">${ob.slot?'uses the '+ob.slot+' slot':'objective'}</small></span><button data-dropobj>Drop</button></div>`;
+ const isV=!!(game[m.uid]||{}).vip;car+=`<div class="pkr"><span>VIP marker${isV?' <small style="color:#d9a441">this unit is the VIP (+2 Health)</small>':''}</span><button data-vip>${isV?'Remove VIP':'Make VIP'}</button></div>`;
+ let h=`<h3>${esc(u.name)}</h3><div class="sub">Gear found in battle is free. Carry limit: 1 extra weapon, 2 grenades, 2 items. Respawn resets to the bought loadout.</div><h4>Carrying</h4>${car||'<div class="sub">Nothing extra.</div>'}`;
+ if(pkPend){const[cat,id]=pkPend;const x=cat==='o'?OB(id):cat==='w'?W(id):cat==='g'?G(id):I(id);const slots=cat==='o'?['i0','i1']:cat==='w'?['weapon']:cat==='g'?['g0','g1']:['i0','i1'];
+  const nm=sl=>{const v=sl==='weapon'?kit.w:sl[0]==='g'?kit.g[+sl[1]]:kit.i[+sl[1]];const o=sl==='weapon'?W(v):sl[0]==='g'?G(v):I(v);return o?o.name:''};
+  h+=`<div class="pkwarn">No free ${cat==='w'?'weapon slot':cat==='g'?'grenade slot':'item slot'} for <b>${esc(x.name)}</b>. Drop one to pick it up${cat==='w'?' (a dropped weapon is gone until respawn)':''}:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${slots.map(sl=>`<button class="pri" data-swap="${sl}">Drop ${esc(nm(sl))}</button>`).join('')}<button data-swap="">Cancel</button></div></div>`}
+ const lists={w:D.weapons,g:D.grenades,i:D.items,o:(D.objectives||[]).filter(o=>!o.marker)};const q=pkQ.toLowerCase();
+ h+=`<h4>Pick up</h4><div class="tabs2">${[['w','Weapons'],['g','Grenades'],['i','Items'],['o','Objectives']].map(([k,l])=>`<button data-pktab="${k}" aria-pressed="${pkTab===k}">${l}</button>`).join('')}</div><input id="pkQ" type="search" placeholder="Search" value="${esc(pkQ)}" autocomplete="off">
+ <div class="pkl">${lists[pkTab].filter(x=>!q||x.name.toLowerCase().includes(q)).map(x=>{const held=pkTab==='o'?kit.o===x.id:pkTab==='g'?kit.g.includes(x.id):pkTab==='i'?kit.i.includes(x.id):kit.w===x.id;
+  return `<div class="pkr"><span>${esc(x.name)}${pkTab==='o'?`<small style="color:#a9b0a0">${esc(x.scenarios)}</small>`:''}${held?'<small style="color:#a9b0a0">carrying</small>':''}</span><button data-take="${pkTab}|${esc(x.id)}" ${held?'disabled':''}>Pick up</button></div>`}).join('')}</div>
+ <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="pri" data-pkclose>Done</button></div>`;
+ $('#pkIn').innerHTML=h;$('#pk').hidden=false}
+function takeObj(m,id){const k_=JSON.parse(JSON.stringify(kitOf(m)));k_.f=k_.f||{};k_.o=id;kitSet(m,k_)}
+function pkPut(m,cat,id,slot){const kit=JSON.parse(JSON.stringify(kitOf(m)));kit.f=kit.f||{};
+ const old=slot==='weapon'?kit.w:slot[0]==='g'?kit.g[+slot[1]]:kit.i[+slot[1]];
+ if(old){clearUse(m,slot==='weapon'?'w:'+old:slot[0]==='g'?slot:'i:'+old)}
+ if(slot==='weapon')kit.w=id;else if(slot[0]==='g'){kit.g[+slot[1]]=id;clearUse(m,slot)}else kit.i[+slot[1]]=id;
+ if(id)kit.f[slot]=true;else delete kit.f[slot];kitSet(m,kit)}
+$('#rp').addEventListener('click',e=>{if(e.target===$('#rp')||e.target.closest('[data-rpclose]'))$('#rp').hidden=true;
+ const b=e.target.closest('[data-uato]');if(b&&!b.disabled){const[ix,uid]=b.dataset.uato.split('|');const a=S.armory[+ix];const m=S.units.find(x=>x.uid===uid);if(!a||!m)return;
+  const x=a.k==='w'?W(a.id):I(a.id),u=unitDef(m.unit);commit(()=>{a.to=uid},`${x.name} assigned to ${u?u.name:'unit'}.`);
+  const g=game[uid];if(g&&g.kit){const kit=g.kit;if(a.k==='w'){if(!kit.w)kit.w=a.id}else if(!kit.i.includes(a.id)){const j=kit.i.findIndex(v=>!v);if(j>=0)kit.i[j]=a.id}store.set(GAME,game)}
+  $('#rp').hidden=true;renderTV()}});
+$('#pk').addEventListener('click',e=>{const m=S.units.find(x=>x.uid===pkU);if(!m)return;
+ if(e.target===$('#pk')||e.target.closest('[data-pkclose]')){$('#pk').hidden=true;pkU=null;pkPend=null;return renderTV()}
+ const t=e.target.closest('[data-pktab]');if(t){pkTab=t.dataset.pktab;pkQ='';return renderPK()}
+ const dr=e.target.closest('[data-drop]');if(dr){pkPut(m,null,null,dr.dataset.drop);return renderPK()}
+ if(e.target.closest('[data-dropobj]')){const k_=JSON.parse(JSON.stringify(kitOf(m)));delete k_.o;kitSet(m,k_);return renderPK()}
+ if(e.target.closest('[data-vip]')){const on=!(game[m.uid]||{}).vip;S.units.forEach(x=>{if(game[x.uid])delete game[x.uid].vip});if(on){game[m.uid]=game[m.uid]||{};game[m.uid].vip=1}store.set(GAME,game);toast(on?'VIP marked: 2 VIP Health boxes added.':'VIP removed.',false);return renderPK()}
+ const sw=e.target.closest('[data-swap]');if(sw){const p_=pkPend;pkPend=null;if(sw.dataset.swap&&p_){if(p_[0]==='o'){pkPut(m,null,null,sw.dataset.swap);takeObj(m,p_[1])}else pkPut(m,p_[0],p_[1],sw.dataset.swap)}return renderPK()}
+ const tk=e.target.closest('[data-take]');if(tk){const[cat,id]=tk.dataset.take.split('|');const kit=kitOf(m);
+  if(cat==='o'){const o=OB(id);if(o.slot==='item'&&kit.i[0]&&kit.i[1]){pkPend=['o',id];return renderPK()}if(o.slot==='weapon'&&kit.w)pkPut(m,null,null,'weapon');takeObj(m,id);toast(`Picked up ${o.name}.`+(o.slot==='weapon'&&kit.w?' The extra weapon was dropped.':''),false);return renderPK()}
+  const ob_=kit.o&&OB(kit.o);if(ob_&&ob_.slot==='weapon'&&cat==='w'){toast(`Drop the ${ob_.name} first: it takes the weapon slot.`);return}
+  if(ob_&&ob_.slot==='item'&&cat==='i'&&kit.i.filter(Boolean).length>=1){toast(`Drop an item or the ${ob_.name} first: the ${ob_.name} takes an item slot.`);return}
+  const free=cat==='w'?(kit.w?null:'weapon'):cat==='g'?(['g0','g1'].find(sl=>!kit.g[+sl[1]])||null):(['i0','i1'].find(sl=>!kit.i[+sl[1]])||null);
+  if(free){pkPut(m,cat,id,free);toast('Picked up.',false)}else pkPend=[cat,id];return renderPK()}});
+$('#pk').addEventListener('input',e=>{if(e.target.id==='pkQ'){pkQ=e.target.value;const c=e.target.selectionStart;renderPK();const i=$('#pkQ');i.focus();i.setSelectionRange(c,c)}});
+let wake=null,tvArmT=null;
+// ---- share by link / QR: the list is packed, deflated and written in base32 so it fits a plain #name hash ----
+const SHARE_BASE=location.origin+location.pathname;const B32='abcdefghijklmnopqrstuvwxyz234567';
+function b32e(u8){let o='',b=0,v=0;for(const x of u8){v=(v<<8)|x;b+=8;while(b>=5){o+=B32[(v>>>(b-5))&31];b-=5}}if(b)o+=B32[(v<<(5-b))&31];return o}
+function b32d(s_){const o=[];let b=0,v=0;for(const ch of s_){const i=B32.indexOf(ch);if(i<0)throw new Error('bad code');v=(v<<5)|i;b+=5;if(b>=8){o.push((v>>>(b-8))&255);b-=8}}return new Uint8Array(o)}
+async function zip_(u8,dir){const cs=dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+function packList(){const ix=new Map(S.units.map((m,i)=>[m.uid,i]));return [1,S.faction,S.name||'',S.limit,S.btb?1:0,S.units.map(m=>[m.unit,m.cc?1:0,m.grenades[0]||0,m.grenades[1]||0]),S.orders,S.command,S.upgrades,S.armory.map(a=>[a.k,a.id,ix.has(a.to)?ix.get(a.to):-1])]}
+function unpackList(a){if(!Array.isArray(a)||a[0]!==1)throw new Error('unknown version');const st=s_=>typeof s_==='string'?s_:'';const ar=x=>Array.isArray(x)?x:[];
+ const x=blank(st(a[1]));x.name=st(a[2]).slice(0,80);x.limit=+a[3]||x.limit;x.btb=!!a[4];
+ x.units=ar(a[5]).map(u=>({uid:newUid(),unit:st(u[0]),cc:!!u[1],grenades:[st(u[2])||null,st(u[3])||null]}));
+ x.orders=ar(a[6]).map(st).filter(Boolean);x.command=ar(a[7]).map(st).filter(Boolean);x.upgrades=ar(a[8]).map(st).filter(Boolean);
+ x.armory=ar(a[9]).map(r=>({k:r[0]==='i'?'i':'w',id:st(r[1]),to:x.units[+r[2]]?x.units[+r[2]].uid:null})).filter(r=>r.id);return x}
+async function shareCode(){return 'fp-'+b32e(await zip_(new TextEncoder().encode(JSON.stringify(packList())),true))}
+async function readCode(c){c=String(c).trim();const m=c.match(/fp-([a-z2-7]+)/);if(!m)throw new Error('no code');return unpackList(JSON.parse(new TextDecoder().decode(await zip_(b32d(m[1]),false))))}
+async function openShare(){let code;try{code=await shareCode()}catch(e){return toast('This browser cannot make share links.',false)}const url=SHARE_BASE+'#'+code;let svg='';
+ try{const q=qrcode(0,'L');q.addData(url);q.make();svg=q.createSvgTag({cellSize:4,margin:4,scalable:true})}catch(e){svg='<div class="sub">Too long for a QR code. Use the link instead.</div>'}
+ const cu=S.units.filter(m=>/^custom-/.test(m.unit)).length;
+ $('#shpIn').innerHTML=`<h3>Share this fireteam</h3><div class="sub">Anyone who opens the link or scans the code gets this exact list in the online builder${S.armory.length?', including bought weapons and items':''}. Their own saved lists are not touched.</div>
+ <div class="qrbox">${svg}</div><input type="text" id="shUrl" readonly value="${esc(url)}" aria-label="Share link">
+ ${cu?`<div class="sub" style="margin-top:8px">${cu} custom unit${cu>1?'s':''} in this list. The other player also needs the custom unit export file, or those units show as missing.</div>`:''}
+ <div class="row"><button class="btn" data-shclose>Close</button><button class="btn pri" id="shCopy">Copy link</button></div>
+ <details style="margin-top:12px"><summary>Open a list someone shared with you</summary><div class="sub" style="margin-top:6px">Paste their link or code (useful in the Windows or Android app).</div><textarea id="shIn" rows="3" placeholder="https://.../fireteam/#fp-..."></textarea><div class="row"><button class="btn" id="shOpen">Open list</button></div></details>`;
+ $('#shp').hidden=false}
+let pendingShare=null;
+function offerShared(x){pendingShare=x;const f=D.factions.find(f_=>f_.id===x.faction);const miss=x.units.filter(m=>!(f&&f.units.some(u=>u.id===m.unit))).length;
+ $('#shpIn').innerHTML=`<h3>Open shared fireteam?</h3><div class="sub"><b>${esc(x.name||'Unnamed fireteam')}</b> \u00b7 ${esc(f?f.name:'unknown faction')} \u00b7 ${x.units.length} unit${x.units.length===1?'':'s'} \u00b7 ${x.limit} pts limit</div>
+ ${miss?`<div class="sub">${miss} unit${miss>1?'s are':' is'} not in this builder (custom units need their export file imported first).</div>`:''}
+ <div class="sub">This replaces the list you're editing. Save yours first if you want to keep it; Undo also brings it back.</div>
+ <div class="row"><button class="btn" data-shclose>Not now</button><button class="btn pri" id="shLoad">Open it</button></div>`;$('#shp').hidden=false}
+async function checkHash(){const h=decodeURIComponent(location.hash||'');if(!/^#fp-/.test(h))return;try{offerShared(await readCode(h))}catch(e){toast('That share link is damaged or incomplete.',false)}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+window.addEventListener('hashchange',checkHash);
+$('#sharebtn').addEventListener('click',openShare);
+$('#shp').addEventListener('click',async e=>{if(e.target===$('#shp')||e.target.closest('[data-shclose]')){$('#shp').hidden=true;pendingShare=null;return}
+ if(e.target.closest('#shCopy')){const v=$('#shUrl').value;try{await navigator.clipboard.writeText(v);toast('Link copied.',false)}catch(err){$('#shUrl').select();toast('Copy was blocked. The link is selected, so copy it by hand.',false)}return}
+ if(e.target.closest('#shOpen')){try{offerShared(await readCode($('#shIn').value))}catch(err){toast('That is not a valid share link or code.',false)}return}
+ if(e.target.closest('#shLoad')&&pendingShare){const x=pendingShare;pendingShare=null;$('#shp').hidden=true;lastSession=null;$('#resume').style.display='none';commit(()=>{S=migrate(x)},'Shared fireteam opened.')}});
+// ---- list check before the game: shown when Play mode opens and something is off ----
+function pregame(go){const w=warnings().filter(x=>x[0]==='bad'||x[0]==='');if(!w.length||(w.length===1&&w[0][0]==='okk'))return go();
+ $('#pgcIn').innerHTML=`<h3>List check before the game</h3><div class="sub">${w.filter(x=>x[0]==='bad').length?'This list breaks some rules the builder checks:':'A few things to look at before you play:'}</div><ul>${w.map(x=>`<li class="${x[0]}">${esc(x[1])}</li>`).join('')}</ul>
+ <div class="row"><button class="btn" id="pgFix">Fix the list</button><button class="btn pri" id="pgGo">Play anyway</button></div>`;$('#pgc').hidden=false;
+ $('#pgc').onclick=e=>{if(e.target===$('#pgc')||e.target.closest('#pgFix')){$('#pgc').hidden=true;const g=w[0][2];if(g)setTimeout(()=>goCheck(g),50)}else if(e.target.closest('#pgGo')){$('#pgc').hidden=true;go()}}}
+$('#cImpBtn').addEventListener('click',()=>$('#cImp').click());
+$('#cImp').addEventListener('change',e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)importCustom(fl)});
+// Android back button: close the top overlay; returns false when nothing was open
+window.fpBack=()=>{const sh=id=>$(id).classList.contains('show');const open=sh('#lb')||!$('#rp').hidden||!$('#pk').hidden||sh('#tv')||sh('#pv')||sh('#pop');if(open)document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return open};
+function disarmTurn(){clearTimeout(tvArmT);const b=$('#tvTurn');if(b&&b.classList.contains('armed')){b.classList.remove('armed');b.textContent='New turn'}}
+function renderTV(){const f=fac(),t=totals();$('#tvName').textContent=S.name||'Unnamed fireteam';
+ $('#tvTurnN').textContent=`Turn ${turn}`;$('#tvRsN').textContent=`Respawns ${S.units.reduce((t,m)=>t+((game[m.uid]||{}).rs||0),0)}`;$('#tvMeta').textContent=`${f.name} \u00b7 ${t.all}/${S.limit} pts \u00b7 ${S.units.length} units`;
+ const sz=prefs.tvSize||'m';const ppi=Math.min({s:46,m:66,l:96}[sz],Math.floor((innerWidth-40)/8.4));document.querySelectorAll('[data-tvs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tvs===sz));
+ const ops=[['Order',S.orders,f.specialOrders],['Command',S.command,f.commandUpgrades],['Upgrade',S.upgrades,f.fireteamUpgrades]].flatMap(([l,sel,list])=>sel.map(id=>list.find(o=>o.id===id)).filter(Boolean).map(o=>{const info=`<button class="ci" data-rule="${l}|${esc(o.id)}" aria-label="Show rules for ${esc(o.name)}" title="Show rules">i</button>`;if(!o.uses)return `<button class="tg" data-rule="${l}|${esc(o.id)}" title="Show rules"><i>${l}:</i> ${esc(o.name)} <span class="ii">i</span></button>`;const v=(game._cmd||{})[o.id]||0;return `<span class="cuw"><button class="cu${v>=o.uses?' done':''}" data-cu="${esc(o.id)}|${o.uses}" title="Tap when used" aria-label="${esc(o.name)}: ${v} of ${o.uses} used"><i>${l}:</i> ${esc(o.name)} <b>${Array.from({length:o.uses},(_,j)=>j<v?'\u2612':'\u2610').join('')}</b></button>${info}</span>`}));
+ const un=S.armory.map((a,ix)=>[a,ix]).filter(([a])=>!a.to||!S.units.some(m=>m.uid===a.to)).map(([a,ix])=>{const x=a.k==='w'?W(a.id):I(a.id);return x?`<button class="tg ua" data-ua="${ix}" title="Assign to a unit"><i>Unassigned:</i> ${esc(x.name)} <span class="ii">+</span></button>`:''}).filter(Boolean);
+ $('#tvOpts').innerHTML=ops.concat(un).join('');
+ const one=!MOB.matches&&!!prefs.tvSingle,mob=MOB.matches||one;$('#tv').classList.toggle('mob',mob);$('#tv').classList.toggle('one',one);$('#tvOne').setAttribute('aria-pressed',one);$('#tvTeam').textContent='Team: '+(TEAM()==='red'?'Red':'Blue');$('#tvTeam').style.borderColor=TEAM()==='red'?'#c0392b':'#1d7fc0';$('#tvOne').textContent=one?'All units':'One unit';let refW=0;if(mob)S.units.forEach(m=>{const u=unitDef(m.unit);if(!u)return;const cs=trayCards(u,m,kitOf(m));if(!cs.length)return;let a=Infinity,b=0;const kk_=kitOf(m);cs.forEach(([k,ty])=>{const q=pos(m,k,kk_);a=Math.min(a,q[0]);b=Math.max(b,q[0]+SZ[ty][0])});refW=Math.max(refW,b-a+0.24)});if(tvIdx>=S.units.length)tvIdx=Math.max(0,S.units.length-1);
+ $('#tvGrid').innerHTML=S.units.map((m,i)=>{if(mob&&i!==tvIdx)return '';const u=unitDef(m.unit);if(!u)return '';const kit=kitOf(m);const cs=trayCards(u,m,kit);
+  let mnx=Infinity,mny=Infinity;cs.forEach(([k])=>{const p=pos(m,k,kit);mnx=Math.min(mnx,p[0]);mny=Math.min(mny,p[1])});
+  const ox=0.12-(isFinite(mnx)?mnx:0),oy=0.12-(isFinite(mny)?mny:0),SLOT={},ZC={};cs.forEach(([k])=>{const p=pos(m,k,kit);SLOT[k]=[p[0]+ox,p[1]+oy];ZC[k]=100+zOf(k,p[2])*10});
+  let H=0,Wd=0;cs.forEach(([k,ty])=>{const p=SLOT[k];H=Math.max(H,p[1]+SZ[ty][1]);Wd=Math.max(Wd,p[0]+SZ[ty][0])});H+=0.12;Wd+=0.12;
+  const has=k=>cs.some(c=>c[0]===k);const st=game[m.uid]||{};const pts=[],left=[];
+  const rows=[];let ccp=false;u.weapons.forEach((w,k)=>{rows.push('w'+k);if(u.ccUpgrade&&!ccp&&u.ccUpgrade.replaces===w.name){rows.push('cc');ccp=true}});
+  const iSlot={};kit.i.forEach((id,k)=>{if(id)iSlot['i:'+id]='i'+k});
+  trackers(u,m,kit).forEach(([k,l,n,c])=>{let at=null,card=null,icon=null;
+   if(has('unit')){const[ux,uy]=SLOT.unit;card='unit';
+    if(k==='sh'){const nameEnd=0.22+u.name.length*0.105,tagStart=4.85-(u.defaultWeapon.length+12)*0.062-0.3;
+     const off=hasOS(m,kit)?1:0;const fits=nameEnd+0.35+(n+off)*0.26<tagStart;const x0=fits?nameEnd+0.45:1.9,y0=fits?0.36:0.56;at=j=>[ux+x0+(j+off)*0.26,uy+y0,0.21];if(off){const[x,y,sz]=at(-1);pts.push(`<button class="tb sh os" style="z-index:${(ZC.unit||100)+5}" data-pt="${x.toFixed(3)},${y.toFixed(3)},${sz}" data-trk="${esc(m.uid)}|os|0" aria-pressed="${!!st['i:overshield']}" title="Overshield: used up first" aria-label="Overshield box${st['i:overshield']?', lost':''}"></button>`)}}
+    else if(k==='hp'||k==='vh'){const hn=parseInt(u.stats.HP)||0,N=hn+(st.vip?2:0),cols=N<=2?N:Math.ceil(N/2),rws=N<=2?1:2,sz=N>4?0.25:0.2,cx=Math.min(4.32,4.88-cols*(sz+0.02)/2),base=k==='vh'?hn:0;
+     at=j=>{j+=base;const r=Math.floor(j/cols),cl=j%cols,inRow=r===rws-1?N-cols*(rws-1):cols;return [ux+cx+(cl-(inRow-1)/2)*(sz+0.02),uy+1.8+(r-(rws-1)/2)*(sz+0.02),sz]}}
+    else if(k==='cc'||/^w\d+$/.test(k)){const r=rows.indexOf(k);if(r>=0){const cy=uy+2.28+(r+.5)*(1.02/rows.length);at=j=>[ux+1.99-(n-1-j)*0.24,cy,0.2]}}
+    if(!at)card=null}
+   if(!at&&/^g\d$/.test(k)&&has(k)){const[gx,gy]=SLOT[k];card=k;icon=[gx+0.48,gy+0.83,0.54,0.54];at=j=>[gx+0.25,gy+1.45+j*0.25,0.2]}
+   if(!at&&k.startsWith('w:')&&has('weapon')){const[wx,wy]=SLOT.weapon;card='weapon';at=j=>[wx+0.45+j*0.28,wy+0.85,0.21]}
+   if(!at&&iSlot[k]&&has(iSlot[k])){const[ix,iy]=SLOT[iSlot[k]];card=iSlot[k];icon=[ix+0.1,iy+0.69,0.51,0.51];at=j=>[ix+0.36+j*0.24,iy+1.33,0.2]}
+   if(!at)return left.push([k,l,n,c]);const z=(ZC[card]||100)+5;
+   for(let j=0;j<n;j++){const o_=isOn(st,k,j);const lab=`${esc(l)} ${c==='use'?'use':'box'} ${j+1}${o_?(c==='use'?', used':', lost'):''}`;
+    if(icon&&j===0){pts.push(`<button class="tb ico" data-box="${icon.map(x=>x.toFixed(3)).join(',')}" style="z-index:${z}" data-trk="${esc(m.uid)}|${esc(k)}|0" aria-pressed="${o_}" title="${esc(l)}: tap when used" aria-label="${lab}"></button>`);continue}
+    const[x,y,sz]=at(icon?j-1:j);pts.push(`<button class="tb ${c}" style="z-index:${z}" data-pt="${x.toFixed(3)},${y.toFixed(3)},${sz}" data-trk="${esc(m.uid)}|${esc(k)}|${j}" aria-pressed="${o_}" title="${esc(l)}" aria-label="${lab}"></button>`)}});
+  if(has('unit')&&st.vip&&OCARD(OB('vip'))){const[ux,uy]=SLOT.unit;pts.push(`<img class="vipt" alt="VIP" title="VIP: +2 Health" src="${esc(OCARD(OB('vip')))}" data-box="${(ux+4.25).toFixed(3)},${(uy-0.12).toFixed(3)},0.72,0.54" style="z-index:${(ZC.unit||100)+6}">`)}
+  if(has('unit')&&kit.i.includes('hardlight-shield')&&!st['i:hardlight-shield']){const[ux,uy]=SLOT.unit;pts.push(`<div class="hlf" title="Hardlight Shield: +1 AR until this unit is wounded" data-box="${(ux+3.11).toFixed(3)},${(uy+1.55).toFixed(3)},0.53,0.5" style="z-index:${(ZC.unit||100)+4}"></div>`)}
+  if(has('unit')&&u.ccUpgrade){const[ux,uy]=SLOT.unit;const ri=u.weapons.findIndex(w=>w.name===u.ccUpgrade.replaces);const rA=rows.indexOf(m.cc?'cc':'w'+ri),rI=rows.indexOf(m.cc?'w'+ri:'cc');const rh=1.02/rows.length,cyf=r=>uy+2.28+(r+.5)*rh,zz=(ZC.unit||100)+3;
+   if(rI>=0)pts.push(`<div class="ccoff" aria-hidden="true" data-box="${(ux+0.2).toFixed(3)},${(cyf(rI)-rh*0.42).toFixed(3)},4.6,${(rh*0.84).toFixed(3)}" style="z-index:${zz}"></div>`);
+   if(rA>=0)pts.push(`<div class="ccon" aria-hidden="true" data-box="${(ux+0.28).toFixed(3)},${(cyf(rA)-0.04).toFixed(3)},0.08,0.08" style="z-index:${zz}"></div>`)}
+  if(has('unit')){const[ux,uy]=SLOT.unit;const on=!!st.act;pts.push(`<button class="tb por" data-box="${(ux+0.21).toFixed(3)},${(uy+0.7).toFixed(3)},1.66,1.3" style="z-index:${(ZC.unit||100)+4}" data-act="${esc(m.uid)}" aria-pressed="${on}" title="Mark as activated this turn" aria-label="${esc(u.name)} ${on?'activated this turn':'not activated yet'}"></button>`)}
+  const body=cs.length?`<div class="tray" data-h="${H.toFixed(3)}" data-w="${Wd.toFixed(3)}" data-ppi="${mob?Math.max(30,Math.min(170,Math.floor(Math.min((innerWidth-32)/Math.max(Wd,refW),one?(innerHeight-260)/Math.max(H,3.6):1e9)*{s:.6,m:.8,l:1}[sz]))):ppi}">${cs.map(([k,ty,src,name])=>{const p=SLOT[k];return `<button class="c${kit.f&&kit.f[k]?' fld':''}" data-k="${k}" data-uid="${esc(m.uid)}" data-card="${esc(src)}" title="${esc(name)}" aria-label="${esc(name)} card, view full size" data-box="${p[0].toFixed(3)},${p[1].toFixed(3)},${SZ[ty][0]},${SZ[ty][1]}" style="z-index:${ZC[k]}"><img src="${esc(src)}" alt="" draggable="false"></button>`}).join('')}${pts.join('')}</div>`:`<div class="tvnone">No card image for this unit.</div>`;
+  return `<div class="tvu"><h3><span class="tn">${i+1}. ${esc(u.name)}</span><button class="rsp" data-pk="${esc(m.uid)}" title="Pick up or drop weapons, grenades and items found in battle">Pick up / drop</button><button class="rsp" data-respawn="${esc(m.uid)}" title="Restore health and shields and reset one-use kit">Respawn${st.rs?` <b class=\"rsn\">\u00d7${st.rs}</b>`:''}</button><span>${unitCost(m)+kitCost(m)-gCost(m)} pts</span></h3>${body}${left.length?trkHtml(u,m,left):''}</div>`}).join('')||'<div class="tvnone">No units in the fireteam yet.</div>';
+ if(!mob)tvOv=false;if(mob&&tvOv&&S.units.length)$('#tvGrid').innerHTML=ovHtml();
+ if(mob&&S.units.length){const n=S.units.length,u=unitDef(S.units[tvIdx].unit);$('#tvNav').innerHTML=`<button data-tvgo="-1" aria-label="Previous unit" ${tvIdx?'':'disabled'}>\u2039</button><div class="nm">${tvOv?`Overview \u00b7 ${n} units`:`${tvIdx+1} / ${n} \u00b7 ${esc(u?u.name:'')}`}</div><button data-tvgo="1" aria-label="Next unit" ${tvIdx<n-1?'':'disabled'}>\u203a</button><div class="qs" role="tablist" aria-label="Jump to unit"><button class="q ovb${tvOv?' on':''}" data-tvov aria-pressed="${tvOv}"><i>\u2630</i><span>Overview</span></button>${S.units.map((m,j)=>{const x=unitDef(m.unit),a_=!!(game[m.uid]||{}).act;return `<button role="tab" class="q${!tvOv&&j===tvIdx?' on':''}${a_?' act':''}" data-tvjump="${j}" aria-selected="${j===tvIdx}" aria-label="${j+1}. ${esc(x?x.name:'Unit')}${a_?', activated this turn':''}"><i>${j+1}</i><span>${esc(x?x.name.split(/ - |-[A-Z]?\d/)[0]:'Unit')}</span>${a_?'<b class="ck" aria-hidden="true">\u2713</b>':''}</button>`}).join('')}</div>`;setTimeout(()=>{const c=$('#tvNav .q.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'})},0)}else $('#tvNav').innerHTML='';
+ layoutTrays()}
+let tvOv=false;
+function ovHtml(){return `<div class="ov">${S.units.map((m,i)=>{const u=unitDef(m.unit);if(!u)return '';const kit=kitOf(m),st=game[m.uid]||{};const tr=trackers(u,m,kit);
+ const pips=(k,n,cls)=>{const lost=mset(st,k);return Array.from({length:n},(_,j)=>`<i class="pp ${cls}${lost.has(j)?' x':''}"></i>`).join('')};
+ const hp=tr.find(t=>t[0]==='hp'),sh=tr.find(t=>t[0]==='sh'),os=hasOS(m,kit);
+ const vh=tr.find(t=>t[0]==='vh'),hpL=(hp?hp[2]-cnt(st,'hp'):0)+(vh?2-cnt(st,'vh'):0),shL=sh?sh[2]-cnt(st,'sh')+(os&&!st['i:overshield']?1:0):0;
+ const wx=kit.w&&W(kit.w),wt=wx&&tr.find(t=>t[0]==='w:'+kit.w),wv=wt?cnt(st,wt[0]):0;
+ const bw=u.defaultWeapon?`<span class="obw">${esc(u.defaultWeapon)}</span>`:'';
+ const wpn=wx?`<span class="ol"><span class="olb">Weapon</span>${wx?`<span class="ow${wt&&wv>=wt[2]?' gone':''}">${esc(wx.name)}${wt&&wt[2]>1?` ${wt[2]-wv}/${wt[2]}`:''}${kit.f&&kit.f.weapon?' <small>(found)</small>':''}</span>`:''}</span>`:'';
+ const obx=kit.o&&OB(kit.o);const obl=obx?`<span class="ol"><span class="olb">Objective</span><span class="oob">${esc(obx.name)}</span></span>`:'';
+ const uses=tr.filter(t=>t[3]==='use'&&!(kit.w&&t[0]==='w:'+kit.w)).map(([k,l,n])=>{const v=cnt(st,k);return `<span class="oc${v>=n?' gone':''}">${esc(l)}${n>1?` ${n-v}/${n}`:''}</span>`});
+ const dead=hp&&hpL<=0;
+ return `<button class="ovr${st.act?' act':''}${dead?' dead':''}" data-ovgo="${i}" aria-label="Unit ${i+1}, ${esc(u.name)}: health ${hpL}${hp?' of '+(hp[2]+(vh?2:0)):''}${sh?', shields '+shL:''}${st.act?', activated':''}. Open this unit."><span class="ot"><b class="on">${st.act?'\u2713':i+1}</b><span class="onm">${esc(u.name)}</span>${st.vip?'<span class="ovip">VIP</span>':''}${st.rs?`<span class="ors">Respawns \u00d7${st.rs}</span>`:''}</span>${bw}
+ ${hp?`<span class="ol"><span class="olb">HP ${hpL}/${hp[2]+(vh?2:0)}</span>${vh?pips('vh',2,'v'):''}${pips('hp',hp[2],'h')}</span>`:''}${sh?`<span class="ol"><span class="olb">SH ${shL}/${sh[2]+(os?1:0)}</span>${os?`<i class="pp s o${st['i:overshield']?' x':''}"></i>`:''}${pips('sh',sh[2],'s')}</span>`:''}
+ ${wpn}${obl}${uses.length?`<span class="ocs">${uses.join('')}</span>`:''}</button>`}).join('')}</div>`}
+function tvGo(d){const n=S.units.length;const j=Math.max(0,Math.min(n-1,tvIdx+d));const w=tvOv;tvOv=false;if(j!==tvIdx||w){tvIdx=j;renderTV();requestAnimationFrame(mobScroll)}}
+$('#tvNav').addEventListener('click',e=>{if(e.target.closest('[data-tvov]')){tvOv=!tvOv;renderTV();$('#tv').scrollTop=0;if(!tvOv)requestAnimationFrame(mobScroll);return}const b=e.target.closest('[data-tvgo]');if(b)return tvGo(+b.dataset.tvgo);const j=e.target.closest('[data-tvjump]');if(j)tvGo(+j.dataset.tvjump-tvIdx)});
+{let sx=null,sy=0,st_=0;const g=$('#tvGrid');
+ g.addEventListener('touchstart',e=>{if(!$('#tv').classList.contains('mob')||e.touches.length!==1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;st_=Date.now()},{passive:true});
+ g.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st_<800){tvGo(dx<0?1:-1)}},{passive:true})}
+document.addEventListener('keydown',e=>{if(!$('#tv').classList.contains('show')||!$('#tv').classList.contains('mob')||!$('#pk').hidden||!$('#rp').hidden||$('#lb').classList.contains('show'))return;if(e.key==='ArrowRight')tvGo(1);else if(e.key==='ArrowLeft')tvGo(-1)});
+const tvRO=new ResizeObserver(()=>{if($('#tv').classList.contains('show'))renderTV()});tvRO.observe($('#tv'));
+$('#tvOpen').addEventListener('click',()=>pregame(openTV));
+async function openTV(){$('#tv').classList.add('show');document.body.style.overflow='hidden';renderTV();$('#tv').scrollTop=0;requestAnimationFrame(mobScroll);try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+function mobScroll(){const tv=$('#tv');if(!tv.classList.contains('mob')||!tv.classList.contains('show'))return;const tr=[...document.querySelectorAll('#tvGrid .tray, #tvGrid .tvu')].find(e=>e.offsetParent);if(!tr)return;const nav=$('#tvNav');const nh=nav?nav.getBoundingClientRect().height:0;tv.scrollTop=Math.max(0,tr.getBoundingClientRect().top-tv.getBoundingClientRect().top+tv.scrollTop-nh-8)}
+document.addEventListener('fullscreenchange',()=>setTimeout(mobScroll,150));
+$('#tvTeam').addEventListener('click',()=>{prefs.team=TEAM()==='red'?'blue':'red';store.set(PREF,prefs);renderTV()});
+$('#tvOne').addEventListener('click',()=>{prefs.tvSingle=!prefs.tvSingle;store.set(PREF,prefs);renderTV();requestAnimationFrame(mobScroll)});
+// ---- quick swap / discard: long-press (touch) or click-and-hold (mouse) a gear card in Play mode ----
+let lp=null,lpDone=false,qsS=null,qsQ='';
+const qsCat=k=>k==='weapon'?'w':k==='obj'?'o':k[0];
+function qsOpen(uid,k){qsS={uid,k};qsQ='';qsRender();$('#rp').hidden=false;setTimeout(()=>{const q=$('#qsQ');if(q&&!MOB.matches)q.focus()},30)}
+function qsRender(){const m=S.units.find(x=>x.uid===qsS.uid);if(!m){$('#rp').hidden=true;return}const kit=kitOf(m),k=qsS.k,cat=qsCat(k);
+ const cur=k==='weapon'?W(kit.w):k==='obj'?OB(kit.o):cat==='g'?G(kit.g[+k[1]]):I(kit.i[+k[1]]);if(!cur){$('#rp').hidden=true;return}
+ const bought=!(kit.f&&kit.f[k])&&k!=='obj';const list=cat==='w'?D.weapons:cat==='g'?D.grenades:cat==='i'?D.items:(D.objectives||[]).filter(o=>!o.marker);
+ const held=x=>cat==='w'?kit.w===x.id:cat==='g'?kit.g.includes(x.id):cat==='i'?kit.i.includes(x.id):kit.o===x.id;const q=qsQ.toLowerCase();
+ const u=unitDef(m.unit),label={w:'weapon',g:'grenade',i:'item',o:'objective'}[cat];
+ $('#rpIn').innerHTML=`<h3>${esc(cur.name)}</h3><div class="sub">${esc(u?u.name:'')} \u00b7 ${bought?'bought':'picked up'} ${label}${bought&&cat!=='g'?'. A dropped bought '+label+' is gone until respawn.':''}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="pri" data-qdrop>Discard ${esc(cur.name)}</button><button data-qview>View card</button><button data-rpclose>Cancel</button></div>
+ <h4 style="margin:10px 0 6px">Swap for a ${label} found in battle</h4><input id="qsQ" type="search" placeholder="Search" value="${esc(qsQ)}" autocomplete="off" style="width:100%;margin-bottom:8px">
+ <div class="pkl">${list.filter(x=>!held(x)&&(!q||x.name.toLowerCase().includes(q))).map(x=>`<div class="pkr"><span>${esc(x.name)}${cat==='o'?`<small style="color:#a9b0a0">${esc(x.scenarios)}</small>`:''}</span><button data-qsw="${esc(x.id)}">Swap</button></div>`).join('')||'<div class="sub">Nothing else to swap to.</div>'}</div>
+ ${cat!=='o'?`<h4 style="margin:12px 0 6px">Swap for an objective</h4><div class="pkl">${(D.objectives||[]).filter(o=>!o.marker&&kit.o!==o.id&&(!q||o.name.toLowerCase().includes(q))).map(o=>`<div class="pkr"><span>${esc(o.name)}<small style="color:#a9b0a0">${esc(o.scenarios)}${o.slot?' \u00b7 takes the '+o.slot+' slot':''}</small></span><button data-qso="${esc(o.id)}">Swap</button></div>`).join('')}</div>`:''}`}
+$('#rp').addEventListener('click',e=>{if(!qsS||$('#rp').hidden)return;const m=S.units.find(x=>x.uid===qsS.uid);if(!m)return;const k=qsS.k,cat=qsCat(k);
+ if(e.target.closest('[data-rpclose]')||e.target===$('#rp')){qsS=null;return}
+ if(e.target.closest('[data-qview]')){const kit=kitOf(m),x=k==='weapon'?W(kit.w):k==='obj'?OB(kit.o):cat==='g'?G(kit.g[+k[1]]):I(kit.i[+k[1]]);$('#rp').hidden=true;qsS=null;const src=k==='obj'?OCARD(x):x&&x.card;if(src)showCard(src);return}
+ if(e.target.closest('[data-qdrop]')){if(k==='obj'){const k_=JSON.parse(JSON.stringify(kitOf(m)));delete k_.o;kitSet(m,k_)}else pkPut(m,null,null,k);$('#rp').hidden=true;qsS=null;toast('Discarded.',false);return renderTV()}
+ const so=e.target.closest('[data-qso]');if(so){const o=OB(so.dataset.qso);if((o.slot==='weapon'&&k==='weapon')||(o.slot==='item'&&cat==='i'))pkPut(m,null,null,k);const kit=kitOf(m);if(o.slot==='item'&&kit.i[0]&&kit.i[1]){toast('Drop an item first: the Flag takes an item slot.');return renderTV()}if(o.slot==='weapon'&&kit.w)pkPut(m,null,null,'weapon');takeObj(m,o.id);$('#rp').hidden=true;qsS=null;toast(`Swapped for ${o.name}.`,false);return renderTV()}
+ const sw=e.target.closest('[data-qsw]');if(sw){const id=sw.dataset.qsw;if(k==='obj'){const o=OB(id),kit=kitOf(m);if(o.slot==='item'&&kit.i[0]&&kit.i[1]){toast('Drop an item first: the Flag takes an item slot.');return}if(o.slot==='weapon'&&kit.w)pkPut(m,null,null,'weapon');takeObj(m,id)}else pkPut(m,cat,id,k);$('#rp').hidden=true;qsS=null;toast('Swapped.',false);return renderTV()}});
+$('#rp').addEventListener('input',e=>{if(e.target.id==='qsQ'&&qsS){qsQ=e.target.value;const c=e.target.selectionStart;qsRender();const i=$('#qsQ');i.focus();i.setSelectionRange(c,c)}});
+$('#tvGrid').addEventListener('pointerdown',e=>{const c=e.target.closest('.c[data-k]');if(!c||c.dataset.k==='unit'||e.button>0)return;clearTimeout(lp&&lp.t);
+ lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpDone=true;lp=null;try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}qsOpen(c.dataset.uid,c.dataset.k)},550)}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#tvGrid').addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
+$('#tvGrid').addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}});
+$('#tv').addEventListener('pointerdown',()=>{lpDone=false},true);
+$('#tv').addEventListener('click',e=>{if(lpDone){lpDone=false;e.stopPropagation();e.preventDefault()}},true);
+$('#tvGrid').addEventListener('contextmenu',e=>{const c=e.target.closest('.c[data-k]');if(!c||c.dataset.k==='unit')return;e.preventDefault();if(!lpDone&&$('#rp').hidden)qsOpen(c.dataset.uid,c.dataset.k)});
+function closeTV(){$('#tv').classList.remove('show');document.body.style.overflow='';try{wake&&wake.release()}catch(e){}wake=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('#tvClose').addEventListener('click',closeTV);
+$('#tvFs').addEventListener('click',()=>{const el=$('#tv');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('Full screen is blocked here. Use your browser\'s full-screen key (F11) instead.',false))});
+$('#tv').addEventListener('click',e=>{const og=e.target.closest('[data-ovgo]');if(og){tvOv=false;tvIdx=+og.dataset.ovgo;renderTV();requestAnimationFrame(mobScroll);return}const tb=e.target.closest('[data-trk]');if(tb){const[uid,k,j]=tb.dataset.trk.split('|');const st=game[uid]=game[uid]||{};const m_=S.units.find(x=>x.uid===uid),kt=m_&&kitOf(m_);
+ if(k==='os'){if(st['i:overshield'])delete st['i:overshield'];else st['i:overshield']=1;store.set(GAME,game);return renderTV()}
+ if(k==='sh'&&m_&&hasOS(m_,kt)&&!st['i:overshield']&&!mset(st,'sh').has(+j)){st['i:overshield']=1;store.set(GAME,game);return renderTV()}
+ if(k==='hp'&&kt&&kt.i.includes('hardlight-shield')&&!st['i:hardlight-shield']&&!mset(st,'hp').has(+j))st['i:hardlight-shield']=1;
+ if(FREE(k)){const ms=mset(st,k);ms.has(+j)?ms.delete(+j):ms.add(+j);st[k]=[...ms].sort((a,b)=>a-b)}else{const v=st[k]||0;st[k]=(+j<v)?+j:+j+1}store.set(GAME,game);return renderTV()}
+ const ua=e.target.closest('[data-ua]');if(ua){const ix=+ua.dataset.ua,a=S.armory[ix];const x=a&&(a.k==='w'?W(a.id):I(a.id));if(!x)return;
+  const rows=S.units.map((m,k)=>{const u=unitDef(m.unit);let why='';if(a.k==='w'&&aW(m))why='already has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='already has 2 items'}
+   return `<div class="pkr"><span>${k+1}. ${esc(u?u.name:m.unit)}${why?`<small>${why}</small>`:''}</span><button class="pri" data-uato="${ix}|${esc(m.uid)}" ${why?'disabled':''}>Assign</button></div>`}).join('');
+  $('#rpIn').innerHTML=`<h3>Assign ${esc(x.name)}</h3><div class="sub">${a.k==='w'?'Weapon':'Item'} \u00b7 ${x.pts} pts, bought for the fireteam. Pick the unit that carries it.</div>${rows||'<div class="sub">No units in the fireteam.</div>'}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button data-rpclose>Cancel</button></div>`;$('#rp').hidden=false;return}
+ const ru=e.target.closest('[data-rule]');if(ru){const[l,id]=ru.dataset.rule.split('|');const f=fac();const list=l==='Order'?f.specialOrders:l==='Command'?f.commandUpgrades:f.fireteamUpgrades;const o=list.find(x=>x.id===id);if(o){$('#rpIn').innerHTML=`<h3>${esc(o.name)}</h3><div class="sub">${{Order:'Special Order',Command:'Command Upgrade',Upgrade:'Fireteam Upgrade'}[l]} \u00b7 ${o.pts} pts${o.who?' \u00b7 '+esc(o.who):''}</div><div class="rl">${o.rules?safe(o.rules):'No rules text in the data file.'}</div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="pri" data-rpclose>Close</button></div>`;$('#rp').hidden=false}return}
+ const cu=e.target.closest('[data-cu]');if(cu){const[id,n]=cu.dataset.cu.split('|');const c=game._cmd=game._cmd||{};c[id]=((c[id]||0)+1)%(+n+1);store.set(GAME,game);return renderTV()}
+ const ac=e.target.closest('[data-act]');if(ac){const st=game[ac.dataset.act]=game[ac.dataset.act]||{};st.act=st.act?0:1;store.set(GAME,game);return renderTV()}
+ const tt=e.target.closest('#tvTurn');if(tt&&!tt.classList.contains('armed')){tt.classList.add('armed');tt.textContent=`Tap again: start turn ${turn+1}`;clearTimeout(tvArmT);tvArmT=setTimeout(disarmTurn,4000);return}
+ if(!tt)disarmTurn();
+ if(e.target.closest('#tvResetYes')){$('#rp').hidden=true;game={};store.set(GAME,game);turn=1;store.set('hfp-builder-turn-v1',turn);toast('Trackers cleared for a new game.',false);return renderTV()}
+ if(tt){disarmTurn();turn++;store.set('hfp-builder-turn-v1',turn);let rg=0;Object.values(game).forEach(g=>{if(!g)return;g.act=0;const ms=mset(g,'sh');if(ms.size){const a=[...ms].sort((x,y)=>x-y);a.pop();g.sh=a;rg++}});store.set(GAME,game);toast(`Turn ${turn}: activations cleared${rg?`, ${rg} unit${rg>1?'s':''} regained 1 shield`:''}.`,false);return renderTV()}
+ const pkb=e.target.closest('[data-pk]');if(pkb){pkU=pkb.dataset.pk;pkPend=null;pkQ='';return renderPK()}
+ const rs=e.target.closest('[data-respawn]');if(rs){const id=rs.dataset.respawn,o_=game[id]||{};const a_=o_.act,n_=(o_.rs||0)+1;game[id]={rs:n_};if(a_)game[id].act=a_;store.set(GAME,game);toast(`Unit respawned (${n_} this game): health, shields, one-use kit and bought loadout restored.`,false);return renderTV()}
+ if(e.target.closest('#tvReset')){$('#rpIn').innerHTML=`<h3>Start a new game?</h3><div class="sub">This clears every unit's health, shields, used items, activations and picked-up gear, and resets the turn counter to 1. Your fireteam itself is not changed.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button data-rpclose>Cancel</button><button class="pri" id="tvResetYes">Yes, new game</button></div>`;$('#rp').hidden=false;return}const s_=e.target.closest('[data-tvs]');if(s_){prefs.tvSize=s_.dataset.tvs;store.set(PREF,prefs);return renderTV()}const c=e.target.closest('[data-card]');if(c)showCard(c.dataset.card)});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&$('#tv').classList.contains('show')&&(!wake||wake.released)){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+$('#trayAll').addEventListener('click',()=>{prefs.all=!prefs.all;prefs.hidden=[];selCard=null;setPrefs()});
+$('#resumeYes').addEventListener('click',()=>{const x=lastSession;lastSession=null;$('#resume').style.display='none';commit(()=>{S=migrate(Object.assign(blank(x.faction),x));S.units.forEach(m=>delete m.tray)},'Last fireteam restored.')});
+$('#resumeNo').addEventListener('click',()=>{lastSession=null;$('#resume').style.display='none'});
+$('#printv').addEventListener('click',()=>{$('#pvDoc').innerHTML=printDoc();$('#pvHint').textContent='';$('#pv').classList.add('show');$('#pv').scrollTop=0});
+$('#pvClose').addEventListener('click',()=>$('#pv').classList.remove('show'));
+$('#pvPrint').addEventListener('click',()=>{try{window.print()}catch(e){}$('#pvHint').textContent='If no print dialog opened, press Ctrl+P (Cmd+P on Mac).'});
+$('#pvCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(listText());$('#pvHint').textContent='Copied as text.'}catch(e){$('#pvHint').textContent='Copy was blocked by the browser.'}});
+$('#asearch').addEventListener('input',e=>{aq=e.target.value;renderArmory()});
+$('#atabs').addEventListener('click',e=>{const t=e.target.closest('[data-atab]');if(t){atab=t.dataset.atab;renderArmory()}});
+$('#alist').addEventListener('change',e=>{const ix=e.target.dataset.asg;if(ix!==undefined)commit(()=>S.armory[+ix].to=e.target.value||null)});
+$('#alist').addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(c)return showCard(c.dataset.card);const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sell!==undefined)return commit(()=>S.armory.splice(+b.dataset.sell,1),'Removed from the armory.');
+ if(b.dataset.buy){const[k,id]=b.dataset.buy.split(':');const x=k==='w'?W(id):I(id);if(k==='i'&&itemCount(id)>=itemCap())return;commit(()=>S.armory.push({k,id,to:null}),`Bought ${x.name}. Assign it in the Bought tab.`)}});
+$('#undo').addEventListener('click',undo);$('#toastUndo').addEventListener('click',()=>{undo();$('#toast').classList.remove('show')});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo()}if(e.key==='Escape'){if($('#lb').classList.contains('show')){$('#lb').classList.remove('show');return}if(!$('#rp').hidden){$('#rp').hidden=true;return}if(!$('#pk').hidden){$('#pk').hidden=true;pkU=null;pkPend=null;renderTV();return}if($('#tv').classList.contains('show')){closeTV();return}$('#pv').classList.remove('show');$('#pop').classList.remove('show');$('#lb').classList.remove('show')}});
+$('#popX').addEventListener('click',()=>$('#pop').classList.remove('show'));
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(listText());toast('List copied.',false)}catch(err){toast('Copy was blocked by the browser.',false)}});
+$('#save').addEventListener('click',()=>{const s=store.get(SAVES,[]);const i=s.findIndex(x=>x.name===S.name&&x.faction===S.faction);
+ const c=JSON.parse(JSON.stringify(S));i>=0?s[i]=c:s.push(c);store.set(SAVES,s);renderSaved();toast(i>=0?'Saved over the earlier copy.':'Saved.',false)});
+$('#newft').addEventListener('click',()=>commit(()=>{S=Object.assign(S,blank(S.faction))},'Started a new fireteam.'));
+document.addEventListener('click',e=>{const l=$('#ldBox');if(l&&l.open&&!l.contains(e.target))l.open=false});
+$('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
+ if(e.target.dataset.load){const x=s[+e.target.dataset.load];$('#ldBox').open=false;commit(()=>{S=migrate(Object.assign(blank(x.faction),JSON.parse(JSON.stringify(x))))},'Loaded.')}
+ if(e.target.dataset.del){const i=+e.target.dataset.del;s.splice(i,1);store.set(SAVES,s);renderSaved()}});
+
+(window.__FPDATA?Promise.resolve({ok:true,json:()=>window.__FPDATA}):fetch('data.json').then(r=>r.text()).then(t=>new Response(t.replace(/"cards\//g,'"../cards/'),{headers:{'Content-Type':'application/json'}}))).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;applyCustom();
+ const last=store.get(KEY,null);S=blank(last&&last.faction||D.factions[0].id);
+ // start each visit with an empty fireteam; offer the previous one back
+ if(last&&last.units&&last.units.length){lastSession=last;}
+ if(!D.factions.some(f=>f.id===S.faction))S.faction=D.factions[0].id;
+ $('#foot').innerHTML=`<details><summary>About the data</summary>Game data version ${esc(D.version)}, taken from the uploaded rules files. Assumptions this builder makes (edit data.json to change the data): ${D.rules._assumptions.map(esc).join(' ')}</details>`;
+ placeArmory();render();setTimeout(checkHash,0);if(lastSession){const f=D.factions.find(f=>f.id===lastSession.faction);$('#resumeTxt').textContent=`Your last fireteam (${lastSession.name||'Unnamed'}, ${f?f.name:''}, ${lastSession.units.length} units) wasn't loaded.`;$('#resume').style.display='flex'}}).catch(err=>{$('#ulist').innerHTML=`<div class="empty">Could not load data.json (${esc(err.message)}).</div>`});
+
+(function(){const K='hfp-inbox-custom-v1';
+ function take(){let q;try{q=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){q=[]}
+  if(!Array.isArray(q)||!q.length)return;
+  if(typeof D==='undefined'||!D||typeof S==='undefined'||!S){setTimeout(take,300);return}
+  localStorage.removeItem(K);
+  importCustom(q.map(o=>({name:'Custom unit builder',text:async()=>JSON.stringify(o)})))}
+ take();addEventListener('storage',e=>{if(e.key===K)take()});addEventListener('pageshow',take);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)take()})})();
+
+}
+</script>
+</body>
+</html>

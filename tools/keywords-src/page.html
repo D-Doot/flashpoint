@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashpoint keywords</title>
+<!--HEAD-->
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ece4,#161a14);--panel:light-dark(#ffffff,#20261d);--panel2:light-dark(#f3f5ef,#2a3126);
+--ink:light-dark(#1b2117,#e8ecdf);--mute:light-dark(#5b6553,#a3ad97);--line:light-dark(#cfd5c6,#3a4334);
+--olive:light-dark(#3f4a24,#4f5b2c);--acc:light-dark(#0a7fb0,#3ec7f2)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Saira,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--olive);color:#eef2e4;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font:800 24px/1.1 'Saira Condensed',sans-serif;letter-spacing:.02em;text-transform:uppercase;flex:1 1 auto}
+header a.home{color:#eef2e4;text-decoration:none;font:600 16px 'Saira Condensed',sans-serif;opacity:.85}
+nav.tabs{display:flex;gap:6px}
+nav.tabs button{font:700 16px 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:7px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#eef2e4;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:#eef2e4;color:#20261d}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;max-width:1200px;margin:0 auto;padding:20px 16px 80px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{display:none}}
+aside{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+aside h2{font:700 15px 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 8px}
+aside a{display:block;color:var(--ink);text-decoration:none;padding:4px 0;font-size:15px;border-bottom:1px solid var(--line)}
+aside a:last-child{border-bottom:0}
+aside a:hover{color:var(--acc)}
+main{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 22px 24px;min-width:0}
+main h2{font:800 26px/1.2 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:26px 0 8px;padding-top:6px;border-top:2px solid var(--olive);scroll-margin-top:80px}
+main h3{font:700 20px 'Saira Condensed',sans-serif;margin:18px 0 6px;scroll-margin-top:80px}
+main p,main li{max-width:75ch}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:15.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font:700 15px 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+#kw td:first-child{white-space:nowrap;width:1%}
+#kw tr{scroll-margin-top:80px}
+@media(max-width:600px){#kw td:first-child{white-space:normal}}
+.search{width:100%;font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin:14px 0 4px}
+.note{color:var(--mute);font-size:14px}
+mark{background:light-dark(#ffe58a,#6b5a12);color:inherit;border-radius:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="../">&#8962; Toolkit</a>
+<h1>Flashpoint keywords</h1>
+</header>
+<div class="wrap">
+<aside><h2 id="tocH">Keywords</h2><div id="toc"></div></aside>
+<main>
+<section id="kw">
+<input class="search" id="q" type="search" placeholder="Search keywords" aria-label="Search keywords">
+<p class="note">Model and weapon keywords, alphabetical. A keyword with (n) uses the number printed after it on the card.</p>
+<!--KEYWORDS-->
+</section>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const kwRows=$$('#kw tbody tr');
+kwRows.forEach(tr=>{const n=tr.cells[0].textContent.trim();tr.id='kw-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')});
+function toc(){const box=$('#toc');box.innerHTML='';kwRows.filter(r=>!r.hidden).forEach(r=>{const a=document.createElement('a');a.href='#'+r.id;a.textContent=r.cells[0].textContent.trim();box.appendChild(a)})}
+$('#q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();kwRows.forEach(r=>r.hidden=!!q&&!r.textContent.toLowerCase().includes(q));toc()});
+toc();
+const h=location.hash.slice(1);if(h){const el=document.getElementById(h);if(el)el.scrollIntoView()}
+</script>
+</body>
+</html>

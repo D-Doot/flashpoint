@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo: Flashpoint Toolkit</title>
+<meta name="description" content="Fireteam builder, custom units, scenarios and keywords for Halo: Flashpoint. Installable and works offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#20261d">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ece4,#161a14);--panel:light-dark(#ffffff,#20261d);--panel2:light-dark(#f3f5ef,#2a3126);
+--ink:light-dark(#1b2117,#e8ecdf);--mute:light-dark(#5b6553,#a3ad97);--line:light-dark(#cfd5c6,#3a4334);
+--olive:light-dark(#3f4a24,#4f5b2c);--acc:light-dark(#0a7fb0,#3ec7f2);--accInk:light-dark(#fff,#06202b);--ok:light-dark(#2f7a3a,#7fd28a);--warn:light-dark(#9a6400,#f2b84b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Saira,system-ui,sans-serif;min-height:100vh}
+header{background:var(--olive);color:#eef2e4;padding:22px 20px 18px}
+header .in{max-width:980px;margin:0 auto;display:flex;gap:16px;align-items:center}
+header img{width:56px;height:56px;border-radius:12px;flex:none}
+header h1{margin:0;font:800 32px/1 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+a.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c,var(--olive));border-radius:10px;padding:16px 18px;transition:transform .08s,box-shadow .08s}
+a.tile:hover,a.tile:focus-visible{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+a.tile b{font:800 22px/1.1 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+a.tile span{color:var(--mute);font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.bar .st{flex:1 1 260px;font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--warn);margin-right:8px;vertical-align:1px}
+.dot.ok{background:var(--ok)}
+progress{width:100%;height:8px;margin-top:6px;accent-color:var(--acc)}
+.btn{font:700 16px 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:9px 16px;border-radius:7px;border:0;background:var(--acc);color:var(--accInk);cursor:pointer}
+details{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+summary{cursor:pointer;font:700 18px 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}
+details li{margin:4px 0}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in">
+<img src="icons/icon-192.png" alt="">
+<div><h1>Flashpoint Toolkit</h1><p>Tools for Halo: Flashpoint. Install once, then use them offline.</p></div>
+</div></header>
+<div class="wrap">
+<div class="bar">
+<div class="st"><span class="dot" id="dot"></span><span id="st">Checking offline storage…</span><progress id="pg" hidden max="1" value="0"></progress></div>
+<button class="btn" id="install" hidden>Install app</button>
+</div>
+<div class="grid">
+<a class="tile" href="fireteam/" style="--c:#3ec7f2"><b>Fireteam builder</b><span>Pick a point limit and faction, then add units, weapons, grenades, items, Special Orders and Fireteam Upgrades. Play mode tracks the game.</span></a>
+<a class="tile" href="units/" style="--c:#2bb3a6"><b>Custom unit builder</b><span>Swap weapons, tune stats and keywords, and price the result. Exports units for the fireteam builder.</span></a>
+<a class="tile" href="scenarios/" style="--c:#f2b84b"><b>Scenarios</b><span>Browse every scenario with its map, track a game's rounds and Victory Points, or draw your own.</span></a>
+<a class="tile" href="keywords/" style="--c:#c9a3ff"><b>Keywords</b><span>All model and weapon keywords, searchable.</span></a>
+</div>
+<details id="how">
+<summary>How to install</summary>
+<p><b>Android (Chrome):</b></p>
+<ol>
+<li>Open this page in Chrome and wait until the bar above says <i>Ready to use offline</i>.</li>
+<li>Tap <b>Install app</b> above, or open Chrome's <b>⋮</b> menu and choose <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+<li>Open <b>Flashpoint</b> from your home screen. It works with no signal from then on.</li>
+</ol>
+<p><b>Windows or Mac (Chrome or Edge):</b> click the install icon at the right of the address bar, or use the browser menu's <b>Install</b> option.</p>
+<p><b>iPhone or iPad (Safari):</b> tap Share, then <b>Add to Home Screen</b>.</p>
+<p class="small">Your fireteams, custom units and scenarios are saved on this device only. Use each app's export buttons to move them to another device. Updates download by themselves the next time you open the app with a connection; close and reopen it to use them.</p>
+</details>
+</div>
+<script>
+const st=document.getElementById('st'),dot=document.getElementById('dot'),pg=document.getElementById('pg');
+function ready(v){dot.classList.add('ok');st.textContent='Ready to use offline'+(v?' (version '+v+')':'')+'.';pg.hidden=true}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};
+    if(m.type==='fp-progress'){if(m.done>=m.total){ready()}else{pg.hidden=false;pg.max=m.total;pg.value=m.done;st.textContent='Saving for offline use: '+m.done+' of '+m.total+' files…'}}
+    if(m.type==='fp-version')ready(m.version)});
+  navigator.serviceWorker.register('sw.js').then(async reg=>{
+    if(navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage('fp-version')}
+    else{st.textContent='Saving for offline use…';await navigator.serviceWorker.ready;ready()}
+  }).catch(()=>{st.textContent='Offline storage is not available in this browser.'});
+}else st.textContent='This browser cannot save the apps for offline use.';
+let deferred=null;const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.hidden=false});
+ib.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;ib.hidden=true};
+addEventListener('appinstalled',()=>{ib.hidden=true});
+if(matchMedia('(display-mode: standalone)').matches)document.getElementById('how').hidden=true;
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{
+ "intro": "During a game, players may score any number of Objectives and Achievements during a game, but each individual Achievement may only be scored once per game. Achievements are generally worth 1 Victory Point (VP) each unless otherwise stated. See the table below.",
+ "icons": {
+  "Normal": "maps/ach-normal.png",
+  "Heroic": "maps/ach-heroic.png",
+  "Legendary": "maps/ach-legendary.png"
+ },
+ "list": [
+  {
+   "tier": "Normal",
+   "name": "Double kill",
+   "desc": "Kill two enemy models in the same Round.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "Triple Kill",
+   "desc": "Kill three enemy models in the same Round.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "Will of the Gods",
+   "desc": "All models in your Fireteam have been killed in a game.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "All That Juice",
+   "desc": "Roll five or more Headshots in a single action.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "Wanna have a Catch?",
+   "desc": "Kill an enemy model with a Weapon Type or Type III Item: Grenade.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "Parade Ready",
+   "desc": "Play with a fully painted Fireteam.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "Yard Sale",
+   "desc": "Kill an enemy model that is equipped with an extra weapon and one or more items.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "Bounty Hunter",
+   "desc": "Kill an enemy model that has just killed a friendly model immediately after its activation ends, or in your next activation.",
+   "vp": 1
+  },
+  {
+   "tier": "Normal",
+   "name": "Wall Splat",
+   "desc": "Force an enemy model to be killed by a wall.",
+   "vp": 1
+  },
+  {
+   "tier": "Heroic",
+   "name": "Off the Rack",
+   "desc": "Pick up a weapon that spawned this Round and kill an enemy model in the same activation.",
+   "vp": 2
+  },
+  {
+   "tier": "Heroic",
+   "name": "Perfection",
+   "desc": "Kill an enemy model with exactly the correct number of successes in one action.",
+   "vp": 2
+  },
+  {
+   "tier": "Heroic",
+   "name": "Juggernaut",
+   "desc": "Survive an Assault action with two or more enemy models in the same cube whilst alone.",
+   "vp": 2
+  },
+  {
+   "tier": "Legendary",
+   "name": "Extermination",
+   "desc": "All enemy models are waiting to Respawn at the end of an activation.",
+   "vp": 3
+  }
+ ]
+}

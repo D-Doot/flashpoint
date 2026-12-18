@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashpoint custom unit builder</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#20261d">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script src="../shell.js" defer></script>
+
+<meta name="claude:search" content="A custom unit designer for the Halo: Flashpoint tabletop skirmish game. Pick a unit such as a Spartan, give it any pick-up weapon or tune its stats, and the page prices it from a cost model fitted to the official unit points and redraws the unit card with the new loadout. Dark teal army-list tool with a cost breakdown and a model explainer.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e6eeee,#0f1a1b);--panel:light-dark(#fff,#172526);--panel2:light-dark(#f1f6f6,#203233);
+--ink:light-dark(#122022,#e3eeee);--mute:light-dark(#4f6466,#9db3b4);--line:light-dark(#c8d8d9,#30474a);
+--hdr:#0e4c52;--acc:light-dark(#0a7c86,#49c9d3);--accInk:light-dark(#fff,#04262a);
+--gold:light-dark(#8a5d00,#f0bd52);--bad:light-dark(#b42318,#ff7a6e);--ok:light-dark(#2d7a3a,#7fd28a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Saira,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hdr{background:var(--hdr);color:#eaf6f6;padding:16px 16px 0}
+.hdr .in{max-width:1300px;margin:0 auto}
+.hdr h1{font-size:clamp(28px,4.4vw,44px);font-weight:800}
+.hdr p{color:#bfe0e2;margin:2px 0 10px;max-width:760px}
+.nav{display:flex;gap:2px;overflow-x:auto}
+.nav button{min-height:48px;padding:6px 16px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#bfe0e2;font-family:"Saira Condensed";font-weight:700;font-size:19px;white-space:nowrap}
+.nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.page{max-width:1300px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+#grid{grid-template-areas:"l m"}#colL{grid-area:l}#colM{grid-area:m}#colR{grid-area:r}
+#grid.three{grid-template-columns:minmax(0,360px) minmax(0,1fr) minmax(0,330px);grid-template-areas:"l m r";max-width:none}
+.page:has(#grid.three){max-width:1600px}
+@media(max-width:1180px){#grid.three{grid-template-columns:minmax(0,380px) minmax(0,1fr);grid-template-areas:"l m" "r m"}}
+@media(max-width:860px){#grid,#grid.three{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "m" "r"}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+h2.h{font-size:22px;font-weight:700;margin:0 0 8px}
+h3.h{font-size:18px;font-weight:700;margin:12px 0 6px}
+.mute{color:var(--mute)}.small{font-size:14px}
+label.l{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px}
+select.f,input.f{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:6px 10px}
+.wlist{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 10px;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0}
+.wrow:first-child{border-top:0}
+.wrow b{font-weight:600}
+.wrow small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.35}
+.wrow:disabled{opacity:.5;cursor:default}
+.wrow[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,transparent);box-shadow:inset 4px 0 0 var(--acc)}
+.wrow .p{font-family:"Saira Condensed";font-weight:700;font-size:18px;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;border-radius:4px;border:1px solid var(--line);margin-left:6px;line-height:19px;vertical-align:middle;color:var(--mute)}
+.tag.std{border-color:var(--ok);color:var(--ok)}
+.tune{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--panel2);text-align:center}
+.st button{height:44px;border:0;background:transparent;font-size:22px}
+.st button:disabled{opacity:.3;cursor:default}
+.st span{font-size:13px;color:var(--mute);line-height:1.2}
+.st b{display:block;font-family:"Saira Condensed";font-size:20px;color:var(--ink)}
+.st.ch b{color:var(--gold)}
+.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.cardwrap canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 12px rgb(0 0 0/.25)}
+.total{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:14px 0 6px}
+.total .n{font-family:"Saira Condensed";font-weight:800;font-size:52px;line-height:1}
+.total .n small{font-size:22px;color:var(--mute)}
+.kch{font-size:13px;font-weight:600;margin:10px 0 6px;color:var(--mute)}
+.kcl{display:flex;flex-wrap:wrap;gap:6px}
+.kc{font:inherit;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.kc.w{border-style:dashed}.kc.cu{border-color:#c9a227}
+.kc[aria-expanded=true]{background:var(--line)}
+.kcp{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.45}
+.kcp h4{margin:0 0 4px;font-size:15px}
+.bd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:15px}
+.bd b{font-family:"Saira Condensed";font-size:18px;text-align:right;white-space:nowrap}
+.bd .sum{border-top:1px solid var(--line);padding-top:4px}
+.bars{display:grid;gap:5px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--line)}
+.bar.me i{background:var(--acc)}.bar.me{font-weight:600}
+.bar b{font-family:"Saira Condensed";font-size:17px;text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.warn{font-size:14px;border-left:4px solid var(--gold);padding:6px 10px;background:var(--panel2);border-radius:4px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.btn.sm{min-height:36px;padding:2px 10px;font-size:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;border-left:1px solid var(--line);background:var(--panel2);font-weight:600}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.kwadd{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;gap:8px}
+.kwrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.kwrow:first-child{border-top:0}.kwrow.del span:first-child{text-decoration:line-through;color:var(--mute)}
+.kwrow b{font-family:"Saira Condensed";font-size:17px;white-space:nowrap}
+.kwp{margin-top:12px}.kwp summary{color:var(--acc);cursor:pointer;min-height:36px}
+.kwp table input{width:72px;min-height:36px;border:1px solid var(--line);border-radius:5px;background:var(--panel2);padding:2px 6px;text-align:right}
+.saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.saved .panel{margin:0}
+.saved img{width:100%;border-radius:6px;display:block;margin-bottom:8px}
+.saved h3{font-size:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.kwdef{border-top:1px solid var(--line);padding:10px 0}.kwdef:first-child{border-top:0}.kwdef h3{margin:0 0 4px;font-size:17px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kwdef p{margin:0;line-height:1.45}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hdr"><div class="in">
+ <h1>Custom unit builder</h1>
+ <p>Give a unit a weapon it doesn't normally carry, or tune its stats. Points come from a cost model fitted to the official unit and weapon cards. Legends are left out, a Support unit that ends up above 25 pts loses Support, and any unit at 65 pts or more becomes a High Value Target (HVT).</p>
+ <nav class="nav" role="tablist">
+  <button role="tab" id="t-build" aria-selected="true" data-tab="build">Builder</button>
+  <button role="tab" id="t-saved" aria-selected="false" data-tab="saved">Saved units</button>
+  <button role="tab" id="t-kw" aria-selected="false" data-tab="kw">Keyword definitions</button>
+  <button role="tab" id="t-model" aria-selected="false" data-tab="model">How costs are worked out</button>
+ </nav>
+</div></header>
+
+<main class="page">
+<section id="v-build">
+ <div class="grid" id="grid">
+  <div id="colL">
+   <div class="panel">
+    <h2 class="h">Mode</h2>
+    <div class="seg" id="mode" role="group" aria-label="Builder mode"><button data-m="basic">Basic</button><button data-m="advanced">Advanced</button><button data-m="full">Full</button></div>
+    <p class="note" id="modeNote"></p>
+   </div>
+   <div class="panel" id="basePanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 class="h" style="margin:0">1. Base unit</h2><button class="btn sm" id="baseTog" type="button" aria-expanded="true" aria-controls="baseBody" hidden>Minimise</button></div>
+    <p class="note" id="baseSum" hidden style="margin:6px 0 0"></p>
+    <div id="baseBody">
+    <label class="l" for="fac">Faction</label>
+    <select class="f" id="fac"></select>
+    <label class="l" for="unit">Unit</label>
+    <select class="f" id="unit"></select>
+    <label class="l" for="tpl">Card art from</label>
+    <select class="f" id="tpl"></select>
+    <p class="note" id="unitInfo"></p>
+    <div id="destWrap" hidden><label class="l" for="destSel">Field for faction</label><select class="f" id="destSel"></select><p class="note" style="margin:4px 0 0">House rule: Core and Support units from the UNSC (ODST units included), Banished and Covenant (except the San'Shyuum) can be fielded by either of the other two factions. Not for the ODST Corps or Jiralhanae Hunting Party detachments.</p></div>
+    <div id="ccWrap" hidden><label class="l" for="ccSel">Melee on the card</label><select class="f" id="ccSel"></select><p class="note" id="ccNote" hidden>Dual Wield is on, so the model fights with its fists (both hands hold guns).</p></div>
+    <label class="l" for="cname">Card name (optional)</label>
+    <input class="f" id="cname" maxlength="40" placeholder="e.g. Spartan Zvezda Marksman">
+    <label class="ck" style="margin-top:8px"><input type="checkbox" id="hidePts"> Hide points on the card</label>
+    </div>
+   </div>
+   <div class="panel" id="wPanel">
+    <h2 class="h">2. Weapon and grenade</h2>
+    <div class="seg" id="wtabs" role="tablist" style="margin-bottom:8px"><button data-wt="w" role="tab">Weapons</button><button data-wt="s" role="tab">2nd weapon <span id="sCount"></span></button><button data-wt="g" role="tab">Grenades <span id="gCount"></span></button></div>
+    <div id="wTab">
+     <input class="f" type="search" id="wq" placeholder="Search weapons or keywords" aria-label="Search weapons">
+     <div class="wlist" id="wlist" role="group" aria-label="Weapons"></div>
+     <div id="dualWrap" hidden style="margin-top:8px"><label class="ck"><input type="checkbox" id="dual"> <span id="dualLab">Dual wield</span></label>
+      <p class="note" style="margin:2px 0 0"><b>Dual Wield</b> (custom keyword): when this weapon attacks, either fire it twice, as if the model had Fast Transition but only for this weapon, or fire once at one target with +1 die and +2 Weight of Fire, without Optics. Spartans and Sangheili only, pairs of the same one-handed weapon only. Costs <span id="dualK"></span>.</p></div>
+    </div>
+    <div id="sTab" hidden>
+     <input class="f" type="search" id="sq" placeholder="Search weapons or keywords" aria-label="Search second weapons">
+     <div class="wlist" id="slist" role="group" aria-label="Second weapon"></div>
+     <p class="note" id="sNote"></p>
+    </div>
+    <div id="gTab" hidden>
+     <div class="wlist" id="glist" role="group" aria-label="Grenades"></div>
+     <p class="note">Optional. A unit carries at most one grenade. It's added at its full grenade card price, the same as buying it for the unit in the fireteam builder. A grenade the unit already carries fills that slot: remove it for a refund at its card price, or swap it for another.</p>
+    </div>
+   </div>
+   <div class="panel" id="tunePanel">
+    <h2 class="h">Fine-tune</h2>
+    <p class="note" style="margin-top:0">RA, FI and SV get dearer the better the unit already is (nothing better than 3+). For these, − lowers the number (better) and + raises it. Other stats use the average value across all units. Energy Shield goes up to 4, Armour up to 3.</p>
+    <div class="tune" id="tune"></div>
+    <label class="ck" id="evadeWrap" hidden><input type="checkbox" id="evade"> Add Evade</label>
+   </div>
+   <div class="panel" id="kwPanel">
+    <h2 class="h">Keywords</h2>
+    <p class="note" style="margin-top:0">Remove any keyword the unit has, or add any unit keyword. Prices are house estimates; edit them below. Energy Shield and Tactician use the Fine-tune steppers.</p>
+    <div id="kwList"></div>
+    <label class="l" for="kwSel">Add a keyword</label>
+    <div class="kwadd"><select class="f" id="kwSel"></select><select class="f" id="kwLvl" aria-label="Level"></select><button class="btn" id="kwAdd">Add</button></div>
+    <div id="wkWrap"><label class="l" for="wkSel">Add a custom weapon keyword to the main weapon</label>
+    <div class="kwadd"><select class="f" id="wkSel"></select><select class="f" id="wkLvl" aria-label="Level"></select><button class="btn" id="wkAddBtn">Add</button></div></div>
+    <p class="note" id="wkNone">Make your own unit or weapon keywords on the Keyword definitions tab.</p>
+    <details class="kwp"><summary>Keyword prices</summary><div id="kwPrices"></div><button class="btn" id="kwReset">Reset to defaults</button></details>
+   </div>
+  </div>
+  <div id="colM">
+   <div class="panel" id="cardPanel">
+    <div class="cardwrap"><canvas id="card" width="1000" height="700" aria-label="Custom unit card"></canvas></div>
+    <div id="kcWrap"><div class="kch">Keywords on this card <span class="mute">(tap one to read its rule)</span></div><div id="kcList" class="kcl"></div><div id="kcPop" class="kcp" hidden></div></div>
+    <details id="portraitBox" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Custom portrait <span class="mute" id="pState"></span></summary>
+     <p class="note">Upload your own picture of this unit to replace the art on the card. It is kept in saved units and exports. If you don't have one, Generate prompt writes a basic description of this loadout (it is copied for you). It won't be perfect, but you can paste it into any AI image tool and upload the picture it makes.</p>
+     <textarea class="f" id="pPrompt" rows="5" readonly hidden style="width:100%;font:inherit;font-size:14px;resize:vertical"></textarea>
+     <div class="btns" style="margin-top:8px">
+      <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Upload portrait<input type="file" id="pFile" accept="image/*" hidden></label>
+      <button class="btn" id="pCopy" type="button">Generate prompt</button>
+      <button class="btn" id="pDel" type="button">Remove portrait</button>
+     </div>
+    </details>
+    <div class="total"><div class="n" id="tot">–</div><div id="totNote" class="mute"></div></div>
+    <div class="bd" id="bd"></div>
+    <h3 class="h">Against the official loadouts</h3>
+    <div class="bars" id="bars"></div>
+    <div id="warns"></div>
+    <div class="btns">
+     <button class="btn pri" id="save">Save unit</button>
+     <button class="btn" id="png">Download card</button>
+     <button class="btn" id="exp">Export for builders</button>
+     <button class="btn" id="sendFt">Send to fireteam builder</button>
+     <button class="btn" id="copy">Copy as text</button>
+     <button class="btn" id="reset">Reset</button>
+    </div>
+   </div>
+  </div>
+  <div id="colR"></div>
+ </div>
+</section>
+
+<section id="v-saved" hidden>
+ <div class="saved" id="savedList"></div>
+ <div class="btns"><button class="btn pri" id="expAll">Export all saved units</button> <button class="btn" id="sendAllFt">Send all to fireteam builder</button></div>
+ <p class="note">Saved units stay in this browser only. Exported files (.flashpoint.json) can be imported into the fireteam builder and the campaign builder. In this app, Send to fireteam builder adds them directly.</p>
+</section>
+
+<section id="v-kw" hidden>
+ <div class="panel">
+  <h2 class="h">Keyword definitions</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+   <input class="f" type="search" id="kwq" placeholder="Search keywords or rules text" aria-label="Search keywords" style="flex:1 1 260px;margin:0">
+   <div class="seg" id="kwf" role="group" aria-label="Show" style="flex:0 0 auto;min-width:250px"><button data-kf="all" aria-pressed="true">All</button><button data-kf="unit" aria-pressed="false">Unit</button><button data-kf="weapon" aria-pressed="false">Weapon</button></div>
+  </div>
+  <details id="ckwBox" style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Make your own keyword</summary>
+   <p class="note">Your keywords are saved on this device, marked as custom, and included when you export a unit. Unit keywords can be added in Full mode like any other; weapon keywords are added to the unit's main weapon in Full mode.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div style="flex:2 1 200px"><label class="l" for="ckName">Name</label><input class="f" id="ckName" maxlength="40" placeholder="e.g. Overcharge"></div>
+    <div style="flex:1 1 120px"><label class="l" for="ckKind">Type</label><select class="f" id="ckKind"><option value="unit">Unit keyword</option><option value="weapon">Weapon keyword</option></select></div>
+    <div style="flex:1 1 90px"><label class="l" for="ckPts">Points</label><input class="f" id="ckPts" type="number" step="0.5" value="1"></div>
+    <div style="flex:1 1 110px"><label class="l" for="ckMax">Levels (n)</label><select class="f" id="ckMax"><option value="1">None</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+   </div>
+   <label class="l" for="ckText">Rule text</label><textarea class="f" id="ckText" rows="3" maxlength="1200" style="width:100%;font:inherit"></textarea>
+   <p class="note" style="margin:4px 0">With levels, the points are per level and the keyword shows as Name(n).</p>
+   <div class="btns"><button class="btn pri" id="ckSave" type="button">Save keyword</button><button class="btn" id="ckClear" type="button">Clear</button></div>
+   <p class="note" id="ckMsg" role="status"></p>
+  </details>
+  <p class="note" id="kwCount"></p>
+  <div id="kwDefs"></div>
+ </div>
+</section>
+<section id="v-model" hidden></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- cost model (fitted offline to data.json, see "How costs are worked out") ----------
+const M={K:0.66,
+ wInt:0.94,w:{range:0.57,ap:1.91,'Lethal':1.55,'Weight of Fire':0.71,'Rapid Fire':1.47,'Optics':1.49,'ESD':0.36,'Blast':0.56,'Explosive':-0.31,'Frag':0.39,'Implosion':-0.17,'Sniper Scope':1.13,'Continuous Fire':1.24,'Knockback':0.8,'Long':-1.57,'Sticky':-0.31,'Grenade':0.33,'Concussive':1.59,'Incendiary':0.94,'Lunge':1.64,'Smash':2.23,'EMP':0.16,'Two Use':-0.16},
+ c:{RA:2.32,FI:1.19,SV:0.77,SP:3.52,AR:3.06,HP:2.7,ES:2.46,TAC:5.3,EV:3.02},
+ loo:{n:73,within1:53,exact:20,max:5,sn:18,swithin1:15,smax:4}};
+const TUNE=[['RA','Range (RA)'],['FI','Fight (FI)'],['SV','Save (SV)'],['SP','Move (SP first value)'],['AR','Armour (AR, max 3)'],['HP','Health (HP)'],['ES','Energy Shield (max 4)'],['TAC','Tactician']];
+const FACNAME={'odst-corps':'UNSC','jiralhanae-hunting-party':'BANISHED'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D,W={},WN={},CH=[],S;
+const toast=(t)=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- weapon helpers ----------
+const rng=r=>r==='CC'?0:parseInt(String(r).slice(1))||0;
+const apN=a=>{const m=/AP(\d)/.exec(a||'');return m?+m[1]:0};
+const kwMap=ks=>{const o={};(ks||[]).forEach(k=>{const m=/^(.+?)\((\d+)\)$/.exec(k);if(m)o[m[1]]=+m[2];else o[k]=1});return o};
+function featTotal(p){const k=kwMap(p.keywords);let v=M.w.range*rng(p.range)+M.w.ap*apN(p.ap);for(const f in M.w)if(f!=='range'&&f!=='ap')v+=M.w[f]*(k[f]||0);return v}
+// estimate pick-up points for a weapon that has no pick-up card (signature weapons)
+function estPts(profiles){const v=profiles.map(featTotal).sort((a,b)=>b-a);return Math.max(1,M.wInt+v[0]+0.4*v.slice(1).reduce((a,b)=>a+b,0))}
+const pickVal=u=>{const w=WN[u.defaultWeapon];if(w)return{pts:w.pts,est:false};return{pts:estPts(u.weapons.filter(p=>p.name===u.defaultWeapon)),est:true}};
+const isFists=n=>/fists/i.test(n);
+const kwStr=ks=>ks&&ks.length?ks.join(', '):'-';
+const apStr=a=>!a||a==='—'?'-':a;
+
+// ---------- chassis ----------
+function buildChassis(){CH=[];
+ D.factions.forEach(f=>{const g=new Map();
+  f.units.forEach(u=>{const k=u.name+'|'+u.keywords.join(',')+'|'+[...new Set(u.weapons.filter(p=>p.name!==u.defaultWeapon&&!isFists(p.name)).map(p=>p.name))].join(',');if(!g.has(k))g.set(k,[]);g.get(k).push(u)});
+  const names={};g.forEach(us=>{names[us[0].name]=(names[us[0].name]||0)+1});
+  g.forEach((us,k)=>{const u=us[0];if(u.tier==='Legend')return;const vals=us.map(x=>{const p=pickVal(x);return{u:x,pick:p,base:x.pts-M.K*p.pts}});
+   let label=u.name;if(names[u.name]>1){const extra=u.weapons.filter(p=>p.name!==u.defaultWeapon&&!isFists(p.name)).map(p=>p.name);label+=' ('+(extra.join(', ')||u.keywords.join(', '))+')'}
+   CH.push({id:f.id+'::'+k,fid:f.id,fname:f.name,name:u.name,label,tier:u.tier,units:us,vals,value:vals.reduce((a,b)=>a+b.base,0)/vals.length,spartan:/spartan|master chief|noble|horvath/i.test(u.name+' '+u.cardType)})})});
+}
+const ch=()=>CH.find(c=>c.id===S.cid);
+const tpl=()=>{const c=ch();return c.units.find(u=>u.id===S.tpl)||c.units[0]};
+
+// ---------- state ----------
+const blankTune=()=>({RA:0,FI:0,SV:0,SP:0,AR:0,HP:0,ES:0,TAC:0});
+function defState(){const c=CH.find(c=>c.fid==='unsc'&&c.name==='Spartan Zvezda')||CH[0];return{mode:'basic',fid:c.fid,cid:c.id,tpl:c.units[0].id,wid:'s7-sniper-rifle',gren:'',cc:'both',tune:blankTune(),ev:false,kwAdd:{},kwDel:[],name:'',dest:'',wid2:'',portrait:'',dual:false,wkAdd:{}}}
+// ---------- modes: Basic = weapon + grenade, Advanced = + stat tuning, Full = + any keyword ----------
+const MODES={basic:'Swap the weapon and add a grenade.',advanced:'Basic, plus stat tuning (RA, FI, SV, move, armour, health, shields, Tactician).',full:'Advanced, plus add or remove any unit keyword, including Evade or Evade (Reckless).'};
+const isAdv=()=>S.mode!=='basic',isFull=()=>S.mode==='full';
+const effTune=()=>isAdv()?S.tune:blankTune();
+const evOn=()=>false;
+// keyword prices (house estimates, editable in Full mode). Levelled ones are priced per level.
+const KW_LEVELLED={'Ablative Armour':4};
+const KW_DEFAULT={'Ablative Armour':3,'Acrobatic':3,'Active Camouflage':5,'Agile':1,'Comms Relay':4,'Counter Intelligence':1,'Evade':3,'Evade(Reckless)':2,'Fast Transition':2,'Fearless':2,'Grenadier':3,'Guarded':2,'Honour Guard':1,'Horde':1,'Hulking':-2,'Imposing':2,'Jump Pack':1,'Life Support':4,'Medic':3,'Scout':1,'Spartan Killer':1,'Stable':1,'Stealthy':3,'Stoic':1.5,'Support':0,'Unstoppable':1};
+const KW_FIXED=new Set(['Energy Shield','Tactician','High Value Target (HVT)']);// handled elsewhere or automatic
+let KWP={...KW_DEFAULT,...LS.get('cub-kwprices',{})};if(KWP['Evade(Reckless)']===1.5)KWP['Evade(Reckless)']=2;// Josh 2026-12-18: Reckless is 2
+const kwKey=k=>k.replace(/\((\d+)\)$/,'');
+const kwLvl=k=>{const m=/\((\d+)\)$/.exec(k);return m?+m[1]:1};
+const kwPrice=(name,l)=>(KWP[name]??0)*(KW_LEVELLED[name]?l:1);
+// player-made keywords: {name, kind:'unit'|'weapon', pts (per level), max (1 = no level), text}. Saved on this device only.
+let CKW=LS.get('cub-customkw',[]);const WKW={};const isCustomKw=n=>n==='Dual Wield'||n==='Grenadier'||CKW.some(k=>k.name===n);
+function applyCustomKw(){for(const k in WKW)delete WKW[k];
+ CKW.forEach(k=>{if(D&&D.keywords)D.keywords[k.name]=k.text;
+  if(k.kind==='unit'){KW_DEFAULT[k.name]=k.pts;if(!(k.name in KWP)||KWP[k.name]===undefined)KWP[k.name]=k.pts;if(k.max>1)KW_LEVELLED[k.name]=k.max;else delete KW_LEVELLED[k.name]}
+  else WKW[k.name]={pts:k.pts,max:k.max}})}
+const wkPrice=(n,l)=>WKW[n]?WKW[n].pts*(WKW[n].max>1?l:1):0;
+const wkLabel=(n,l)=>WKW[n]&&WKW[n].max>1?`${n}(${l})`:n;
+const wkOn=()=>isFull()?Object.entries(S.wkAdd||{}).filter(([n])=>WKW[n]):[];
+
+// apply tuning to stats/keywords; returns {stats,kws,changed:{...}}
+function statOf(v){return v==='—'||v==='-'?null:parseInt(v)}
+const HVT='High Value Target (HVT)',HVT_MIN=65;// house rule: a custom unit at 65+ pts is an HVT, below 65 it isn't
+const DUAL_W=new Set(['disruptor','m6c-socom','m6g-magnum','m7s-smg','needler','plasma-pistol','plasma-rifle']),DUAL_KW='Dual Wield';
+const DUAL_BASE=1,DUAL_K=0.5;// Josh chose 1 + 0.5 × pick-up
+const GREN_TXT='Custom keyword. Every grenade this model has becomes 2 use: grenades on its card, grenades assigned to it from supply (bought before a game), and grenades it picks up in battle.';
+const DUAL_TXT='Custom keyword. The model carries a pair of this weapon. When it attacks with it, choose one: fire it twice, as if the model had Fast Transition, but only for this weapon; or fire it once at one target with +1 die and +2 Weight of Fire, but it cannot use Optics if the weapon has it.';
+const canDual=()=>/^(Spartan|Sangheili)\b/.test(ch().name)&&DUAL_W.has(S.wid);
+const dualOn=()=>!!S.dual&&canDual();
+const SEC_K=0.75;// house price for a second weapon: pick-up pts × SEC_K (Josh chose 0.75)
+const SUPPORT_MAX=25;// house rule: a Support base costing more than this loses Support
+const losesSupport=total=>tpl().keywords.includes('Support')&&total>SUPPORT_MAX;
+function result(total){const u=tpl(),t=effTune();const st={...u.stats},ch={};
+ ['RA','FI','SV'].forEach(k=>{const n=statOf(st[k]);if(n!=null&&t[k]){st[k]=(n-t[k])+'+';ch[k]=1}});
+ if(t.SP){const [a,b]=st.SP.split('/').map(Number);st.SP=(a+t.SP)+'/'+b;ch.SP=1}
+ if(t.AR){const a=(parseInt(st.AR)||0)+t.AR;st.AR=a?String(a):'—';ch.AR=1}
+ if(t.HP){st.HP=String(parseInt(st.HP)+t.HP);ch.HP=1}
+ let kws=[...u.keywords];const km=kwMap(kws);
+ const setKw=(name,n)=>{const i=kws.findIndex(k=>k===name||k.startsWith(name+'('));if(n<=0){if(i>=0)kws.splice(i,1)}else{const s=`${name}(${n})`;if(i>=0)kws[i]=s;else kws.push(s)}};
+ if(t.ES){setKw('Energy Shield',(km['Energy Shield']||0)+t.ES);ch.kw=1}
+ if(t.TAC){setKw('Tactician',(km['Tactician']||0)+t.TAC);ch.kw=1}
+ if(evOn()&&!kws.some(k=>k.startsWith('Evade'))){kws.push('Evade');ch.kw=1}
+ if(isFull()){if(S.kwDel.length){kws=kws.filter(k=>!S.kwDel.includes(kwKey(k)));ch.kw=1}
+  Object.entries(S.kwAdd).forEach(([n,l])=>{if(KW_LEVELLED[n])setKw(n,l);else if(!kws.includes(n))kws.push(n);ch.kw=1})}
+ if(total!=null&&losesSupport(total)){kws=kws.filter(k=>k!=='Support');ch.kw=1;ch.lostSupport=1}
+ if(total!=null){const has=kws.includes(HVT);if(total>=HVT_MIN&&!has){kws.push(HVT);ch.kw=1;ch.hvt='added'}else if(total<HVT_MIN&&has){kws=kws.filter(k=>k!==HVT);ch.kw=1;ch.hvt='removed'}}
+ kws.sort((a,b)=>a.localeCompare(b));if(!ch.kw)kws=[...u.keywords];
+ return{stats:st,kws,changed:ch}}
+function tuneLimits(k){const u=tpl(),s=u.stats,km=kwMap(u.keywords);
+ const xp=v=>{const n=statOf(v);return n==null?[0,0]:[n-6,Math.max(0,n-3)]};// tune range keeps the result between 3+ (Josh's floor) and 6+
+ switch(k){case'RA':case'FI':case'SV':return xp(s[k]);
+  case'SP':{const[a,b]=s.SP.split('/').map(Number);return[1-a,b-a]}
+  case'AR':{const a=parseInt(s.AR)||0;return[-a,Math.max(0,3-a)]}// armour can be bought up to AR3 (Josh's rule)
+  case'HP':{const a=parseInt(s.HP);return[1-a,10-a]}
+  case'ES':{const a=km['Energy Shield']||0;return[-a,Math.max(0,4-a)]}// Energy Shield capped at 4 (Josh's rule)
+  case'TAC':{const a=km['Tactician']||0;return[-a,4-a]}}}
+
+// ---------- cost ----------
+// RA/FI/SV pricing (Josh's rule): each step gets dearer the better the stat already is, and the whole
+// set gets dearer as RA+FI+SV approaches 9 (3/3/3). Cost of a change = statPot(new) - statPot(base).
+const STAT={w:{RA:2.5,FI:2.25,SV:2},Q:{6:0,5:1,4:2,3:4.25},T0:13,Tslope:0.05};
+const statPot=v=>{const ks=['RA','FI','SV'].filter(k=>v[k]!=null);const tot=ks.reduce((a,k)=>a+v[k],0)+(3-ks.length)*6;
+ const T=Math.max(1,1+STAT.Tslope*(STAT.T0-tot));return T*ks.reduce((a,k)=>a+STAT.w[k]*(STAT.Q[Math.min(6,Math.max(3,v[k]))]),0)};
+// Energy Shield levels get dearer as they go up (Josh's rule). Level n costs ES_LEVEL[n]; ES(2) totals 5, matching the fitted 2.46/level.
+const ES_LEVEL=[0,2,3,3,5];// level 3 lowered to 3 by Josh
+const lvCost=T=>(have,add)=>{let v=0;if(add>0)for(let l=have+1;l<=have+add;l++)v+=T[l];else for(let l=have;l>have+add;l--)v-=T[l];return v};
+const esCost=lvCost(ES_LEVEL);
+// Armour levels cost 2/3/4 for AR1/2/3 (Josh's rule), so AR3 from nothing is 9.
+const AR_LEVEL=[0,2,3,4];const arCost=lvCost(AR_LEVEL);
+function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeapon===w.name);
+ const lines=[];let raw,official=false;
+ if(off){raw=off.u.pts;official=true;lines.push([`Official ${c.name} with ${w.name}`,off.u.pts])}
+ else{lines.push([`${c.name} without its weapon`+(c.vals.some(v=>v.pick.est)?' *':''),c.value]);lines.push([`${w.name} (${w.pts} pt pick-up × ${M.K})`,M.K*w.pts]);raw=c.value+M.K*w.pts}
+ let tc=0;const t=effTune();
+ let ccc=0;if(ccMode()==='upgrade'){const cc=ccOf();tc+=cc.cost;ccc=cc.cost;lines.push([`${cc.name} instead of ${cc.replaces}`,cc.cost])}
+ if(grenGone()){const bg=builtGren();tc-=bg.pts;lines.push([`Remove ${bg.name} (grenade card)`,-bg.pts])}
+ const g=S.gren&&D.grenades.find(x=>x.id===S.gren);if(g){tc+=g.pts;lines.push([`${g.name} (grenade card)`,g.pts])}
+ if(dualOn()){const w0=W[S.wid],v=DUAL_BASE+DUAL_K*w0.pts;tc+=v;lines.push([`Dual Wield ${w0.name} (${DUAL_BASE} + ${DUAL_K} × ${w0.pts} pt pick-up)`,v])}
+ const sw=w2(),sd=sideOf();let swc=0;
+ if(sd&&S.wid2==='none'){const v=-sd.pts*SEC_K;tc+=v;swc=1;lines.push([`Drop ${sd.name} (${sd.pts} pt pick-up × ${SEC_K})`,v])}
+ else if(sd&&sw){const v=(sw.pts-sd.pts)*SEC_K;tc+=v;swc=1;lines.push([`${sw.name} instead of ${sd.name} ((${sw.pts} − ${sd.pts}) × ${SEC_K})`,v])}
+ else if(sw){const v=sw.pts*SEC_K;tc+=v;lines.push([`${sw.name} as second weapon (${sw.pts} pt pick-up × ${SEC_K})`,v])}
+ {const u=tpl(),b={},n={};['RA','FI','SV'].forEach(k=>{b[k]=statOf(u.stats[k]);n[k]=b[k]==null?null:b[k]-t[k]});
+  if(['RA','FI','SV'].some(k=>t[k])){const v=statPot(n)-statPot(b);tc+=v;lines.push([`RA/FI/SV ${['RA','FI','SV'].map(k=>b[k]==null?'-':b[k]+'+').join('/')} → ${['RA','FI','SV'].map(k=>n[k]==null?'-':n[k]+'+').join('/')}`,v])}}
+ TUNE.forEach(([k,lab])=>{if(t[k]&&!['RA','FI','SV'].includes(k)){const v=k==='ES'?esCost(kwMap(tpl().keywords)['Energy Shield']||0,t[k]):k==='AR'?arCost(parseInt(tpl().stats.AR)||0,t[k]):t[k]*M.c[k];tc+=v;lines.push([`${lab} ${t[k]>0?'+':''}${t[k]}`,v])}});
+ const hasEv=tpl().keywords.some(k=>k.startsWith('Evade'));
+ if(evOn()&&!hasEv){tc+=M.c.EV;lines.push(['Evade',M.c.EV])}
+ if(isFull()){tpl().keywords.filter(k=>S.kwDel.includes(kwKey(k))).forEach(k=>{const v=-kwPrice(kwKey(k),kwLvl(k));tc+=v;lines.push([`Remove ${k}`,v])});
+  wkOn().forEach(([n,l])=>{const v=wkPrice(n,l);tc+=v;lines.push([`${wkLabel(n,l)} on ${W[S.wid].name}`,v])});
+  Object.entries(S.kwAdd).forEach(([n,l])=>{const v=kwPrice(n,l);tc+=v;lines.push([`Add ${KW_LEVELLED[n]?n+'('+l+')':n}`,v])})}
+ raw+=tc;const total=Math.max(1,Math.round(raw));
+ return{total,raw,lines,official:official&&!(tc-ccc)&&!swc&&!(isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length||wkOn().length))&&!(S.wid2==='none'&&sideOf())&&!dualOn(),offUnit:off&&off.u}}
+
+// ---------- UI: selectors ----------
+function fillFactions(){$('#fac').innerHTML=D.factions.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');$('#fac').value=S.fid}
+function fillUnits(){const cs=CH.filter(c=>c.fid===S.fid);
+ const grp=[['Spartans',cs.filter(c=>c.spartan&&c.tier!=='Legend')],['Spartan Legends',cs.filter(c=>c.spartan&&c.tier==='Legend')],['Legends',cs.filter(c=>!c.spartan&&c.tier==='Legend')],['Core units',cs.filter(c=>!c.spartan&&c.tier==='Core')],['Support units',cs.filter(c=>!c.spartan&&c.tier==='Support')]];
+ $('#unit').innerHTML=grp.filter(g=>g[1].length).map(([n,l])=>`<optgroup label="${n}">${l.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</optgroup>`).join('');
+ $('#unit').value=S.cid}
+function fillTpl(){const c=ch();$('#tpl').innerHTML=c.units.map(u=>`<option value="${esc(u.id)}">${esc(u.defaultWeapon)} card (${u.pts} pts)</option>`).join('');$('#tpl').value=tpl().id;
+ const u=tpl();$('#unitInfo').textContent=`${u.stats.RA} RA · ${u.stats.FI} FI · ${u.stats.SV} SV · SP ${u.stats.SP} · AR${u.stats.AR} · HP${u.stats.HP} · ${u.keywords.join(', ')||'no keywords'}`}
+// a unit's own weapon with no pick-up card (San'Shyuum Cannons, Comms Marine MA5D...) is offered only to that unit, priced by the estimate
+function regOwn(){CH.forEach(c=>c.units.forEach(u=>{const n=u.defaultWeapon;if(WN[n])return;const id='own:'+n;if(W[id])return;const ps=u.weapons.filter(p=>p.name===n);if(!ps.length)return;
+ W[id]={id,name:n,own:true,pts:Math.round(estPts(ps)*10)/10,profiles:ps.map(p=>({range:p.range,ap:p.ap,keywords:[...p.keywords]}))}}))}
+const ownFor=c=>[...new Set(c.units.map(u=>u.defaultWeapon))].map(n=>W['own:'+n]).filter(Boolean);
+const wDefault=u=>(WN[u.defaultWeapon]||W['own:'+u.defaultWeapon]||D.weapons[0]).id;
+function fixWid(){const w=W[S.wid];if(!w||(w.own&&!ch().units.some(u=>u.defaultWeapon===w.name)))S.wid=wDefault(tpl())}
+function fillWeapons(){const c=ch(),std=new Set(c.units.map(u=>u.defaultWeapon)),q=$('#wq').value.trim().toLowerCase();
+ const ws=[...ownFor(c),...D.weapons].filter(w=>!q||(w.name+' '+w.profiles.map(p=>p.keywords.join(' ')).join(' ')).toLowerCase().includes(q))
+  .sort((a,b)=>(std.has(b.name)-std.has(a.name))||a.name.localeCompare(b.name));
+ $('#wlist').innerHTML=ws.map(w=>`<button class="wrow" aria-pressed="${w.id===S.wid}" data-w="${esc(w.id)}"><span><b>${esc(w.name)}</b>${std.has(w.name)?'<span class="tag std">standard</span>':''}</span><span class="p">${w.own?'~'+w.pts+' pts':w.pts+' pts'}</span><small>${w.own?'This unit only (no pick-up card; value estimated) · ':''}${w.profiles.map(p=>`${esc(p.range)} · ${esc(apStr(p.ap))} · ${esc(kwStr(p.keywords))}`).join('<br>')}</small></button>`).join('')||'<p class="note" style="padding:10px">No weapon matches.</p>'}
+function fillTune(){const t=S.tune,r=result();
+ document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('#modeNote').textContent=MODES[S.mode];
+ $('#tunePanel').hidden=!isAdv();layout();$('#kwPanel').hidden=!isFull();$('#evadeWrap').hidden=true;fillGren();fillCC();if(isFull())fillKw();
+ $('#tune').innerHTML=TUNE.map(([k,lab])=>{const[lo,hi]=tuneLimits(k);const cur=k==='ES'?(kwMap(r.kws)['Energy Shield']||0):k==='TAC'?(kwMap(r.kws)['Tactician']||0):k==='SP'?r.stats.SP:r.stats[k];
+  // for RA/FI/SV a positive tune means a lower (better) target number
+  const inv=['RA','FI','SV'].includes(k);// target numbers: − lowers the number (better), + raises it (worse)
+  const bMinus=inv?`<button data-tn="${k}" data-d="1" aria-label="Lower ${lab} (better)" ${t[k]>=hi?'disabled':''}>−</button>`:`<button data-tn="${k}" data-d="-1" aria-label="Worse ${lab}" ${t[k]<=lo?'disabled':''}>−</button>`;
+  const bPlus=inv?`<button data-tn="${k}" data-d="-1" aria-label="Raise ${lab} (worse)" ${t[k]<=lo?'disabled':''}>+</button>`:`<button data-tn="${k}" data-d="1" aria-label="Better ${lab}" ${t[k]>=hi?'disabled':''}>+</button>`;
+  return`<div class="st${t[k]?' ch':''}">${bMinus}<div><span>${lab}</span><b>${esc(cur)}</b></div>${bPlus}</div>`}).join('');
+ const hasEv=tpl().keywords.some(k=>k.startsWith('Evade'));$('#evade').checked=hasEv||S.ev;$('#evade').disabled=hasEv;$('#cname').value=S.name;$('#hidePts').checked=!!S.hidePts}
+
+// Basic: everything on the left. Advanced/Full: grenade + fine-tune in a right column. Full: keywords above the card.
+let WTAB='w';
+let BASEMIN=LS.get('cub-basemin',false);
+function layout(){const adv=isAdv();$('#grid').classList.add('three');$('#colR').hidden=false;
+ const wp=$('#wPanel'),tp=$('#tunePanel'),kp=$('#kwPanel');if(wp.parentNode!==$('#colR'))$('#colR').append(wp);
+ if(tp.parentNode!==$('#colL')||tp.previousElementSibling!==$('#basePanel'))$('#basePanel').after(tp);
+ if(kp.parentNode!==$('#colM'))$('#colM').prepend(kp);
+ const min=adv&&BASEMIN;$('#baseTog').hidden=!adv;$('#baseBody').hidden=min;$('#baseTog').textContent=min?'Show':'Minimise';$('#baseTog').setAttribute('aria-expanded',String(!min));
+ const sm=$('#baseSum');sm.hidden=!min;if(min){const c=ch(),u=tpl(),fn=(D.factions.find(f=>f.id===c.fid)||{}).name||'';sm.textContent=`${S.name||u.name} · ${fn}${destOf()!==c.fid?' → '+((D.factions.find(f=>f.id===destOf())||{}).name||''):''}`}}
+const ccOf=()=>{const u=tpl(),w=W[S.wid];return u.ccUpgrade&&!w.profiles.some(p=>p.range==='CC')?u.ccUpgrade:null};
+const ccMode=()=>ccOf()?(dualOn()?'base':(S.cc||'both')):'both';// Josh: Dual Wield forces Fists only
+const CROSS={unsc:['banished','covenant'],banished:['unsc','covenant'],covenant:['unsc','banished']};
+const crossOpts=()=>{const c=ch();return c.name==="San'Shyuum"?[]:(CROSS[c.fid]||[])};
+function destOf(){const c=ch(),o=crossOpts();return S.dest&&o.includes(S.dest)?S.dest:c.fid}
+function fillDest(){const c=ch(),o=crossOpts();$('#destWrap').hidden=!o.length;if(!o.length){S.dest='';return}
+ const nm=id=>esc((D.factions.find(f=>f.id===id)||{}).name||id);
+ $('#destSel').innerHTML=`<option value="">${nm(c.fid)} (own faction)</option>`+o.map(id=>`<option value="${id}">${nm(id)} (cross-faction)</option>`).join('');$('#destSel').value=o.includes(S.dest)?S.dest:''}
+function fillCC(){const cc=ccOf();$('#ccWrap').hidden=!cc;if(!cc)return;
+ $('#ccSel').innerHTML=`<option value="both">Show both (${esc(cc.replaces)} and ${esc(cc.name)} [+${cc.cost}])</option><option value="base">${esc(cc.replaces)} only</option><option value="upgrade">${esc(cc.name)} only (+${cc.cost} pts)</option>`;$('#ccSel').value=ccMode();$('#ccSel').disabled=dualOn();$('#ccNote').hidden=!dualOn()}
+const FACCOL={unsc:'teal, white and gunmetal',banished:'dark red, black and bronze',covenant:'purple, silver and violet glow'};
+function portraitPrompt(){const c=ch(),u=tpl(),w=W[S.wid],sw=w2(),t=destOf(),r=result(cost().total);
+ const fn=(D.factions.find(f=>f.id===c.fid)||{}).name||c.fid;
+ const kw=r.kws.filter(k=>!/^(Support|High Value Target)/.test(k)).join(', ');
+ const tn=(D.factions.find(f=>f.id===t)||{}).name||t;
+ return `Create a portrait for a custom unit card in the Halo: Flashpoint tabletop game. Subject: a ${u.name} (${fn})`+(t!==c.fid?`, now fighting for the ${tn}`:'')+(dualOn()?`, dual-wielding a pair of ${w.name}s, one in each hand`:`, armed with the ${w.name}`)+(sw?` and carrying the ${sw.name} as a second weapon`:'')+`. `+
+  `Colour scheme on armour and gear: ${FACCOL[t]||tn}${kw?`. Traits to hint at: ${kw}`:''}. `+
+  `Framing: waist-up, three-quarter view facing slightly right, weapon clearly visible, dynamic but readable pose. Style: clean high-detail 3D game render, soft studio lighting, plain white background, no text, no logos, no border. Aspect ratio 5:4 landscape.`}
+// a unit's own ranged sidearm (e.g. the Jiralhanae Sniper's Disruptor/Mangler) is its default 2nd weapon
+function sideOf(){const u=tpl(),gn=new Set(D.grenades.map(g=>g.name)),n=u.weapons.find(p=>p.name!==u.defaultWeapon&&!gn.has(p.name)&&p.range!=='CC'&&WN[p.name]);return n?WN[n.name]:null}
+function w2(){const x=S.wid2&&S.wid2!=='none'&&W[S.wid2];if(!x||x.id===S.wid)return null;const sd=sideOf();return sd&&sd.id===x.id?null:x}
+// a grenade the base unit already carries (e.g. Sangheili Plasma Grenade) fills the one grenade slot; it can be removed for a refund at its grenade card price
+const builtGren=()=>{const n=new Set(tpl().weapons.map(p=>p.name));return D.grenades.find(g=>n.has(g.name))||null};
+const grenGone=()=>!!S.grenOff&&!!builtGren();
+const sideGone=()=>{const sd=sideOf();return !!sd&&(S.wid2==='none'||!!w2())};
+function fillDual(){const ok=canDual();$('#dualWrap').hidden=!ok;if(!ok)return;$('#dual').checked=!!S.dual;$('#dualLab').textContent=`Dual wield: carry a pair of ${W[S.wid].name}s`;$('#dualK').textContent=`${DUAL_BASE} + ${DUAL_K} × pick-up pts (+${Math.round((DUAL_BASE+DUAL_K*W[S.wid].pts)*10)/10} for this weapon)`}
+function fillPortrait(){$('#pPrompt').value=portraitPrompt();$('#pState').textContent=S.portrait?'(in use)':'';$('#pDel').hidden=!S.portrait}
+function fillSec(){if(S.wid2&&S.wid2===S.wid)S.wid2='';const sd=sideOf();if(!sd&&S.wid2==='none')S.wid2='';const q=$('#sq').value.trim().toLowerCase(),on=new Set(tpl().weapons.filter(p=>p.name!==tpl().defaultWeapon&&!(sd&&p.name===sd.name)).map(p=>p.name));
+ const ws=D.weapons.filter(w=>w.id!==S.wid&&!(sd&&w.id===sd.id)&&(!q||(w.name+' '+w.profiles.map(p=>p.keywords.join(' ')).join(' ')).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+ const fp=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*10)/10)+' pts';
+ $('#sNote').textContent=sd?`This unit carries the ${sd.name} as standard. Keep it, drop it, or swap it for another weapon; the price changes by the difference in pick-up points × ${SEC_K}.`:`Optional. Carried as well as the main weapon and shown on the card. Costs its pick-up points × ${SEC_K}.`;
+ const head=sd?`<button class="wrow" aria-pressed="${!sideGone()}" data-s=""><span><b>Keep ${esc(sd.name)}</b><span class="tag std">standard</span></span><span class="p"></span></button><button class="wrow" aria-pressed="${S.wid2==='none'}" data-s="none"><span><b>No second weapon</b></span><span class="p">${fp(-sd.pts*SEC_K)}</span></button>`
+  :`<button class="wrow" aria-pressed="${!w2()}" data-s=""><span><b>No second weapon</b></span><span class="p"></span></button>`;
+ $('#slist').innerHTML=head+ws.map(w=>{const has=on.has(w.name);return`<button class="wrow" aria-pressed="${w.id===S.wid2}" data-s="${esc(w.id)}" ${has?'disabled':''}><span><b>${esc(w.name)}</b>${has?'<span class="tag">already carried</span>':''}</span><span class="p">${fp((w.pts-(sd?sd.pts:0))*SEC_K)}</span><small>${w.profiles.map(p=>`${esc(p.range)} · ${esc(apStr(p.ap))} · ${esc(kwStr(p.keywords))}`).join('<br>')}</small></button>`}).join('')}
+function fillGren(){const fp=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*10)/10)+' pts',on=new Set(tpl().weapons.map(p=>p.name)),bg=builtGren(),gone=grenGone(),full=!!bg&&!gone;
+ if(!bg)S.grenOff=false;
+ if(S.gren&&(full||!D.grenades.some(g=>g.id===S.gren&&!on.has(g.name))))S.gren='';
+ document.querySelectorAll('#wtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.wt===WTAB)||b.setAttribute('aria-pressed',b.dataset.wt===WTAB));
+ $('#wTab').hidden=WTAB!=='w';$('#gTab').hidden=WTAB!=='g';$('#sTab').hidden=WTAB!=='s';$('#gCount').textContent=(S.gren||full)?'(1)':'';$('#sCount').textContent=(w2()||sideOf()&&S.wid2!=='none')?'(1)':'';fillSec();
+ const bhead=bg?`<button class="wrow" aria-pressed="${!gone}" data-gx="keep"><span><b>Keep ${esc(bg.name)}</b><span class="tag std">standard</span></span><span class="p"></span><small>The unit already carries this grenade, so it fills the grenade slot.</small></button><button class="wrow" aria-pressed="${gone&&!S.gren}" data-gx="drop"><span><b>No grenade</b></span><span class="p">${fp(-bg.pts)}</span><small>Remove the ${esc(bg.name)} (refund at its grenade card price).</small></button>`:'';
+ $('#glist').innerHTML=(bg?bhead:`<button class="wrow" aria-pressed="${!S.gren}" data-g=""><span><b>No extra grenade</b></span><span class="p"></span></button>`)+D.grenades.filter(g=>!(bg&&g.id===bg.id)).map(g=>{const has=on.has(g.name);return`<button class="wrow" aria-pressed="${g.id===S.gren}" data-g="${esc(g.id)}" ${has?'disabled':''}><span><b>${esc(g.name)}</b>${has?'<span class="tag">already carried</span>':''}</span><span class="p">${bg?fp(g.pts-bg.pts):g.pts+' pts'}</span><small>${esc(g.range)} · ${esc(apStr(g.ap))} · ${esc(kwStr(g.keywords))}${bg?` · replaces the ${esc(bg.name)}`:''}</small></button>`}).join('')}
+function fillKw(){const u=tpl(),fmt=v=>(v>0?'+':'')+(Math.round(v*10)/10);
+ const isEv=k=>/^Evade/.test(k),have=u.keywords.filter(k=>!KW_FIXED.has(kwKey(k)));
+ const rows=have.map(k=>{const del=S.kwDel.includes(kwKey(k));return`<div class="kwrow${del?' del':''}"><span title="${esc(kwDesc(kwKey(k)))}">${esc(k)}</span><b>${del?fmt(-kwPrice(kwKey(k),kwLvl(k))):''}</b><button class="btn sm" data-kwdel="${esc(kwKey(k))}">${del?'Keep':'Remove'}</button></div>`})
+  .concat(Object.entries(S.kwAdd).map(([n,l])=>`<div class="kwrow"><span title="${esc(kwDesc(n))}">${esc(KW_LEVELLED[n]?n+'('+l+')':n)} <span class="tag std">added</span></span><b>${fmt(kwPrice(n,l))}</b><button class="btn sm" data-kwrm="${esc(n)}">Remove</button></div>`));
+ wkOn().forEach(([n,l])=>rows.push(`<div class="kwrow"><span title="${esc(kwDesc(n))}">${esc(wkLabel(n,l))} <span class="tag std">on ${esc(W[S.wid].name)}</span></span><b>${fmt(wkPrice(n,l))}</b><button class="btn sm" data-wkrm="${esc(n)}">Remove</button></div>`));
+ $('#kwList').innerHTML=rows.join('')||'<p class="note">No keywords to edit.</p>';
+ {const wo=Object.keys(WKW).filter(n=>!(S.wkAdd||{})[n]).sort(),cur=$('#wkSel').value;$('#wkWrap').hidden=!Object.keys(WKW).length;
+  $('#wkSel').innerHTML=wo.map(n=>`<option value="${esc(n)}">${esc(n)} (${WKW[n].pts>0?'+':''}${WKW[n].pts}${WKW[n].max>1?' per level':''})</option>`).join('');if(wo.includes(cur))$('#wkSel').value=cur;
+  const m=(WKW[$('#wkSel').value]||{}).max||1;$('#wkLvl').innerHTML=m>1?Array.from({length:m},(_,i)=>`<option>${i+1}</option>`).join(''):'<option value="1">–</option>';$('#wkLvl').disabled=m<2;$('#wkAddBtn').disabled=!wo.length}
+ const hk=new Set(u.keywords.map(kwKey).concat(Object.keys(S.kwAdd)));
+ const evAct=u.keywords.some(k=>isEv(k)&&!S.kwDel.includes(kwKey(k)))||Object.keys(S.kwAdd).some(isEv);
+ const opts=Object.keys(KWP).filter(n=>!hk.has(n)&&!(isEv(n)&&evAct)).sort();
+ const cur=$('#kwSel').value;$('#kwSel').innerHTML=opts.map(n=>`<option value="${esc(n)}">${esc(n)} (${KWP[n]>0?'+':''}${KWP[n]}${KW_LEVELLED[n]?' per level':''})</option>`).join('');if(opts.includes(cur))$('#kwSel').value=cur;
+ const lv=KW_LEVELLED[$('#kwSel').value];$('#kwLvl').innerHTML=lv?Array.from({length:lv},(_,i)=>`<option>${i+1}</option>`).join(''):'<option value="1">–</option>';$('#kwLvl').disabled=!lv;$('#kwAdd').disabled=!opts.length;
+ $('#kwPrices').innerHTML=`<table><thead><tr><th>Keyword</th><th class="n">Points</th></tr></thead><tbody>${Object.keys(KWP).sort().map(n=>`<tr><td title="${esc(kwDesc(n))}">${esc(n)}${KW_LEVELLED[n]?' (per level)':''}</td><td class="n"><input type="number" step="0.5" data-kwp="${esc(n)}" value="${KWP[n]}" aria-label="${esc(n)} points"></td></tr>`).join('')}</tbody></table>`}
+const kwDesc=n=>{const d=D.keywords[n]||D.keywords[n.replace(/\(.*\)$/,'')]||'';return(typeof d==='string'?d:JSON.stringify(d)).slice(0,300)};
+function render(){fixWid();fillTune();fillDest();fillPortrait();fillDual();const c=ch(),w=W[S.wid],k=cost();
+ $('#tot').innerHTML=`${k.total}<small> pts</small>`;
+ $('#totNote').textContent=k.official?'Official points, this is a standard loadout':(Object.values(effTune()).some(Boolean)||evOn()||isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length)?'Estimate. Weapon swap is usually within 1 pt; stat tuning is rougher':'Estimate, usually within 1 pt of how the designers price swaps');
+ $('#bd').innerHTML=k.lines.map(([a,b])=>`<span>${esc(a)}</span><b>${b>=0&&k.lines[0][0]!==a?'+':''}${(Math.round(b*10)/10).toFixed(Math.abs(b-Math.round(b))<.05?0:1)}</b>`).join('')+`<span class="sum">Total, rounded</span><b class="sum">${k.total}</b>`;
+ const rows=[...c.vals.map(v=>({n:v.u.defaultWeapon,p:v.u.pts,me:false})),...(k.official?[]:[{n:w.name+' (custom)',p:k.total,me:true}])].map(r=>k.official&&r.n===k.offUnit.defaultWeapon?{...r,me:true}:r).sort((a,b)=>a.p-b.p);
+ const mx=Math.max(...rows.map(r=>r.p));
+ $('#bars').innerHTML=rows.map(r=>`<div class="bar${r.me?' me':''}"><span>${esc(r.n)}</span><i style="width:${(r.p/mx*100).toFixed(1)}%"></i><b>${r.p}</b></div>`).join('');
+ const ws=[];
+ if(c.vals.some(v=>v.pick.est))ws.push(`* ${esc(c.name)}'s own weapon has no pick-up card, so its value was estimated from its range, AP and keywords. Expect a wider error (about ±2 pts).`);
+ const hasCC=w.profiles.some(p=>p.range==='CC');
+ if(hasCC&&tpl().weapons.some(p=>isFists(p.name)))ws.push(`${esc(w.name)} has a close-combat profile, so it replaces ${esc(tpl().weapons.find(p=>isFists(p.name)).name)} on the card.`);
+ if(tpl().ccUpgrade&&!(hasCC)&&ccMode()==='both')ws.push(`The ${esc(tpl().ccUpgrade.name)} [+${tpl().ccUpgrade.cost}] stays an optional extra and is not in the total.`);
+ if(k.total>=HVT_MIN&&!tpl().keywords.includes(HVT))ws.push(`House rule: a unit costing ${HVT_MIN} pts or more is a High Value Target, so HVT has been added (${k.total} pts).`);
+ if(k.total<HVT_MIN&&tpl().keywords.includes(HVT))ws.push(`House rule: below ${HVT_MIN} pts a unit is not a High Value Target, so HVT has been removed (${k.total} pts).`);
+ if(losesSupport(k.total))ws.push(`House rule: a Support unit that costs more than ${SUPPORT_MAX} pts loses the Support keyword, so this one counts as a Core unit (${k.total} pts).`);
+ if(!S.portrait)ws.push('The card art still shows the original weapon. Use Custom portrait under the card to replace it.');
+ $('#warns').innerHTML=ws.map(t=>`<div class="warn">${t}</div>`).join('');
+ {const sn=snapshot();drawCard($('#card'),sn).catch(()=>{});fillChips(sn)}
+ LS.set('cub-current',S)}
+
+// ---------- card drawing ----------
+const imgCache={};
+const loadImg=src=>imgCache[src]||(imgCache[src]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src}));
+// a snapshot holds everything needed to draw a card, so saved units redraw the same way
+let KCOPEN='';
+const kcBase=n=>n.replace(/\s*\(\d+\)$/,'');
+const kcKey=n=>{const K=D.keywords;if(K[n]!=null)return n;const b=n.replace(/\s*\([^)]*\)$/,'').trim();if(K[b]!=null)return b;const lb=b.toLowerCase();
+ for(const k of Object.keys(K)){const m=k.match(/^(.*?)\s*\(([^)]*)\)$/);if(m&&(m[1].toLowerCase()===lb||(m[2]!=='n'&&m[2].toLowerCase()===lb)))return k}return ''};
+const kcText=n=>{const k=kcKey(n);if(!k)return'';const d=D.keywords[k];return typeof d==='string'?d:JSON.stringify(d)};
+function fillChips(sn){const grp=new Map();
+ // one chip per keyword; Energy Shield shows only its highest level (Josh), other levelled keywords show each level
+ const add=(k,w,on)=>{if(!k||k==='-')return;const m=k.match(/^(.*?)\s*\((\d+)\)$/),base=m?m[1]:k,lv=m?+m[2]:0,id=base==='Energy Shield'?'es':(w?'w|':'u|')+k;
+  const e=grp.get(id)||{n:k,lv,w,on:[]};if(lv>e.lv){e.lv=lv;e.n=k}if(on&&!e.on.includes(on))e.on.push(on);grp.set(id,e)};
+ (sn.kws||[]).forEach(k=>add(k,false));
+ (sn.rows||[]).forEach(r=>(r.keywords||[]).forEach(k=>add(k,true,r.name.replace(/ \[\+\d+\]$/,''))));
+ const seen=new Map([...grp.values()].map(e=>[e.n,e]));
+ const L=[...seen.values()].sort((a,b)=>(a.w-b.w)||a.n.localeCompare(b.n));
+ if(KCOPEN&&!seen.has(KCOPEN))KCOPEN='';
+ $('#kcWrap').hidden=!L.length;
+ $('#kcList').innerHTML=L.map(e=>`<button type="button" class="kc${e.w?' w':''}${isCustomKw(kcBase(e.n))?' cu':''}" data-kc="${esc(e.n)}" aria-expanded="${KCOPEN===e.n}">${esc(e.n)}</button>`).join('');
+ const e=KCOPEN&&seen.get(KCOPEN),p=$('#kcPop');
+ if(!e){p.hidden=true;p.innerHTML='';return}
+ const t=kcText(e.n);
+ p.hidden=false;p.innerHTML=`<h4>${esc(e.n)} <span class="tag">${e.w?'weapon':'unit'}</span>${isCustomKw(kcBase(e.n))?'<span class="tag std">custom keyword</span>':''}</h4>${e.w&&e.on.length?`<div class="mute" style="font-size:13px;margin-bottom:4px">On: ${esc(e.on.join(', '))}</div>`:''}<div>${t?esc(t):'<span class="mute">No rule text found for this keyword.</span>'}</div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-kc]');if(!b)return;const n=b.dataset.kc;KCOPEN=KCOPEN===n?'':n;fillChips(snapshot())});
+function snapshot(){const c=ch(),u=tpl(),w=W[S.wid],k=cost(),r=result(k.total);
+ const hasCC=w.profiles.some(p=>p.range==='CC');
+ let base=u.weapons.filter(p=>p.name!==u.defaultWeapon);let cc=u.ccUpgrade;
+ if(hasCC){base=base.filter(p=>!isFists(p.name));cc=null}
+ const rows=[];
+ const cm=cc?ccMode():'both';
+ base.filter(p=>p.range==='CC').forEach(p=>{const rep=cc&&p.name===cc.replaces;if(rep&&cm==='upgrade')rows.push({name:cc.name,range:cc.range,ap:cc.ap,keywords:cc.keywords});else rows.push({...p,radio:!!(rep&&cm==='both')})});
+ if(cc&&cm==='both')rows.push({name:`${cc.name} [+${cc.cost}]`,range:cc.range,ap:cc.ap,keywords:cc.keywords,radio:true});
+ w.profiles.forEach(p=>rows.push({name:w.name,range:p.range,ap:p.ap,keywords:[...p.keywords,...(dualOn()?[DUAL_KW]:[]),...wkOn().map(([n,l])=>wkLabel(n,l))].sort(),hi:true}));
+ {const sw=w2();if(sw)sw.profiles.forEach(p=>rows.push({name:sw.name,range:p.range,ap:p.ap,keywords:p.keywords,hi:true}))}
+ const g=S.gren&&D.grenades.find(x=>x.id===S.gren);if(g)rows.push({name:g.name,range:g.range,ap:g.ap,keywords:g.keywords});
+ {const sd=sideOf(),gone=sideGone();const bg=grenGone()&&builtGren();base.filter(p=>p.range!=='CC'&&!(gone&&sd&&p.name===sd.name)&&!(bg&&p.name===bg.name)).forEach(p=>rows.push(p))}
+ return{v:1,grenOff:grenGone(),wkAdd:{...(S.wkAdd||{})},dual:dualOn(),portrait:S.portrait||'',wid2:S.wid2==='none'&&sideOf()?'none':(w2()?S.wid2:''),weapon2:w2()?w2().name:'',hidePts:!!S.hidePts,fid:c.fid,team:destOf(),dest:S.dest||'',cid:c.id,tpl:u.id,wid:w.id,mode:S.mode,gren:S.gren,cc:S.cc,kwAdd:{...S.kwAdd},kwDel:[...S.kwDel],tune:{...S.tune},ev:S.ev,name:S.name.trim(),
+  ccUp:cc&&cm==='both'?{...cc}:null,cardType:(r.kws.includes('Support')?'Support':'Core')===u.tier?u.cardType:(r.kws.includes('Support')?'Support':'Core')+' Unit',baseId:u.id,card:u.card,unitName:u.name,tier:u.tier==='Legend'?'Legend':(r.kws.includes('Support')?'Support':'Core'),weapon:w.name,pts:k.total,official:k.official,stats:r.stats,kws:r.kws,changed:r.changed,rows,saved:Date.now()}}
+// cross-faction: recolour the card frame from the home faction's palette to the fielding faction's (portrait left alone)
+// anchors sampled from the real cards: lightness and saturation of the dark, mid and light frame colours
+const PAL={unsc:{h:183,src:h=>h>=150&&h<=215,L:[0.22,0.36,0.80],S:[0.70,0.46,0.34]},
+ banished:{h:355,src:h=>h>=325||h<=20,L:[0.24,0.39,0.85],S:[0.84,0.79,0.57]},
+ covenant:{h:283,src:h=>h>=255&&h<=310,L:[0.15,0.31,0.88],S:[0.58,0.46,0.39]}};
+function palMap(A,B,l){const a=A.L,b=B.L;if(l<=a[0])return[l+b[0]-a[0],B.S[0]/A.S[0]];if(l>=a[2])return[l+b[2]-a[2],B.S[2]/A.S[2]];
+ const i=l<a[1]?0:1,t=(l-a[i])/(a[i+1]-a[i]);return[b[i]+t*(b[i+1]-b[i]),(B.S[i]+t*(B.S[i+1]-B.S[i]))/(A.S[i]+t*(A.S[i+1]-A.S[i]))]}
+function recolor(x,from,to){const A=PAL[from],B=PAL[to];if(!A||!B)return;const id=x.getImageData(0,0,1000,700),d=id.data;
+ for(let i=0;i<d.length;i+=4){const p=i>>2,X=p%1000,Y=(p/1000)|0;if(X>45&&X<371&&Y>142&&Y<398)continue;
+  const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,c=mx-mn;if(c<0.04)continue;
+  let sat=c/(1-Math.abs(2*l-1));let h=mx===r?60*(((g-b)/c)%6):mx===g?60*((b-r)/c+2):60*((r-g)/c+4);if(h<0)h+=360;if(!A.src(h)||sat<0.1)continue;
+  const [nl,sr]=palMap(A,B,l);sat=Math.min(1,sat*sr);const L=Math.max(0,Math.min(1,nl));
+  const C=(1-Math.abs(2*L-1))*sat,hp=B.h/60,X2=C*(1-Math.abs(hp%2-1)),m=L-C/2;let rr=0,gg=0,bb=0;
+  if(hp<1){rr=C;gg=X2}else if(hp<2){rr=X2;gg=C}else if(hp<3){gg=C;bb=X2}else if(hp<4){gg=X2;bb=C}else if(hp<5){rr=X2;bb=C}else{rr=C;bb=X2}
+  d[i]=(rr+m)*255;d[i+1]=(gg+m)*255;d[i+2]=(bb+m)*255}
+ x.putImageData(id,0,0)}
+async function drawCard(cv,e){if(!e.card)return;const tok=(cv._tok=(cv._tok||0)+1);
+ let img;try{img=await loadImg(e.card);await Promise.all(['600 26px Saira','500 24px Saira','500 35px Saira','600 30px Saira','700 38px Saira'].map(f=>document.fonts.load(f)))}catch(err){return}
+ if(cv._tok!==tok)return;
+ const x=cv.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,1000,700);x.drawImage(img,0,0,1000,700);if(e.team&&e.team!==e.fid)recolor(x,e.fid,e.team);
+ if(e.portrait){try{const pi=await loadImg(e.portrait);if(cv._tok!==tok)return;const bx=46,by=143,bw=325,bh=255,sc=Math.max(bw/pi.width,bh/pi.height),dw=pi.width*sc,dh=pi.height*sc;
+  x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.fillStyle='#fff';x.fillRect(bx,by,bw,bh);x.drawImage(pi,bx+(bw-dw)/2,by+(bh-dh)/2,dw,dh);x.restore()}catch(err){}}
+ const px=(a,b)=>{const d=x.getImageData(a,b,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`};
+ const rgb=(a,b)=>[...x.getImageData(a,b,1,1).data].slice(0,3);
+ const fit=(t,max,size,weight)=>{let s=size;do{x.font=`${weight} ${s}px Saira`;if(x.measureText(t).width<=max)break;s--}while(s>12);return s};
+ x.textBaseline='middle';
+ // keyword bar
+ if(e.changed.kw){const kb=px(402,160),kt=e.kws.join(' • ')||'-';x.fillStyle=kb;x.fillRect(398,142,556,40);x.fillStyle='#fff';x.textAlign='center';
+  const s=fit(kt,530,24,500);if(s>=17)x.fillText(kt,676,162);else{const half=Math.ceil(e.kws.length/2),l1=e.kws.slice(0,half).join(' • '),l2=e.kws.slice(half).join(' • ');const s2=Math.min(fit(l1,530,17,500),fit(l2,530,17,500));x.font=`500 ${s2}px Saira`;x.fillText(l1,676,152);x.fillText(l2,676,172)}}
+ // RA FI SV
+ [['RA',398],['FI',588],['SV',778]].forEach(([k,x0])=>{if(!e.changed[k])return;const bg=px(x0+4,300),ic=rgb(x0+24,214).map(v=>v*.55|0),ink=`rgb(${ic})`;x.fillStyle=bg;x.fillRect(x0+2,262,172,40);x.fillStyle=ink;x.textAlign='center';x.font='500 35px Saira';x.fillText(e.stats[k],x0+88,284)});
+ // SP AR HP badges: repaint text inside the shape
+ const badge=(cx,w,txt,sx,sy)=>{const bg=px(sx,sy),[r,g,b]=rgb(sx,sy),light=r+g+b>450;x.fillStyle=bg;x.fillRect(cx-w/2,343,w,38);x.fillStyle=light?px(cx,236):'#fff';x.textAlign='center';x.font=`600 ${fit(txt,w-4,30,600)}px Saira`;x.fillText(txt,cx,362)};
+ if(e.changed.SP)badge(500,96,'SP '+e.stats.SP,455,336);
+ if(e.changed.AR)badge(674,64,'AR'+e.stats.AR,650,336);
+ if(e.changed.HP)badge(865,64,'HP'+e.stats.HP,840,340);
+ // title (custom name)
+ const tri=(()=>{const d=x.getImageData(62,70,1,1).data;return d[0]+d[1]+d[2]>500})();const sx=tri?90:50;
+ let tl=600;for(let xx=560;xx<760;xx++){const d=x.getImageData(xx,74,1,1).data,h=x.getImageData(500,74,1,1).data;if(Math.abs(d[0]-h[0])+Math.abs(d[1]-h[1])+Math.abs(d[2]-h[2])>60){tl=xx;break}}
+ const hb=px(600,104),tb0=px(Math.max(sx+10,tl-14),62);
+ if(e.name){x.fillStyle=tb0;x.fillRect(sx-12,46,tl-sx+6,40);x.fillStyle='#fff';x.textAlign='left';const t=e.name.toUpperCase();x.font=`700 ${fit(t,tl-sx-20,38,700)}px Saira`;x.fillText(t,sx,67)}
+ // subtitle
+ x.fillStyle=hb;x.fillRect(sx-6,88,Math.min(560,tl-sx+40),26);x.fillStyle='rgba(255,255,255,.85)';x.textAlign='left';x.font='500 17px Saira';
+ const tf=e.team||e.fid,fac=(FACNAME[tf]||(D.factions.find(f=>f.id===tf)||{}).name||'').toUpperCase();
+ x.fillText(`${fac} • ${e.tier==='Legend'?'LEGEND':e.tier==='Support'?'SUPPORT UNIT':'CORE UNIT'} • ${e.official&&tf===e.fid?'STANDARD':'CUSTOM'}`,sx,102);
+ // points tag
+ const tb=(()=>{const d=x.getImageData(956,66,10,16).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}return`rgb(${r/n|0},${g/n|0},${b/n|0})`})();
+ x.fillStyle=tb;x.fillRect(tl+26,52,968-(tl+26),40);x.fillStyle='#fff';x.textAlign='right';
+ const pt=(e.hidePts?e.weapon:`${e.weapon} [${e.pts}+ PTS]`).toUpperCase();x.font=`600 ${fit(pt,952-(tl+36),26,600)}px Saira`;x.fillText(pt,952,73);
+ // weapon table
+ const body=rgb(36,478),hdr=rgb(60,440);let hi=null;
+ for(let y=470;y<668;y+=3){const c=rgb(50,y);if(Math.abs(c[0]-body[0])+Math.abs(c[1]-body[1])+Math.abs(c[2]-body[2])>45&&c[0]+c[1]+c[2]>330){hi=c;break}}
+ if(!hi)hi=hdr.map((v,i)=>Math.round(v*.3+body[i]*.7));
+ const ink='#1c2222',y0=468,y1=670,n=e.rows.length,h=Math.min(100,(y1-y0)/n);
+ x.fillStyle=`rgb(${body})`;x.fillRect(29,y0,940,y1-y0+1);
+ const top=y0+((y1-y0)-h*n)/2;
+ e.rows.forEach((r,i)=>{const yc=top+h*i+h/2;
+  if(r.hi){x.fillStyle=`rgb(${hi})`;x.fillRect(42,top+h*i+1,914,h-2)}
+  x.fillStyle=ink;x.textAlign='left';const nm=r.name;const nx=r.radio?90:90;
+  if(r.radio){x.strokeStyle='#555';x.lineWidth=2;x.beginPath();x.arc(66,yc,10,0,Math.PI*2);x.stroke()}
+  x.font=`500 ${fit(nm,320,24,500)}px Saira`;x.fillText(nm,nx,yc);
+  x.textAlign='center';x.font='500 24px Saira';x.fillText(r.range,478,yc);x.fillText(apStr(r.ap),576,yc);
+  const kt=kwStr(r.keywords);const s=fit(kt,310,24,500);
+  if(s>=18)x.fillText(kt,789,yc);else{const ks=r.keywords,hf=Math.ceil(ks.length/2),a=ks.slice(0,hf).join(', ')+',',b=ks.slice(hf).join(', ');const s2=Math.min(fit(a,310,20,500),fit(b,310,20,500),h/2-2);x.font=`500 ${s2}px Saira`;x.fillText(a,789,yc-s2*.62);x.fillText(b,789,yc+s2*.62)}});
+}
+
+// ---------- saved ----------
+const saved=()=>LS.get('cub-saved',[]);
+async function renderSaved(){const l=saved();
+ $('#savedList').innerHTML=l.length?l.map((e,i)=>`<div class="panel"><canvas data-i="${i}" width="1000" height="700" style="width:100%;height:auto;border-radius:6px;display:block;margin-bottom:8px"></canvas><h3>${esc(e.name||e.unitName)} · ${e.pts} pts</h3><p class="note">${esc(e.unitName)} with ${esc(e.weapon)}${e.team&&e.team!==e.fid?' · fielded by '+esc((D.factions.find(f=>f.id===e.team)||{}).name||e.team):''}</p><div class="btns"><button class="btn" data-load="${i}">Edit</button><button class="btn" data-dl="${i}">Download card</button><button class="btn" data-ex="${i}">Export</button><button class="btn" data-del="${i}">Delete</button></div></div>`).join(''):'<p class="mute">No saved units yet. Build one and press Save unit.</p>';
+ document.querySelectorAll('#savedList canvas').forEach(cv=>drawCard(cv,l[+cv.dataset.i]).catch(()=>{}))}
+async function saveFile(filename,blob){try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename,data:blob});return}}catch(e){if(e&&e.code==='declined')return}
+ const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+async function dlCard(e){const cv=document.createElement('canvas');cv.width=1000;cv.height=700;await drawCard(cv,e);cv.toBlob(b=>b&&saveFile(((e.name||e.unitName)+' '+e.weapon).replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase()+'.png',b),'image/png')}
+// ---------- export for the fireteam and campaign builders (format: flashpoint-custom-units v1, see EXPORT_FORMAT.md) ----------
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function exportUnit(e){const cv=document.createElement('canvas');cv.width=1000;cv.height=700;await drawCard(cv,e);
+ const name=(e.name||e.unitName).trim();
+ const weapons=e.rows.filter(r=>!(e.ccUp&&r.radio&&r.name.endsWith(`[+${e.ccUp.cost}]`))).map(r=>({name:r.name,range:r.range,ap:r.ap||'—',keywords:[...(r.keywords||[])]}));
+ return{id:`custom-${slug(name)}-${slug(e.weapon)}-${(e.saved||Date.now()).toString(36)}`,name,tier:e.tier,group:'',cardType:e.cardType||(e.tier+' Unit'),
+  defaultWeapon:e.weapon,pts:e.pts,stats:{...e.stats},keywords:[...e.kws],weapons,
+  ...(e.ccUp?{ccUpgrade:{name:e.ccUp.name,cost:e.ccUp.cost,range:e.ccUp.range,ap:e.ccUp.ap,keywords:[...(e.ccUp.keywords||[])],replaces:e.ccUp.replaces}}:{}),
+  notes:`Custom unit built from ${e.unitName}${e.baseId?' ('+e.baseId+')':''} with the custom unit builder.${(e.team||e.fid)!==e.fid?' Cross-faction: '+e.fid+' unit fielded by '+e.team+'.':''}`,
+  custom:{faction:e.team||e.fid,homeFaction:e.fid,crossFaction:(e.team||e.fid)!==e.fid,baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official},
+  card:cv.toDataURL('image/jpeg',0.9)}}
+async function exportFile(list,send){const units=[];for(const e of list)units.push(await exportUnit(e));
+ const fid=new Set(list.map(e=>e.fid));
+ const used={};units.forEach(u=>{const ks=[...u.keywords,...u.weapons.flatMap(w=>w.keywords)];ks.forEach(k=>{const n=k.replace(/\(\d+\)$/,'');if(isCustomKw(n)&&D.keywords[n])used[n]=D.keywords[n]})});
+ const out={format:'flashpoint-custom-units',version:1,exported:new Date().toISOString(),units,...(Object.keys(used).length?{keywords:used}:{})};
+ const nm=list.length===1?slug((list[0].name||list[0].unitName)+' '+list[0].weapon):'custom-units-'+list.length;
+ if(send)return fpSendToFireteam(out);
+ await saveFile(nm+'.flashpoint.json',new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));toast(`Exported ${units.length} unit${units.length>1?'s':''}`)}
+const asText=e=>`${e.name||e.unitName} (${e.unitName}) – ${e.pts} pts${e.official?'':' (custom)'}\nRA ${e.stats.RA}  FI ${e.stats.FI}  SV ${e.stats.SV}  SP ${e.stats.SP}  AR${e.stats.AR}  HP${e.stats.HP}\nKeywords: ${e.kws.join(', ')}\n`+e.rows.map(r=>`${r.hi?'> ':'  '}${r.name}  ${r.range}  ${apStr(r.ap)}  ${kwStr(r.keywords)}`).join('\n');
+
+// ---------- model page ----------
+function renderModel(){const fx=n=>(Math.round(n*10)/10).toFixed(1);
+ const sp=CH.filter(c=>c.fid===S.fid).sort((a,b)=>b.value-a.value),fn=(D.factions.find(f=>f.id===S.fid)||{}).name;
+ const L=M.loo;
+ $('#v-model').innerHTML=`
+ <div class="panel"><h2 class="h">A weapon swap costs about two-thirds of the difference in pick-up points</h2>
+ <p>Every unit with more than one official loadout (${CH.filter(c=>c.vals.length>1).length} of them across all five factions, Legends left out) shows how the designers price a weapon change. Fitting all of them at once gives one factor of 0.68: a unit's points move by about 0.68 × the change in the weapon's pick-up card points. A Spartan Zvezda going from a VK78 Commando (7) to a Cindershot (5) drops by 0.68 × 2 ≈ 1 pt, which matches the cards (39 → 38). The builder uses a house factor of <b>${M.K}</b>, just under the fit (about two-thirds), which matched the most official swaps exactly in testing.</p>
+ <p>So every unit splits into two parts: the <b>body</b> (stats, keywords, sidearms, grenades) and the <b>main weapon</b>, worth ${M.K} × its pick-up points. The body value is the average of official points minus the weapon part, across that unit's loadouts. A custom unit is body + ${M.K} × new weapon, rounded.</p>
+ <p>Extra melee weapons that have no pick-up card (Fists, Sangheili and Jiralhanae Fists, Combat Knives, the Large Shield, the Throne) count as free. Losing one to a sword or hammer gives no refund, and a unit's body is not charged for carrying one.</p>
+ <p><b>How well it holds up:</b> hiding one official loadout at a time and predicting it from the unit's other loadouts gets ${L.within1} of ${L.n} within 1 pt (${L.exact} exact), worst miss ${L.max} pts. For Spartans it is ${L.swithin1} of ${L.sn} within 1 pt, worst miss ${L.smax} (the JFO, whose Concussion Rifle loadout costs 6 more than its Target Locator one).</p></div>
+ <div class="panel"><h2 class="h">${esc(fn)} body values</h2><p class="note" style="margin-top:0">Points for each unit before its main weapon. Change the faction on the Builder tab to see another list. * means the weapon had no pick-up card and was estimated.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Official loadouts</th><th class="n">Body</th></tr></thead><tbody>${sp.map(c=>`<tr><td>${esc(c.label)}</td><td>${c.vals.map(v=>`${esc(v.u.defaultWeapon)} ${v.u.pts}${v.pick.est?'*':''}`).join(' · ')}</td><td class="n">${fx(c.value)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="panel"><h2 class="h">RA, FI and SV get dearer the better the unit already is</h2>
+ <p>These are house prices, set on purpose to be higher than the official cards imply. Each stat has a weight (RA 2.5, FI 2.25, SV 2; FI was raised and RA lowered after the Legend cards showed 3+ Fight is worth more than the old weights gave) times a step value that grows as the stat improves: 6+ is 0, 5+ is 1, 4+ is 2 and 3+ is 4.25. That sum is then multiplied by 1 + 0.05 for every point the total RA+FI+SV is below 13, so a 3/3/3 unit (total 9) pays 1.2 times. A change costs the difference between the new and the old value, so making a stat worse gives points back. Nothing can go better than 3+.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Example</th><th class="n">Cost</th></tr></thead><tbody>
+ <tr><td>UNSC Marine RA 5+ → 4+ (5/6/6)</td><td class="n">+${fx(statPot({RA:4,FI:6,SV:6})-statPot({RA:5,FI:6,SV:6}))}</td></tr>
+ <tr><td>Spartan Zvezda RA 4+ → 3+ (4/5/4)</td><td class="n">+${fx(statPot({RA:3,FI:5,SV:4})-statPot({RA:4,FI:5,SV:4}))}</td></tr>
+ <tr><td>Spartan Zvezda to 3/3/3</td><td class="n">+${fx(statPot({RA:3,FI:3,SV:3})-statPot({RA:4,FI:5,SV:4}))}</td></tr>
+ <tr><td>Spartan Mk VII to 3/3/3 (4/4/5)</td><td class="n">+${fx(statPot({RA:3,FI:3,SV:3})-statPot({RA:4,FI:4,SV:5}))}</td></tr></tbody></table></div></div>
+ <div class="panel"><h2 class="h">What each stat is worth</h2><p>Body values for the 38 non-Legend unit bodies in the three main factions were then fitted against their stats and keywords. RA, FI and SV now use the house prices above; the fitted values for the other stats are below. Stats with no clear price in the data (Scout, Stealthy, Jump Pack and most others) came out near zero and are not offered as tuning. This fit is looser: typical error about ±2.5 pts per unit, so use tuning for small changes.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Change</th><th class="n">Points per step</th></tr></thead><tbody>
+ 
+ <tr><td>SP first value +1</td><td class="n">${M.c.SP}</td></tr><tr><td>Armour, AR1 / AR2 / AR3 (each level dearer, max 3)</td><td class="n">2 / 3 / 4</td></tr><tr><td>HP +1</td><td class="n">${M.c.HP}</td></tr>
+ <tr><td>Energy Shield, level 1 / 2 / 3 / 4 (max 4)</td><td class="n">2 / 3 / 3 / 5</td></tr><tr><td>Tactician +1 level</td><td class="n">${M.c.TAC}</td></tr><tr><td>Evade</td><td class="n">${M.c.EV}</td></tr></tbody></table></div></div>
+ <div class="panel"><h2 class="h">What weapon traits are worth</h2><p>Only used for a unit whose own weapon has no pick-up card (the Comms Marine's MA5D, the San'Shyuum's Cannons, the Berserker's Wrist Blades and similar), to estimate what that weapon would cost as a pick-up. Fitted to the ${D.weapons.length} pick-up cards, typical error about ±1.5 pts.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Trait</th><th class="n">Pick-up points</th></tr></thead><tbody>${Object.entries(M.w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k==='range'?'Each range band (R1, R2 …)':k==='ap'?'Each AP level':esc(k)+(['Lethal','Weight of Fire','ESD','Frag','Implosion','Incendiary','Smash'].includes(k)?' (per level)':'')}</td><td class="n">${v>0?'+':''}${v}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Negative values (Long, Explosive, Sticky) are what the fit found, likely because those traits ride along with other strong ones. They are not a judgement that the trait hurts.</p></div>`}
+
+// ---------- events ----------
+// Keyword definitions page: every keyword in data.json plus the house Dual Wield rule, tagged by where it appears
+let KWF='all';
+function kwKinds(){const root=k=>k.replace(/\s*\(.*$/,'').trim(),uk=new Set(),wk=new Set();
+ D.factions.forEach(f=>f.units.forEach(u=>{u.keywords.forEach(k=>uk.add(root(k)));u.weapons.forEach(p=>p.keywords.forEach(k=>wk.add(root(k))))}));
+ D.weapons.forEach(w=>w.profiles.forEach(p=>p.keywords.forEach(k=>wk.add(root(k)))));D.grenades.forEach(g=>g.keywords.forEach(k=>wk.add(root(k))));wk.add(DUAL_KW);uk.add('Grenadier');CKW.forEach(k=>(k.kind==='unit'?uk:wk).add(k.name));
+ const tag=name=>{const r=root(name),ab=(name.match(/\(([A-Z]+)\)/)||[])[1];const has=set=>set.has(r)||set.has(name)||(ab&&set.has(ab));return{unit:has(uk),weapon:has(wk)}};return tag}
+function renderKwDefs(){const q=$('#kwq').value.trim().toLowerCase(),tag=kwKinds();
+ const all=Object.entries(D.keywords).sort((a,b)=>a[0].localeCompare(b[0]));
+ const rows=all.map(([n,t])=>({n,t:typeof t==='string'?t:JSON.stringify(t),g:tag(n),house:isCustomKw(n),mine:CKW.find(k=>k.name===n)})).filter(r=>(KWF==='all'||(KWF==='unit'?r.g.unit:r.g.weapon))&&(!q||(r.n+' '+r.t).toLowerCase().includes(q)));
+ document.querySelectorAll('#kwf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kf===KWF));
+ $('#kwCount').textContent=`${rows.length} of ${all.length} keywords`;
+ $('#kwDefs').innerHTML=rows.map(r=>`<div class="kwdef"><h3>${esc(r.n)} ${r.g.unit?'<span class="tag">unit</span>':''}${r.g.weapon?'<span class="tag">weapon</span>':''}${r.house?'<span class="tag std">custom keyword</span>':''}${r.mine?`<span class="tag">${r.mine.pts>0?'+':''}${r.mine.pts} pts${r.mine.max>1?' per level, max '+r.mine.max:''}</span><button class="btn sm" data-cked="${esc(r.n)}">Edit</button><button class="btn sm" data-ckdel="${esc(r.n)}">Delete</button>`:''}</h3><p>${esc(r.t)}</p></div>`).join('')||'<p class="note">No keyword matches.</p>'}
+function setTab(t){['build','saved','kw','model'].forEach(k=>{$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)});if(t==='saved')renderSaved();if(t==='model')renderModel();if(t==='kw')renderKwDefs()}
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+$('#fac').addEventListener('change',e=>{S.fid=e.target.value;S.dest='';S.portrait='';const c=CH.find(c=>c.fid===S.fid&&c.spartan)||CH.find(c=>c.fid===S.fid);S.cid=c.id;S.tpl=c.units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.wid=wDefault(tpl());fillUnits();fillTpl();fillWeapons();render()});
+$('#unit').addEventListener('change',e=>{S.portrait='';S.cid=e.target.value;S.tpl=ch().units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.wid=wDefault(tpl());fillTpl();fillWeapons();render()});
+$('#tpl').addEventListener('change',e=>{S.tpl=e.target.value;S.wid=wDefault(tpl());S.grenOff=false;S.gren='';fillTpl();render()});
+$('#wq').addEventListener('input',fillWeapons);
+$('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;S.wid=b.dataset.w;
+ const u=ch().units.find(u=>u.defaultWeapon===W[S.wid].name);if(u){S.tpl=u.id;fillTpl()}
+ document.querySelectorAll('.wrow').forEach(r=>r.setAttribute('aria-pressed',r.dataset.w===S.wid));render()});
+$('#tune').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');if(!b)return;const k=b.dataset.tn,[lo,hi]=tuneLimits(k);S.tune[k]=Math.max(lo,Math.min(hi,S.tune[k]+ +b.dataset.d));render()});
+$('#evade').addEventListener('change',e=>{S.ev=e.target.checked;render()});
+$('#hidePts').addEventListener('change',e=>{S.hidePts=e.target.checked;render()});
+$('#cname').addEventListener('input',e=>{S.name=e.target.value;clearTimeout(S._t);S._t=setTimeout(render,250)});
+$('#save').addEventListener('click',()=>{const l=saved();l.unshift(snapshot());LS.set('cub-saved',l);toast('Saved. See Saved units.')});
+$('#png').addEventListener('click',()=>dlCard(snapshot()));
+$('#exp').addEventListener('click',()=>exportFile([snapshot()]));
+$('#sendFt').addEventListener('click',()=>exportFile([snapshot()],true));
+$('#sendAllFt').addEventListener('click',()=>{const l=saved();if(!l.length)return toast('No saved units yet');exportFile(l,true)});
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(asText(snapshot()));toast('Copied')}catch(e){toast('Copy was blocked by the browser')}});
+$('#reset').addEventListener('click',()=>{S.tune=blankTune();S.ev=false;S.name='';S.gren='';S.grenOff=false;S.kwAdd={};S.kwDel=[];render()});
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+ if(m==='full'&&S.mode!=='full'&&S.ev&&!tpl().keywords.some(k=>k.startsWith('Evade'))){S.kwAdd.Evade=1;S.ev=false}
+ S.mode=m;render()});
+$('#pCopy').addEventListener('click',async()=>{$('#pPrompt').value=portraitPrompt();$('#pPrompt').hidden=false;try{await navigator.clipboard.writeText($('#pPrompt').value);toast('Prompt generated and copied')}catch(e){$('#pPrompt').select();toast('Prompt generated: select it and copy')}});
+function setPortrait(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{
+  const bw=650,bh=510,sc=Math.max(bw/im.width,bh/im.height),cv=document.createElement('canvas');cv.width=bw;cv.height=bh;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,bw,bh);
+  g.drawImage(im,(bw-im.width*sc)/2,(bh-im.height*sc)/2,im.width*sc,im.height*sc);S.portrait=cv.toDataURL('image/jpeg',0.85);render();toast('Portrait added');ok(true)};
+  im.onerror=()=>{toast('That file is not an image the browser can read');ok(false)};im.src=src})}
+$('#pFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>setPortrait(rd.result);rd.readAsDataURL(f)});
+try{localStorage.removeItem('cub-openai-key')}catch(e){}
+$('#portraitBox').addEventListener('toggle',()=>{if(!$('#portraitBox').open){$('#pPrompt').hidden=true;$('#pPrompt').value=''}});
+$('#kwq').addEventListener('input',()=>renderKwDefs());
+function ckClear(){['#ckName','#ckText'].forEach(x=>$(x).value='');$('#ckPts').value='1';$('#ckMax').value='1';$('#ckKind').value='unit';$('#ckName').disabled=false;$('#ckMsg').textContent=''}
+$('#ckClear').addEventListener('click',ckClear);
+$('#ckSave').addEventListener('click',()=>{const name=$('#ckName').value.trim().replace(/\s+/g,' '),text=$('#ckText').value.trim(),pts=parseFloat($('#ckPts').value),max=+$('#ckMax').value||1,kind=$('#ckKind').value,msg=$('#ckMsg');
+ if(!name||/[()]/.test(name)){msg.textContent='Give it a name without brackets (levels are added for you).';return}
+ const mine=CKW.find(k=>k.name.toLowerCase()===name.toLowerCase());
+ if(!mine&&(Object.keys(D.keywords).some(k=>k.toLowerCase()===name.toLowerCase())||name.toLowerCase()===DUAL_KW.toLowerCase())){msg.textContent='That name is already an official keyword.';return}
+ if(!text){msg.textContent='Write the rule text.';return}if(isNaN(pts)){msg.textContent='Give it a points cost (0 is fine).';return}
+ const k={name:mine?mine.name:name,kind,pts,max,text};CKW=mine?CKW.map(x=>x===mine?k:x):[...CKW,k];
+ if(mine&&mine.kind!==kind){delete KW_DEFAULT[mine.name];delete KWP[mine.name];delete KW_LEVELLED[mine.name];delete S.kwAdd[mine.name];if(S.wkAdd)delete S.wkAdd[mine.name]}
+ if(mine&&kind==='unit'){KWP[k.name]=pts}
+ LS.set('cub-customkw',CKW);applyCustomKw();ckClear();msg.textContent=`Saved ${k.name}.`;renderKwDefs();render()});
+$('#kwDefs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cked){const k=CKW.find(x=>x.name===b.dataset.cked);if(!k)return;$('#ckBox')?.setAttribute('open','');$('#ckwBox').open=true;$('#ckName').value=k.name;$('#ckName').disabled=true;$('#ckKind').value=k.kind;$('#ckPts').value=k.pts;$('#ckMax').value=String(k.max);$('#ckText').value=k.text;$('#ckwBox').scrollIntoView({block:'start'})}
+ if(b.dataset.ckdel){const n=b.dataset.ckdel;CKW=CKW.filter(x=>x.name!==n);LS.set('cub-customkw',CKW);delete KW_DEFAULT[n];delete KWP[n];delete KW_LEVELLED[n];delete D.keywords[n];delete S.kwAdd[n];if(S.wkAdd)delete S.wkAdd[n];
+  {const ov=LS.get('cub-kwprices',{});delete ov[n];LS.set('cub-kwprices',ov)}applyCustomKw();renderKwDefs();render()}});
+$('#kwf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;KWF=b.dataset.kf;renderKwDefs()});
+$('#dual').addEventListener('change',e=>{S.dual=e.target.checked;render()});
+$('#pDel').addEventListener('click',()=>{S.portrait='';render()});
+$('#slist').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;S.wid2=b.dataset.s;render()});
+$('#sq').addEventListener('input',()=>fillSec());
+$('#glist').addEventListener('click',e=>{const x=e.target.closest('[data-gx]');if(x){S.gren='';S.grenOff=x.dataset.gx==='drop';render();return}const b=e.target.closest('[data-g]');if(!b||b.disabled)return;S.gren=b.dataset.g;if(builtGren()&&S.gren)S.grenOff=true;render()});
+$('#wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(!b)return;WTAB=b.dataset.wt;fillGren()});
+$('#ccSel').addEventListener('change',e=>{S.cc=e.target.value;render()});
+$('#destSel').addEventListener('change',e=>{S.dest=e.target.value;render()});
+$('#baseTog').addEventListener('click',()=>{BASEMIN=!BASEMIN;LS.set('cub-basemin',BASEMIN);render()});
+$('#kwSel').addEventListener('change',fillKw);
+$('#kwAdd').addEventListener('click',()=>{const n=$('#kwSel').value;if(!n)return;if(S.kwDel.includes(n)){S.kwDel=S.kwDel.filter(x=>x!==n)}else S.kwAdd[n]=KW_LEVELLED[n]?+$('#kwLvl').value||1:1;render()});
+$('#kwList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.kwdel){const n=b.dataset.kwdel;S.kwDel=S.kwDel.includes(n)?S.kwDel.filter(x=>x!==n):[...S.kwDel,n]}
+ if(b.dataset.kwrm)delete S.kwAdd[b.dataset.kwrm];if(b.dataset.wkrm&&S.wkAdd)delete S.wkAdd[b.dataset.wkrm];render()});
+$('#wkSel').addEventListener('change',fillKw);
+$('#wkAddBtn').addEventListener('click',()=>{const n=$('#wkSel').value;if(!n)return;S.wkAdd={...(S.wkAdd||{}),[n]:+$('#wkLvl').value||1};render()});
+$('#kwPrices').addEventListener('change',e=>{const i=e.target.closest('[data-kwp]');if(!i)return;const v=parseFloat(i.value);if(isNaN(v))return;KWP[i.dataset.kwp]=v;
+ const ov={};for(const k in KWP)if(KWP[k]!==KW_DEFAULT[k])ov[k]=KWP[k];LS.set('cub-kwprices',ov);render()});
+$('#kwReset').addEventListener('click',()=>{KWP={...KW_DEFAULT};LS.set('cub-kwprices',{});render()});
+$('#expAll').addEventListener('click',()=>{const l=saved();if(!l.length)return toast('No saved units yet');exportFile(l)});
+$('#savedList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=saved();
+ if(b.dataset.load!=null){const s=l[+b.dataset.load];if(!CH.find(c=>c.id===s.cid)||!W[s.wid])return toast('That unit is no longer in the data');S={...defState(),mode:s.mode||'advanced',fid:s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,wid2:s.wid2||'',portrait:s.portrait||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render()}
+ if(b.dataset.dl!=null)dlCard(l[+b.dataset.dl]);
+ if(b.dataset.ex!=null)exportFile([l[+b.dataset.ex]]);
+ if(b.dataset.del!=null){l.splice(+b.dataset.del,1);LS.set('cub-saved',l);renderSaved()}});
+
+// ---------- boot ----------
+fetch('data.json').then(r=>r.text()).then(t=>new Response(t.replace(/"cards\//g,'"../cards/'),{headers:{'Content-Type':'application/json'}})).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;if(d.keywords&&!d.keywords[DUAL_KW])d.keywords[DUAL_KW]=DUAL_TXT;if(d.keywords&&!d.keywords.Grenadier)d.keywords.Grenadier=GREN_TXT;if(d.keywords&&d.keywords.Evade&&!d.keywords['Evade(Reckless)'])d.keywords['Evade(Reckless)']='Works like Evade, but the model must finish the movement in a cube nearer to the model that performed the Shoot action and triggered it to Evade. (From the official Evade rule.) '+d.keywords.Evade.split('\n')[0];applyCustomKw();d.weapons.forEach(w=>{W[w.id]=w;WN[w.name]=w});buildChassis();regOwn();
+ const s=LS.get('cub-current',null);S=s&&CH.find(c=>c.id===s.cid)&&W[s.wid]?{...defState(),...s,tune:{...blankTune(),...s.tune},kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])]}:defState();
+ if(!ch().units.some(u=>u.id===S.tpl))S.tpl=ch().units[0].id;
+ fillFactions();fillUnits();fillTpl();fillWeapons();render()}).catch(err=>{$('#v-build').innerHTML=`<div class="panel">Could not load the unit data (${esc(err.message)}).</div>`});
+
+async function fpSendToFireteam(out){const K='hfp-inbox-custom-v1';let q=[];try{q=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+ q.push(out);try{localStorage.setItem(K,JSON.stringify(q))}catch(e){return toast('Not enough storage space to send. Use Export for builders instead.')}
+ const n=out.units.length;toast(`Sent ${n} unit${n>1?'s':''} to the fireteam builder. It will appear there under Custom.`)}
+
+}
+</script>
+</body>
+</html>

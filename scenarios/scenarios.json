@@ -1,0 +1,1160 @@
+[
+ {
+  "id": "slayer",
+  "name": "Slayer",
+  "source": "Scenario_Slayer",
+  "tag": "P39, Core Rule Book",
+  "flavour": "Slay the enemy team.",
+  "intro": "The objective is simply to kill as many opposing models as possible.",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "- Place Weapon Drop Markers in cubes marked W.\n\n- Place Respawn Markers in the locations marked R.\n\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers)."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "Before the game starts, both players must agree how many kills to play up to (e.g. 4 for a short game, 8 for a medium game, 12 for a long game).\n\nKeep a count of the number of models killed by each side as the game progresses. If a model dies for any reason, whether by enemy attack or falling or some other ‘accident’, the opposing player is awarded the kill. When one player reaches the agreed number of kills, the game immediately ends and that player wins."
+   }
+  ],
+  "map": {
+   "img": "maps/slayer.jpg",
+   "alt": "Slayer scenario map: an 8x8 cube board with a red deployment zone across the top-left rows, a blue deployment zone across the bottom-right rows, four cubes marked W for Weapon Drop Markers, and six R markers around the board edge for Respawn Markers.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. The red and blue bands are the two deployment zones."
+  },
+  "tokens": [],
+  "set": "Core Rule Book",
+  "page": 39,
+  "board": "8x8",
+  "rounds": null,
+  "score": {
+   "label": "Kills",
+   "options": [
+    4,
+    8,
+    12
+   ],
+   "optionLabels": [
+    "Short",
+    "Medium",
+    "Long"
+   ]
+  }
+ },
+ {
+  "id": "oddball",
+  "name": "Oddball",
+  "source": "Scenario_Oddball",
+  "tag": "P40, Core Rule Book",
+  "flavour": "The objective is to locate the flaming skull on the map and to maintain possession of it for the longest period of time possible.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "- Place Weapon Drop Markers in cubes marked W.\n\n- Place Respawn Markers in the locations marked R.\n\n- Place the Oddball Marker (scenario object) in the cube marked O.\n\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers)."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "The Oddball can be picked up by moving into, within, out of or through the cube containing the Oddball Marker if there are no enemy models in that cube. While a model is carrying the Oddball, that model may not fire any ranged weapons, use any Items or make a Sprint action. If the model was performing a Sprint action when it picked up the Oddball, it may not move any further. The model carrying the Oddball may use the following weapon profile when making a Fight test:\n\n| **Name**    | **Range** | **AP** | **Keywords**        |\n|-------------|-----------|--------|---------------------|\n| **Oddball** | CC        | 2      | ESD (1), Lethal (1) |\n\nThe Oddball is dropped if the model carrying it is killed, unless the model is killed in an Assault, in which case the enemy model Fighting in the Assault takes the Oddball. The Oddball is also dropped if the model carrying it is moved by force (e.g. Knockback or Frag) or Pinned. If the Oddball is dropped, it will Scatter. If the Oddball scatters off the board edge, it should be replaced on its original starting position shown on the map."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "- 1 point is scored by the side holding the ball at the end of each enemy model Activation.\n\n- 1 point is scored when the Oddball is used to kill an enemy model in an Assault action.\n\nThe game ends immediately when one player has scored 11 points. If neither player has scored 11 points at the end of Round 6, the game ends and the player with most points is the winner. If both players have equal points it is a tie, or both players can agree to continue playing until the next point is scored."
+   }
+  ],
+  "map": {
+   "img": "maps/oddball.jpg",
+   "alt": "Oddball scenario map: an 8x8 cube board with a red deployment zone at the top left, a blue deployment zone at the bottom right, four cubes marked W for Weapon Drop Markers, one cube marked O for the Oddball Marker near the centre, and four R markers around the board edge for Respawn Markers.",
+   "caption": "W marks a Weapon Drop Marker cube. O marks the Oddball Marker's starting cube. R marks a Respawn Marker location. The red and blue bands are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-1be33c53.png",
+    "alt": "The Oddball Marker: a black skull in a circle, labelled Oddball Marker."
+   }
+  ],
+  "set": "Core Rule Book",
+  "page": 40,
+  "board": "8x8",
+  "rounds": 6,
+  "score": {
+   "label": "Points",
+   "target": 11
+  }
+ },
+ {
+  "id": "capture-the-flag",
+  "name": "Capture the Flag",
+  "source": "Scenario_Capture_the_Flag",
+  "tag": "P41, Core Rule Book",
+  "flavour": "In this scenario the teams compete to capture a flag from an enemy base and return it to their own. Players need to defend their flag from the enemy team while trying to take the enemy’s flag.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "- Place Weapon Drop Markers in cubes marked W.\n\n- Place Respawn Markers in the locations marked R.\n\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers).\n\n- Place the Flag Markers (scenario objects) in the cubes marked F, on Level 1.\n\n- Rearrange the terrain if necessary to ensure the Flag cubes are equally accessible for movement purposes."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "The enemy colour Flag is picked up by moving into, through or out of the cube containing the Flag Marker, and only if there are no enemy models in the cube which contains the Flag Marker. The Flag is carried like an Item, so a model can only carry one other Item while carrying the Flag. If the model carrying a Flag is killed, the Flag Marker is dropped and will Scatter.\n\nYou may not interact with your own colour Flag.\n\nIf the enemy flag is carried into the cube alongside any friendly Respawn Marker (shown on the map with a flag icon) you score 1 point. When this happens, the Flag immediately returns to its starting position."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "The first player to score 3 points immediately wins the game.\n\nIf neither player has scored 3 points after 8 Rounds, the game ends and the player with the most points wins. If both players have equal points it is a tie, or both players can agree to continue playing until the next point is scored."
+   }
+  ],
+  "map": {
+   "img": "maps/capture-the-flag.jpg",
+   "alt": "Capture the Flag scenario map: an 8x8 cube board with a red deployment zone across the top row, a blue deployment zone across the bottom row, four cubes marked W for Weapon Drop Markers, a red F cube near the top and a blue F cube near the bottom for the Flag Markers, and four R markers on the left and right edges, each next to a cube showing a flag icon.",
+   "caption": "W marks a Weapon Drop Marker cube. F marks a Flag Marker's starting cube, in that team's colour. R marks a Respawn Marker location, and the flag icon beside it shows the cube a captured flag must be carried into. The red and blue bands are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-248b0418.png",
+    "alt": "The two Flag Markers: a red flag icon and a blue flag icon, labelled Flag Markers."
+   }
+  ],
+  "set": "Core Rule Book",
+  "page": 41,
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Points",
+   "target": 3
+  }
+ },
+ {
+  "id": "strongholds",
+  "name": "Strongholds",
+  "source": "Scenario_Strongholds",
+  "tag": "P42, Core Rule Book",
+  "flavour": "In Strongholds, the teams compete to capture three static areas on the map to earn points.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "- Place Weapon Drop Markers in cubes marked W.\n\n- Place Respawn Markers in the locations marked R.\n\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers).\n\n- Place 3 randomly selected Victory Point (VP) Objective Markers (from the 1, 2, 3 and 4VP markers) in the cubes marked O."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "At the end of each Round, score the VPs shown on each VP Marker if you have a model in the cube with the marker but no enemy models in the cube. VP Objective Markers may not be picked up or moved."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "The game ends at the end of a Round in which one player has accumulated VPs that are double or more the total points on the board. E.g. If the game uses objectives worth 1VP, 2VP and 3VP, the game ends when one player reaches 12VP. The player who reaches that total is the winner. If both players reach that threshold at the end of the same Round, then the game is a tie (even if one has more VP than the other).\n\nIf neither player has reached the win threshold at the end of Round 6, the player with most points at that time wins (or, if you both agree, you can keep playing until the threshold is reached)."
+   }
+  ],
+  "map": {
+   "img": "maps/strongholds.jpg",
+   "alt": "Strongholds scenario map: an 8x8 cube board with a red deployment zone in the top right, a blue deployment zone down the left and across the bottom left, four cubes marked W for Weapon Drop Markers, three cubes marked O for the Victory Point Objective Markers, and four R markers around the board edge for Respawn Markers.",
+   "caption": "W marks a Weapon Drop Marker cube. O marks a cube that takes one of the three Victory Point Objective Markers. R marks a Respawn Marker location. The red and blue areas are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-eefcbd57.png",
+    "alt": "The four Victory Point Markers: round red tokens reading 1VP, 2VP, 3VP and 4VP, labelled Victory Point Markers."
+   }
+  ],
+  "set": "Core Rule Book",
+  "page": 42,
+  "board": "8x8",
+  "rounds": 6,
+  "score": {
+   "label": "Victory Points",
+   "targetFromPick": true
+  },
+  "rollers": [
+   {
+    "kind": "pick",
+    "label": "Pick 3 Victory Point markers",
+    "from": [
+     "1VP",
+     "2VP",
+     "3VP",
+     "4VP"
+    ],
+    "n": 3,
+    "note": "Win threshold is double the total on the board."
+   }
+  ]
+ },
+ {
+  "id": "stockpile",
+  "name": "Stockpile",
+  "source": "Scenario_Stockpile",
+  "tag": "P43, Core Rule Book",
+  "flavour": "In this scenario, two teams compete for Power Seeds located in the middle of the map. Players need to collect the Power Seeds and deposit them at their bases to score.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "- Place Weapon Drop Markers in cubes marked W.\n\n- Place Respawn Markers in locations marked R.\n\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers).\n\n- Place a Power Seed Marker (scenario object) in all cubes marked S.\n\n- Place Power Seed Stations in the cubes marked PS."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "A Power Seed can be picked up by moving into, within, through or out of the cube containing a Power Seed Marker if there are no enemy models in that cube. A model may only carry 1 Power Seed at a time.\n\nWhile carrying a Power Seed, a model may not make Sprint or Shoot actions. If the model was performing a Sprint action when it picked up the Power Seed, it may not move any further. While carrying a Power Seed, a model may throw it as an Auxiliary action. Choose a target cube at Range 2, then make a **3 Dice Ranged test (2)** with no modifiers or rerolls allowed. If the test is successful, the Power Seed lands in the target cube. If the test is failed, the Power Seed scatters from the target cube. During their Activation, a model carrying a Power Seed may place it down in their cube as a free action. A Power Seed is dropped in the cube if the model carrying it is killed, unless the model is killed in an Assault, in which case the enemy model involved in the Assault takes the Power Seed instead (if not already carrying one).\n\nA Power Seed is also dropped if the model carrying it is moved by force (e.g. Knockback or Frag) or Pinned. If a Power Seed is dropped, it will Scatter from the cube where the model was positioned before being killed or moved. If a Power Seed scatters off the board edge, replace it on its original starting position shown on the map (randomise between the empty positions if you’re not sure where it started).\n\nA Power Seed is deposited automatically when the model carrying it moves into or through the cube containing the friendly Power Seed Station (PS) or if it is thrown into that cube. Power Seeds may be picked up from your opponent’s Power Seed Station and carried away. If picked up by an enemy model, that Power Seed no longer counts as deposited. Power Seed Stations may not be picked up or moved."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "If at any time one player has 5 Power Seeds currently deposited in their Power Seed Station, they immediately win the game. Otherwise, at the end of 8 Rounds, whoever has the most Power Seeds in their Station wins. An equal number each is a tied game."
+   }
+  ],
+  "map": {
+   "img": "maps/stockpile.jpg",
+   "alt": "Stockpile scenario map: an 8x8 cube board with a red deployment zone in the top left, a blue deployment zone on the right and bottom right, four cubes marked W for Weapon Drop Markers, eight cubes marked S for Power Seed Markers running diagonally across the board, a red PS cube on the left and a blue PS cube on the right for the Power Seed Stations, and four R markers around the board edge for Respawn Markers.",
+   "caption": "W marks a Weapon Drop Marker cube. S marks a cube that starts with a Power Seed Marker. PS marks a Power Seed Station, in that team's colour. R marks a Respawn Marker location. The red and blue areas are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-3e8c94e5.png",
+    "alt": "The Power Seed Station marker and the Power Seed Marker, shown as two round tokens."
+   }
+  ],
+  "set": "Core Rule Book",
+  "page": 43,
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Power Seeds deposited",
+   "target": 5
+  }
+ },
+ {
+  "id": "capture-the-flag-op",
+  "name": "Capture the Flag - OP",
+  "source": "Scenario_Capture_the_Flag_OP",
+  "tag": "OP Kits",
+  "flavour": "In this scenario the teams compete to capture a flag from an enemy base and return it to their own. Players need to defend their flag from the enemy team while trying to take the enemy’s flag.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "The enemy colour Flag is picked up by moving into, through or out of the cube containing the Flag Marker, and only if there are no enemy models in the cube which contains the Flag Marker. The Flag is carried like a weapon, so a model must drop any other pickup weapon whilst carrying the Flag.\n\nIf the model carrying a Flag is killed, the Flag Marker is dropped and will Scatter. You may not interact with your own colour Flag. If the enemy flag is carried into the cube alongside any friendly Respawn Marker (shown on the map with a flag icon) you score 6 points. When this happens, the Flag immediately returns to its starting position.\n\nWhilst equipped the Flag has the following profile, and the user cannot perform any Shoot actions:\n\n| **Weapon** | **Range** | **AP** | **Keywords** |\n|------------|-----------|--------|--------------|\n| **Flag**   | CC        | \\-     | Smash (1)    |"
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game will last up to 8 rounds, or until one player reaches 35 Victory Points.\n\n- Each Flag capture is worth 6 Victory Points\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/capture-the-flag-op.jpg",
+   "alt": "Capture the Flag OP scenario map: an 8x8 cube board with a red deployment zone across the top row, a blue deployment zone across the bottom row, four cubes marked W for Weapon Drop Markers, a red flag token near the top and a blue flag token near the bottom marking the Flag Markers' starting cubes, and four R markers on the left and right edges, each next to a cube showing a flag icon.",
+   "caption": "W marks a Weapon Drop Marker cube. The red and blue flag tokens on the board are the Flag Markers' starting cubes. R marks a Respawn Marker location, and the flag icon beside it shows the cube a captured flag must be carried into. The red and blue bands are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-df157d20.png",
+    "alt": "The two Flag Markers: a red flag icon and a blue flag icon, labelled Flag Markers."
+   }
+  ],
+  "set": "OP Kits",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  }
+ },
+ {
+  "id": "strongholds-op",
+  "name": "Strongholds - OP",
+  "source": "Scenario_Strongholds_OP",
+  "tag": "OP Kits",
+  "flavour": "In Strongholds, the teams compete to capture three static areas on the map to earn points.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "At the end of each Round, score the VPs shown on each VP Marker if you have a model in the cube with the marker but no enemy models in the cube. VP Objective Markers may not be picked up or moved."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game will last up to 6 rounds, or until one player reaches 35 Victory Points.\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/strongholds-op.jpg",
+   "alt": "Strongholds OP scenario map: an 8x8 cube board with a red deployment zone in the top right, a blue deployment zone on the left and bottom left, four cubes marked W for Weapon Drop Markers, three dark red Victory Point markers printed on the board showing 2VP near the top left, 4VP in the centre and 3VP in the bottom right, and four R markers around the board edge.",
+   "caption": "W marks a Weapon Drop Marker cube. The dark red circles are the Victory Point Objective Markers, each showing its value. R marks a Respawn Marker location. The red and blue areas are the two deployment zones."
+  },
+  "tokens": [],
+  "set": "OP Kits",
+  "board": "8x8",
+  "rounds": 6,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  }
+ },
+ {
+  "id": "extraction",
+  "name": "Extraction",
+  "source": "Scenario_Extraction",
+  "tag": "OP Kits",
+  "flavour": "It’s a race against time to secure vital assets before your opponent claims them all…",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "At the start of Round 1, after rolling command dice, roll a D8 and refer to the map for the first extraction site location. Mark it with a token to represent the extraction device (scenario object).\n\nThe extraction device can be armed by taking an Auxiliary action with a model of your fireteam in that cube. There must be no enemy models in the same cube to do so. Place a token of your colour in the cube to mark the armed extraction device.\n\nEnemy coloured extraction devices can be disarmed by taking an Auxiliary action with a model of your fireteam in that cube. There must be no enemy models in the same cube to do so. This removes the enemy colour token.\n\nArming and disarming extraction devices are different Auxiliary actions (so both can be performed by a unit in one activation).\n\nAt the end of the round, whichever team has the extraction device armed wins that round. At the beginning of each following round, the extraction device must move to a different site. Roll a D8 and refer to the map for the location (re-roll if it is the current location)."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game will last 8 rounds, or until one player reaches 35 Victory Points.\n\n- A Secured Extraction Site at the end of the round is worth 4 Victory Points\n\n- Disarming an Extraction Site is worth an immediate 2 Victory Points\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/extraction.jpg",
+   "alt": "Extraction scenario map: an 8x8 cube board with a red deployment zone in the top right, a blue deployment zone in the bottom left, four cubes marked W for Weapon Drop Markers, four orange cubes marked ES and labelled 1-2, 3-4, 5-6 and 7-8 for the extraction sites, and four R markers around the board edge.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. The orange ES cubes are the four extraction sites, each labelled with the D8 roll that selects it. The red and blue areas are the two deployment zones."
+  },
+  "tokens": [],
+  "set": "OP Kits",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  },
+  "rollers": [
+   {
+    "kind": "d8",
+    "label": "Extraction site",
+    "rows": [
+     [
+      1,
+      2,
+      "ES 1-2"
+     ],
+     [
+      3,
+      4,
+      "ES 3-4"
+     ],
+     [
+      5,
+      6,
+      "ES 5-6"
+     ],
+     [
+      7,
+      8,
+      "ES 7-8"
+     ]
+    ],
+    "avoidLast": true,
+    "note": "Roll at the start of every round; re-roll the current site."
+   }
+  ]
+ },
+ {
+  "id": "king-of-the-hill",
+  "name": "King of the Hill",
+  "source": "Scenario_King_of_the_Hill",
+  "tag": "OP Kits",
+  "flavour": "Race against your opponent to control each hill to win the game!",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "Place terrain as per the map below. The central tower is created by placing two containers next to each other and then turning the third to sit on top of those. Players then take turns placing scatter terrain until all scenery is on the map. Zones are 2x2 cube areas, including all stacks within that zone. One zone will be active each round. The zone to activate in round 1 will always be ‘A’. Each following round, a different zone will activate instead, randomly chosen from the four remaining zones\n\n| **Zone** | **D8 roll** |\n|----------|-------------|\n| **A**    | \\*          |\n| **B**    | 1-2         |\n| **C**    | 3-4         |\n| **D**    | 5-6         |\n| **E**    | 7-8         |\n\n*\\* Substitute Active Hill for A*\n\nTo capture a zone, any member of your fireteam in that zone can take a free Auxiliary action to plant your flag in that zone. There must be no enemy models in that zone when you plant your flag. If you plant your flag in a zone that is already captured, remove any other Flag there. At the end of a round, if your flag is the one left in that zone, you score for capturing that zone (then remove that flag from the board)."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game will last up to 8 rounds, or until one player reaches 35 Victory Points.\n\n- Each Hill capture is worth 4 Victory Points\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/king-of-the-hill.jpg",
+   "alt": "King of the Hill scenario map: an 8x8 cube board on a UNSC facility board, with a blue deployment zone at the top, a red deployment zone at the bottom, four cubes marked W for Weapon Drop Markers, five 2x2 zones labelled A in the centre, B top right, C top left, D bottom right and E bottom left, and eight R markers in pairs around the board edge.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. A to E are the five 2x2 hill zones; A is always active in round 1. The blue area at the top and the red area at the bottom are the two deployment zones."
+  },
+  "tokens": [],
+  "set": "OP Kits",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  },
+  "rollers": [
+   {
+    "kind": "d8",
+    "label": "Active hill",
+    "first": "A",
+    "rows": [
+     [
+      1,
+      2,
+      "B"
+     ],
+     [
+      3,
+      4,
+      "C"
+     ],
+     [
+      5,
+      6,
+      "D"
+     ],
+     [
+      7,
+      8,
+      "E"
+     ]
+    ],
+    "avoidLast": true,
+    "note": "Round 1 is always A. Later rounds pick a different zone."
+   }
+  ],
+  "roundNotes": {
+   "1": "Zone A is the active hill."
+  }
+ },
+ {
+  "id": "oddball-reloaded",
+  "name": "Oddball: Reloaded",
+  "source": "Scenario_Oddball_Reloaded",
+  "tag": "OP Kits",
+  "flavour": "The objective is to locate the flaming skull on the map and to maintain possession of it for the longest period of time possible.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "The Oddball can be picked up by moving into, within, out of or through the cube containing the Oddball Marker if there are no enemy models in that cube. The Oddball counts as a Pick-Up Weapon, and will replace any other assigned weapon the model may be carrying. While a model is carrying the Oddball, that model may not fire any ranged weapons or use any Items. The model carrying the Oddball may use the following weapon profile when making a Fight test, with the following modifications:\n\n| **Name**    | **Range** | **AP** | **Keywords**        |\n|-------------|-----------|--------|---------------------|\n| **Oddball** | CC        | 2      | ESD (1), Lethal (1) |\n\nThe Oddball is dropped if the model carrying it is killed, unless the model is killed in an Assault, in which case the enemy model Fighting in the Assault takes the Oddball. If the Oddball is dropped, it will Scatter. If the Oddball scatters off the board edge, it should be replaced on its original starting position shown on the map.\n\nThe following changes occur to Oddball:Reloaded\n\n- From the beginning of Round 2 onwards, the Oddball will respawn back to its starting point.\n\n- The Oddball cannot be dropped by Forced Movement, nor from Pinning. Only a successful Concussive, Rapid Fire or Suppression attack can force a carrier to drop the Oddball, regardless of the pinning caused by these actions. (*Rules Committee note: This means that models immune to pinning can still drop the Oddball in this scenario.*)"
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game will last up to 6 rounds, or until one player reaches 35 Victory Points.\n\n- 2 Victory Points are scored when the Oddball is used to kill an enemy model in an Assault action.\n\n- 2 Victory Points are scored by the side holding the ball at the end of each enemy model Activation.\n\n- 1 Victory Point is scored for killing an enemy model that is holding the Oddball.\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/oddball-reloaded.jpg",
+   "alt": "Oddball Reloaded scenario map: an 8x8 cube board with a red deployment zone in the top left, a blue deployment zone in the bottom right, four cubes marked W for Weapon Drop Markers, a skull icon near the centre left marking the Oddball's starting cube, and four R markers around the board edge.",
+   "caption": "W marks a Weapon Drop Marker cube. The skull icon marks the Oddball's starting cube. R marks a Respawn Marker location. The red and blue areas are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-1be33c53.png",
+    "alt": "The Oddball Marker: a black skull in a circle, labelled Oddball Marker."
+   }
+  ],
+  "set": "OP Kits",
+  "board": "8x8",
+  "rounds": 6,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  },
+  "roundNotes": {
+   "2": "From now on the Oddball respawns back to its starting point."
+  }
+ },
+ {
+  "id": "attrition",
+  "name": "Attrition",
+  "source": "Scenario_Attrition",
+  "tag": "War Games",
+  "flavour": "Force the enemy to deploy their reinforcements, then annihilate them!",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "- Place a Weapon Drop marker in cubes marked W.\n\n- Place a Respawn marker in the locations marked R.\n\nThe Starting Player chooses the red or blue deployment zones and matching Respawn markers. You must deploy at least one model in each deployment zone of your colour."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "Both players begin the game with a set number of permitted respawns: Equal to the number of models in their Fireteam for a short game, 1.5x that number for a medium game, 2x that number for a long game (rounding all fractions down). This will mean a different number for each player if they have different sized teams. Keep track of the number of respawns remaining as the game progresses.\n\nWhen a model is killed, it can either be permanently removed from the game (declare this when it’s killed) or respawned when that model is next due to be activated (you may not mark dead models as activated and leave them off the board until a future round).\n\nIf a player has no respawns left, when one of their models is killed it is not removed from the board but left in place with wound markers equal to its Health stat (Downed status). While Downed, models take up their usual space in a cube, and may be moved by Frag attacks on the cube. They take no other part in the game until a friendly model in the same cube takes an Auxiliary action to revive them, at which point they are back in the game with wound markers equal to half their Health stat (rounded down) and all Energy Shields depleted.\n\nIf both players have no respawns left, at the start of the next round the available playspace will decrease to the central 6x6 cubes, and then down to the central 4x4 cubes at the start of the round after that. Any model outside of the available playspace for any reason at this stage of the game is immediately and permanently removed from the game."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "When there is only one player left with ‘live’ models in the game, they win. This means all the enemy models are either waiting to respawn, have been permanently removed from the game, or are currently Downed (in any combination)."
+   }
+  ],
+  "map": {
+   "img": "maps/attrition.jpg",
+   "alt": "Attrition scenario map: an 8x8 cube board with red deployment cubes in the top left and bottom right corners, blue deployment cubes in the top right and bottom left corners, four cubes marked W for Weapon Drop Markers, two blue R markers at the top and bottom edges and two red R markers at the left and right edges.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. Each colour has two deployment zones, in diagonally opposite corners, and at least one model must start in each of them."
+  },
+  "tokens": [],
+  "set": "War Games",
+  "board": "8x8",
+  "rounds": null,
+  "score": null,
+  "counters": [
+   {
+    "label": "Respawns left",
+    "perSide": true,
+    "calc": "attrition"
+   }
+  ]
+ },
+ {
+  "id": "total-control",
+  "name": "Total Control",
+  "source": "Scenario_Total_Control",
+  "tag": "War Games",
+  "flavour": "Total Control features two Fireteams contesting Control Zones on the map. You must dominate all areas to achieve success.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "- Place a Weapon Drop marker in cubes marked W.\n\n- Place a Respawn marker in the locations marked R.\n\n- The Starting Player chooses the red or blue deployment zones and matching Respawn markers.\n\n- Control Zone (scenario object) location is determined during the game."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "At the start of Round 1, roll a single d8. The number rolled determines the position of Control Zones A, B and C (the map shows all the possible Zone positions). Mark each Zone with a grey Neutral marker.\n\nCapture a neutral Control Zone for your team, or return an enemy-held Zone to Neutral, by having a friendly model and no enemy models in that cube at the end of an enemy activation. Captured Control Zones are marked for the appropriate team by placing the Red / Blue zone marker on top of the Neutral marker. Remove the colour marker if it is returned to Neutral again.\n\nIf at any time all three Control Zones are in your colour, immediately score 1 point for your team and roll a d8 to determine new positions for all the Zones and reset them to Neutral (reroll if you roll the current positions)."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "The game will end immediately when one player has scored 3 points. If neither player has reached 3 points at the end of round 8, the player with most points at that time wins / equal points is a tied game (or if both players agree, keep playing until one player has scored 3 points)."
+   }
+  ],
+  "map": {
+   "img": "maps/total-control.jpg",
+   "alt": "Total Control scenario map: an 8x8 cube board with red deployment cubes in the top corners, blue deployment cubes in the bottom corners, three cubes marked W for Weapon Drop Markers, six R markers around the board edge, and twelve yellow labels marking the possible Control Zone positions: four A positions, four B positions and four C positions, each tagged with a d8 range of 1-2, 3-4, 5-6 or 7-8.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. The yellow labels show every possible Control Zone position: the d8 roll picks which A, B and C cubes are used. The red and blue cubes are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-081b23b4.png",
+    "alt": "The three Control Zone markers: a grey Neutral marker, a red marker and a blue marker."
+   }
+  ],
+  "set": "War Games",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Points",
+   "target": 3
+  },
+  "rollers": [
+   {
+    "kind": "d8",
+    "label": "Control Zone positions",
+    "rows": [
+     [
+      1,
+      2,
+      "A, B and C at 1-2"
+     ],
+     [
+      3,
+      4,
+      "A, B and C at 3-4"
+     ],
+     [
+      5,
+      6,
+      "A, B and C at 5-6"
+     ],
+     [
+      7,
+      8,
+      "A, B and C at 7-8"
+     ]
+    ],
+    "avoidLast": true,
+    "note": "Roll at round 1 and whenever a side scores; re-roll the current positions."
+   }
+  ]
+ },
+ {
+  "id": "attrition-elimination",
+  "name": "Attrition <<Elimination>>",
+  "source": "Scenario_Attrition_Elimination",
+  "tag": "Defiance",
+  "flavour": "Eliminate the entire enemy force, before they eliminate yours.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "Place a Weapon Drop marker in cubes marked **W**. The Starting Player chooses the red or blue deployment zones. You must deploy at least two models in each deployment zone of your colour."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "When a model is killed, it is not removed from the board but left in place with a **Downed status token**. While Downed, models take up their usual space in a cube, and may be moved by Frag attacks on the cube. They take no other part in the game until a friendly model in the same cube takes an Auxiliary action to revive them, at which point they are back in the game with Wound Markers equal to half their Health stat (rounded down) and all Energy Shields depleted.\n\nAn enemy model in the same cube as a Downed model may take an Auxiliary action to kill the Downed model (the downed model is permanently removed from the game).\n\nAt the start of round 5, the available playspace will decrease to the central 6x6 cubes, and then down to the central 4x4 cubes at the start of round 6. The perimeters of these reduced play areas are not treated as solid walls. Any model left outside of the available playspace when it shrinks, or moved out of the available playspace for any reason at this stage of the game is immediately and permanently removed from the game."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "When there is only 1 player left with ‘live’ models in the game, they win. This means all the enemy models have either been permanently removed from the game or are currently Downed (in any combination)."
+   }
+  ],
+  "map": {
+   "img": "maps/attrition-elimination.jpg",
+   "alt": "Attrition Elimination scenario map: an 8x8 cube board with red deployment zones in the top left and bottom right corners, blue deployment zones in the top right and bottom left corners, four cubes marked W for Weapon Drop Markers, and no Respawn Markers.",
+   "caption": "W marks a Weapon Drop Marker cube. Each colour has two deployment zones, in diagonally opposite corners, and at least two models must start in each. There are no Respawn Markers in this scenario."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-163b20ea.png",
+    "alt": "The Downed Token: a red downward arrow with a black skull, labelled Downed Token."
+   }
+  ],
+  "set": "Defiance",
+  "elim": true,
+  "board": "8x8",
+  "rounds": null,
+  "score": null,
+  "roundNotes": {
+   "5": "Playspace shrinks to the central 6x6 cubes.",
+   "6": "Playspace shrinks to the central 4x4 cubes."
+  }
+ },
+ {
+  "id": "vip",
+  "name": "VIP",
+  "source": "Scenario_VIP",
+  "tag": "Defiance",
+  "flavour": "You must protect the Very Important Person at all costs. With your skill, your bravery and with your lives if necessary.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "Place a Weapon Drop marker in each cube marked **W**. Place a Respawn marker in each location marked **R**.\n\nThe Starting Player chooses the red or blue deployment zones and matching Respawn markers."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "At the start of Round 1, both players randomly pick a member of their own Fireteam to be their VIP (roll a die, or pick blind from the unit profile cards). The VIP model is marked with a VIP Marker so it is clear for both players which are VIPs. Whilst it is a VIP, that unit has +2 to its Health stat. If your VIP is killed for any reason, the opponent scores 1 Victory Point. Other units are not worth any victory points if killed. If your VIP has been killed, the next friendly model to respawn onto the board becomes your new VIP."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "The game will end immediately when one player has scored 4 Victory Points. If neither player has reached 4 victory points at the end of round 8, the player with most Victory Points at that time wins / equal Victory Points is a tied game (or if both players agree, keep playing until one player has scored 4 Victory Points)."
+   }
+  ],
+  "map": {
+   "img": "maps/vip.jpg",
+   "alt": "VIP scenario map: an 8x8 cube board with a blue deployment zone in the upper middle, a red deployment zone in the lower middle, four cubes marked W for Weapon Drop Markers across the centre, and six R markers around the board edge, three red and three blue.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. The red and blue areas are the two deployment zones."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-df404885.png",
+    "alt": "The two VIP Markers: a red VIP banner and a blue VIP banner, labelled VIP Markers."
+   }
+  ],
+  "set": "Defiance",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 4
+  },
+  "counters": []
+ },
+ {
+  "id": "assault",
+  "name": "Assault",
+  "source": "Scenario_Assault",
+  "tag": null,
+  "flavour": "Teamwork is the key to getting the bomb into your opponent’s base, arming it and reducing the place to rubble. If skills and tactics aren’t working, use overwhelming force instead.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "Place randomly selected Weapon tokens in all cubes marked W.\n\nPlace a Respawn marker in the locations marked R.\n\nPlace a Bomb marker (scenario object) in the locations marked B.\n\nThe Starting Player chooses the red or blue deployment zones and matching Bomb markers."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "Your Bomb can be picked up by moving into, within, out of or through the cube containing the Bomb marker. Your team may not pick up the enemy’s Bomb.\n\nWhenever there is a teammate in the same or an adjacent cube, the Bomb carrier may use the keyword Fearless. If the Bomb carrier is killed, the Bomb will transfer to a teammate in the same or an adjacent cube if there are any (controlling player chooses which one), otherwise the Bomb will be dropped in the cube where the carrier is killed. The Bomb carrier may take an Auxiliary action to pass the Bomb to a teammate in the same or an adjacent cube. The Bomb carrier may not take any Shoot action. When making a Fight test in an Assault action it must always use the following profile:\n\n| **Name** | **Range** | **AP** | **Keywords**           |\n|----------|-----------|--------|------------------------|\n| **Slam** | CC        | \\-     | Knockback, Unstoppable |\n\nIf your Bomb is being carried in the enemy’s deployment zone at the end of an enemy activation, the Bomb will gain an Arm point. When the bomb has 3 Arm points, it will detonate and the game will end."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "The game will end immediately when one player has scored 3 victory points. If neither player has reached 3 victory points at the end of round 8, the player with most victory points at that time wins / equal victory points is a tied game (or if both players agree, keep playing until one player has scored 3 victory points)."
+   }
+  ],
+  "map": {
+   "img": "maps/assault.jpg",
+   "alt": "Assault scenario map: an 8x8 cube board with a blue deployment zone in the upper middle, a red deployment zone in the lower middle, four cubes marked W for Weapon tokens across the centre, a blue B cube below the blue zone and a red B cube above the red zone for the Bomb markers, and six R markers around the board edge, three blue and three red.",
+   "caption": "W marks a Weapon token cube. B marks a Bomb marker's starting cube, in that team's colour. R marks a Respawn Marker location. The red and blue areas are the two deployment zones."
+  },
+  "tokens": [],
+  "set": "Other",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 3
+  },
+  "counters": [
+   {
+    "label": "Bomb Arm points",
+    "perSide": true,
+    "max": 3
+   }
+  ]
+ },
+ {
+  "id": "assault-elimination",
+  "name": "Assault <<Elimination>>",
+  "source": "Scenario_Assault_Elimination",
+  "tag": null,
+  "flavour": "Teamwork is the key to getting the bomb into your opponent’s base, arming it and reducing the place to rubble. If skills and tactics aren’t working, use overwhelming force instead.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "Place randomly selected Weapon tokens in all cubes marked W.\n\nPlace a Bomb marker (scenario object) in the locations marked B.\n\nThe Starting Player chooses the red or blue deployment zones and matching Bomb markers."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "Your Bomb can be picked up by moving into, within, out of or through the cube containing the Bomb marker. Your team may not pick up the enemy’s Bomb.\n\nWhenever there is a teammate in the same or an adjacent cube, the Bomb carrier may use the keyword Fearless. If the Bomb carrier is killed, the Bomb will transfer to a teammate in the same or an adjacent cube if there are any (controlling player chooses which one), otherwise the Bomb will be dropped in the cube where the carrier is killed. The Bomb carrier may take an Auxiliary action to pass the Bomb to a teammate in the same or an adjacent cube. The Bomb carrier may not take any Shoot action. When making a Fight test in an Assault action it must always use the following profile:\n\n| **Name** | **Range** | **AP** | **Keywords**           |\n|----------|-----------|--------|------------------------|\n| **Slam** | CC        | \\-     | Knockback, Unstoppable |\n\nIf your Bomb is being carried in the enemy’s deployment zone at the end of an enemy activation, the Bomb will gain an Arm point. When the bomb has 3 Arm points, it will detonate and the game will end."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "The first player to detonate their Bomb immediately wins. Any other result is a tie.\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/assault-elimination.jpg",
+   "alt": "Assault Elimination scenario map: an 8x8 cube board with a blue deployment zone across the top, a red deployment zone across the bottom, four cubes marked W for Weapon tokens across the centre, a blue B cube below the blue zone and a red B cube above the red zone for the Bomb markers, and no Respawn Markers.",
+   "caption": "W marks a Weapon token cube. B marks a Bomb marker's starting cube, in that team's colour. The blue area at the top and the red area at the bottom are the two deployment zones. There are no Respawn Markers in this scenario."
+  },
+  "tokens": [],
+  "set": "Other",
+  "elim": true,
+  "board": "8x8",
+  "rounds": null,
+  "score": {
+   "label": "Victory Points"
+  },
+  "counters": [
+   {
+    "label": "Bomb Arm points",
+    "perSide": true,
+    "max": 3
+   }
+  ]
+ },
+ {
+  "id": "strongholds-elimination",
+  "name": "Strongholds <<Elimination>>",
+  "source": "Scenario_Strongholds_Elimination",
+  "tag": null,
+  "flavour": "A desperate fight to get bodies to the objectives and clear out the opposing forces. Careful selection of which one and timing your advance will be the key to victory.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Setup",
+    "md": "Place randomly selected Weapon tokens in all cubes marked W.\n\nThe starting player chooses the red or blue deployment zone.\n\nPlace 3 randomly selected Victory Point (VP) objective markers (from the 1, 2, 3 and 4VP markers) in the cubes marked O."
+   },
+   {
+    "h": "Scenario Rules",
+    "md": "At the end of each round, score the VPs shown on each VP marker if you have a model in the cube with the marker but no enemy models in the cube. VP objective markers may not be picked up or moved."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "At the end of round 3, the player with the most Victory Points wins."
+   }
+  ],
+  "map": {
+   "img": "maps/strongholds-elimination.jpg",
+   "alt": "Strongholds Elimination scenario map: an 8x8 cube board with a red deployment zone in the top right, a blue deployment zone on the left and bottom left, four cubes marked W for Weapon tokens, three cubes marked O for the Victory Point objective markers, and no Respawn Markers.",
+   "caption": "W marks a Weapon token cube. O marks a cube that takes one of the three Victory Point objective markers. The red and blue areas are the two deployment zones. There are no Respawn Markers in this scenario."
+  },
+  "tokens": [],
+  "set": "Other",
+  "elim": true,
+  "board": "8x8",
+  "rounds": 3,
+  "score": {
+   "label": "Victory Points"
+  },
+  "rollers": [
+   {
+    "kind": "pick",
+    "label": "Pick 3 Victory Point markers",
+    "from": [
+     "1VP",
+     "2VP",
+     "3VP",
+     "4VP"
+    ],
+    "n": 3,
+    "note": "Most Victory Points at the end of round 3 wins."
+   }
+  ]
+ },
+ {
+  "id": "dominion",
+  "name": "Dominion",
+  "source": "Scenario_Dominion",
+  "tag": null,
+  "flavour": "In this scenario, two sides compete to fortify a base and take out the enemy team.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "Zones are areas of 2x2 cubes as shown on the map in grey, to the full height of any stack. The objective of the scenario is to secure and fortify each zone on the map, until one side has scored enough Victory Points to win.\n\nA player secures a zone for their team by having more friendly models in that zone at the end of a Round than their opponent. A zone remains secured by a team until the enemy team secures it for themselves, or it is fortified (see below). Zones can therefore change ownership throughout the game.\n\nAt the start of Round 3, any zone already secured by a team can be fortified. The zone must contain no enemy models, and the active friendly model within that zone must perform a Long Auxiliary action to do so. Once a zone is fortified, it cannot then change ownership for the remainder of the game. While within a zone that has been secured and fortified by their team, all friendly models have the Repair Field item effect.\n\nAt the beginning of Round 6, one fortified zone per team (each player chooses one of theirs) gains an immediate randomised Weapon token, picked by the controlling player and placed in a cube in that zone."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game mode lasts up to 8 Rounds, or until a team scores 35 Victory Points.\n\n- Each secured zone with one or more friendly models in it at the end of a Round is worth 1 Victory Point to that team.\n\n- Each fortified zone with one or more friendly models in it at the end of a Round is worth 4 Victory Points to that team.\n\n- Each enemy killed from Round 6 onwards is worth 1 Victory Point.\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/dominion.jpg",
+   "alt": "Dominion scenario map: an 8x8 cube board on a UNSC facility board, with red deployment zones in the top left and top right corners, blue deployment zones in the bottom left and bottom right corners, four cubes marked W for Weapon Drop Markers, grey 2x2 zones across the board, and eight R markers in pairs around the board edge.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. The grey 2x2 areas are the zones to secure and fortify. Each colour has two deployment zones, in the corners of its own board edge."
+  },
+  "tokens": [],
+  "set": "Other",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  },
+  "roundNotes": {
+   "3": "Secured zones can now be fortified (Long Auxiliary action).",
+   "6": "Each side adds a Weapon token to one fortified zone. Kills now score 1 VP."
+  }
+ },
+ {
+  "id": "generator-raid",
+  "name": "Generator Raid",
+  "source": "Scenario_Generator_Raid",
+  "tag": null,
+  "flavour": "Listen up! These generators need to stay online so we can get our vehicles deployed along the bridge and evac civilians. SITREP: the base has been breached. You’ve got hostiles incoming. Get those generators active for as long as possible, there are two generators to defend. Good luck marine.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "Deploy both Generators on the map as shown below. Each Generator has 30 HP and 2 Armour. Generators fill their entire cube’s capacity, so it is impassable to all other units. As soon as a Generator is reduced to 0 HP it will explode and is destroyed. All adjacent cubes are immediately hit with the following attack:\n\n- Frag (5), Blast\n\nOnce destroyed, remove the Generator from play. The cube is now clear for units to enter.\n\nA defending unit (Red Team) may perform a Long Auxiliary action when in a cube adjacent to a Generator, to Deploy Shields. That Generator gains Energy Shield (3). This may be performed once per game, per Generator."
+   },
+   {
+    "h": "UNSC Defence Shield",
+    "md": "While in a cube containing a UNSC Defence Shield, a unit has +1 Armour against Shoot actions."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game mode lasts up to 8 Rounds, or until a team scores 35 Victory Points.\n\n- Red Team scores 3 Victory Points per Generator that is still in play at the end of each Round.\n\n- Blue Team scores 15 Victory Points per Generator destroyed."
+   }
+  ],
+  "map": {
+   "img": "maps/generator-raid.jpg",
+   "alt": "Generator Raid scenario map: an 8x8 cube board on a UNSC facility board, with a blue deployment zone across the top row, a red deployment zone across the bottom row, four cubes marked W for Weapon Drop Markers, four circular generator tokens in two pairs near the centre, two black L-shaped barrier marks beside them, and eight R markers around the board edge, four blue and four red.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. The circular tokens are the Generators. Blue deploys along the top edge and Red along the bottom."
+  },
+  "tokens": [],
+  "set": "Other",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  },
+  "sides": {
+   "red": "Red (defenders)",
+   "blue": "Blue (attackers)"
+  },
+  "counters": [
+   {
+    "label": "Generator 1 HP",
+    "perSide": false,
+    "start": 30,
+    "max": 30
+   },
+   {
+    "label": "Generator 2 HP",
+    "perSide": false,
+    "start": 30,
+    "max": 30
+   }
+  ]
+ },
+ {
+  "id": "land-grab",
+  "name": "Land Grab",
+  "source": "Scenario_Land_Grab",
+  "tag": null,
+  "flavour": "Control vital areas of the map before your opponent in this shifting landscape!",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "After both players have deployed, randomly determine three initial active zones by rolling three D8, re-rolling any duplicates. Zones are areas of 2x2 cubes as shown on the map, to the full height of any stack.\n\nAt the end of a Round, an active zone becomes Secured to the team who has the most models that are not “Downed” or “Pinned” within the zone. This will remain Secured to that player until new Zones are randomly determined as below:If at the end of a Round all three zones are secured, the players now roll to randomly determine 2 new active zones. If this results in the same zones being activated, they are no longer secured for the next Round.\n\n- If at the end of a Round all three initial zones are Secured, roll to randomly determine 2 new active zones for the rest of the game. If this results in the same zones being activated, they are no longer Secured for the next Round. The other 2 zones are inactive."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game mode lasts up to 8 Rounds, or until a team scores 35 Victory Points.\n\n- A Secured Zone is worth 4 Victory Points to the team who controls it at the end of the Round.\n\n- From Round 2 onwards, teams will also score 1 Victory Point for every model they kill per Round.\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": {
+   "img": "maps/land-grab.jpg",
+   "alt": "Land Grab scenario map: an 8x8 cube board on a Forerunner and forest board, with a red deployment zone in the top left and bottom right and a blue deployment zone in the top right and bottom left, four cubes marked W for Weapon Drop Markers, four shaded 2x2 zones labelled 1-2, 3-4, 5-6 and 7-8, and eight R markers in pairs around the board edge.",
+   "caption": "W marks a Weapon Drop Marker cube. R marks a Respawn Marker location. The four shaded 2x2 areas are the possible zones, each labelled with the D8 range that activates it. Each colour has two deployment zones, in diagonally opposite corners."
+  },
+  "tokens": [],
+  "set": "Other",
+  "board": "8x8",
+  "rounds": 8,
+  "score": {
+   "label": "Victory Points",
+   "target": 35
+  },
+  "rollers": [
+   {
+    "kind": "d8",
+    "label": "Initial active zones",
+    "n": 3,
+    "distinct": true,
+    "rows": [
+     [
+      1,
+      2,
+      "1-2"
+     ],
+     [
+      3,
+      4,
+      "3-4"
+     ],
+     [
+      5,
+      6,
+      "5-6"
+     ],
+     [
+      7,
+      8,
+      "7-8"
+     ]
+    ],
+    "note": "After deployment."
+   },
+   {
+    "kind": "d8",
+    "label": "New active zones",
+    "n": 2,
+    "distinct": true,
+    "rows": [
+     [
+      1,
+      2,
+      "1-2"
+     ],
+     [
+      3,
+      4,
+      "3-4"
+     ],
+     [
+      5,
+      6,
+      "5-6"
+     ],
+     [
+      7,
+      8,
+      "7-8"
+     ]
+    ],
+    "note": "Once all three initial zones are Secured."
+   }
+  ],
+  "roundNotes": {
+   "2": "Kills now score 1 VP each."
+  }
+ },
+ {
+  "id": "big-team-extraction",
+  "name": "Big Team Extraction",
+  "source": "Scenario_Big_Team_Extraction",
+  "tag": "BIG TEAM BATTLE",
+  "flavour": "It’s a race against time to secure vital assets before your opponent claims them all…",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "At the start of Round 1, only the central Extraction Zone marked with a 7 will be active. After this, the active Extraction Zones will change each Round. Extraction Zones are areas of 2x2 cubes as shown on the map, to the full height of any stack.\n\nAt the start of Round 2, after rolling Command Dice, roll 2 D8s and refer to the map for the next two Extraction Zone locations. Mark them with a token to represent the extraction device (a Scenario Object). If you roll a double, or an 8, or a duplicate from last round, the side with the fewest Victory Points picks the zone to activate this Round.\n\nThe extraction device can be armed by taking an Auxiliary action with a model of your Fireteam in that zone. There must be no enemy models in the same zone to do so. Place a token of your colour in the zone to mark the armed extraction device, in the cube the arming model is currently in. It cannot then be moved from that cube this Round.\n\nEnemy coloured extraction devices can be disarmed by taking an Auxiliary action with a model of your Fireteam in that cube. There must be no enemy models in the same cube to do so. This removes the enemy colour token for the whole zone.\n\nArming and disarming extraction devices are different Auxiliary actions (so both can be performed by a unit in one activation).\n\nAt the end of the Round, whichever team has the extraction device armed on a zone, secures and scores for that zone. At the beginning of each following Rounds, the extraction device must then change to a different zone."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game mode lasts up to 6 Rounds, or until a team scores 50 Victory Points.\n\n- Teams will also score 1 Victory Point for every model they kill per round, if playing without Respawns, this will increase to 2 Victory Points per kill.\n\n- Arming or Disarming an extraction device is worth an immediate 2 Victory Points. At the end of the Round a secured Extraction Zone is worth 5 Victory Points.\n\n- Each Achievement is worth 1 Victory Point (Unless otherwise stated)"
+   }
+  ],
+  "map": {
+   "img": "maps/big-team-extraction.jpg",
+   "alt": "Big Team Extraction scenario map: a wide 16x8 cube board made from two mats, with a red deployment strip along the top middle and a blue deployment strip along the bottom middle, six cubes marked W for Weapon Drop Markers, seven shaded 2x2 Extraction Zones numbered 1 to 7 with zone 7 in the centre, and eight R markers around the board edge, four red and four blue.",
+   "caption": "W marks a Weapon Drop Marker cube. The shaded 2x2 areas numbered 1 to 7 are the Extraction Zones; the D8 roll selects which are active. R marks a Respawn Marker location. Red deploys along the top and Blue along the bottom."
+  },
+  "tokens": [],
+  "set": "Big Team Battle",
+  "btb": true,
+  "board": "16x8",
+  "rounds": 6,
+  "score": {
+   "label": "Victory Points",
+   "target": 50
+  },
+  "rollers": [
+   {
+    "kind": "d8",
+    "label": "Extraction zones",
+    "n": 2,
+    "rows": [
+     [
+      1,
+      1,
+      "Zone 1"
+     ],
+     [
+      2,
+      2,
+      "Zone 2"
+     ],
+     [
+      3,
+      3,
+      "Zone 3"
+     ],
+     [
+      4,
+      4,
+      "Zone 4"
+     ],
+     [
+      5,
+      5,
+      "Zone 5"
+     ],
+     [
+      6,
+      6,
+      "Zone 6"
+     ],
+     [
+      7,
+      7,
+      "Zone 7"
+     ],
+     [
+      8,
+      8,
+      "Side with fewest VP picks"
+     ]
+    ],
+    "dupPick": true,
+    "note": "From round 2. A double, an 8 or a zone from last round lets the side with fewest VP pick."
+   }
+  ],
+  "roundNotes": {
+   "1": "Only Extraction Zone 7 is active."
+  }
+ },
+ {
+  "id": "big-team-invasion-elimination",
+  "name": "Big Team Invasion <<Elimination>>",
+  "source": "Scenario_Big_Team_Invasion_Elimination",
+  "tag": "BIG TEAM BATTLE",
+  "flavour": "Your team is sent for a tactical invasion of the enemy’s base, to secure artifacts of value and retrieve at all costs…",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "Zones are areas of 2x2 cubes as shown on the map, to the full height of any stack.\n\nBlue Team must secure the zones marked with an X. To secure a zone, Blue team needs to have more models in that zone than Red team does. At the end of the Round, if Blue Team secures a zone, place a Power Seed token in that zone.\n\nBlue Team must then take the Power Seed back to a cube marked PS PS on the map. While carrying a Power Seed, a model may not make Sprint or Shoot actions. If the model was performing a Sprint action when it picked up the Power Seed, it may not move any further. While carrying a Power Seed, a model may throw it as an Auxiliary action. Choose a target cube at up to Range 2, then make a 3 Dice Ranged test (2) with no modifiers or rerolls allowed. If the test is successful, the Power Seed lands in the target cube. If the test is failed, the Power Seed scatters from the target cube.\n\nDuring their Activation, a model carrying a Power Seed may place it down in their cube as a free action. A Power Seed is dropped in the cube if the model carrying it is killed, unless the model is killed in an Assault, in which case the enemy model involved in the Assault takes the Power Seed instead (if not already carrying one)."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "The game will last up to 8 rounds, or until one of the following conditions have been met:\n\n- At the end of a Round, Blue Team has successfully returned 2 Power Seeds to the cubes marked PS (one in each cube, or both in one cube).\n\n- Red Team has eliminated all of Blue Team."
+   }
+  ],
+  "map": {
+   "img": "maps/big-team-invasion-elimination.jpg",
+   "alt": "Big Team Invasion scenario map: a wide 16x8 cube board made from two mats, with a blue deployment column down the left edge and a red deployment column down the right edge, six cubes marked W for Weapon Drop Markers, two shaded 2x2 zones marked X toward the right of centre, two cubes marked PS inside the blue deployment column, and no Respawn Markers.",
+   "caption": "W marks a Weapon Drop Marker cube. The two shaded 2x2 zones marked X are the zones Blue Team must secure. PS marks the two cubes a Power Seed must be returned to. Blue deploys down the left edge and Red down the right. There are no Respawn Markers in this scenario."
+  },
+  "tokens": [],
+  "set": "Big Team Battle",
+  "btb": true,
+  "elim": true,
+  "board": "16x8",
+  "rounds": 8,
+  "score": null,
+  "sides": {
+   "red": "Red (defenders)",
+   "blue": "Blue (invaders)"
+  },
+  "counters": [
+   {
+    "label": "Power Seeds returned (Blue)",
+    "perSide": false,
+    "max": 2
+   }
+  ]
+ },
+ {
+  "id": "big-team-mac-round-incoming",
+  "name": "Big Team MAC Round Incoming!",
+  "source": "Scenario_Big_Team_MAC_Round_Incoming",
+  "tag": "BIG TEAM BATTLE",
+  "flavour": "Everybody’s on borrowed time, as the UNSC charge up and come about to fire a MAC round at the battlefield…",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "Zones are areas of 2x2 cubes as shown on the map, to the full height of any stack. Each zone is worth 5 points if “secured”. To secure a zone, you simply need more models than your opponent in that zone at the end of a Round. If you secure all three zones at the end of a Round you will score an extra 5 Victory Points.\n\nOn Rounds 4 and 5, the zones are worth 6 Victory Points each and securing all of them is worth an extra 6 Victory Points.\n\nThe yellow pads on the map are Man Cannons. When a model enters a cube containing a Man Cannon for any reason, place the model 8 cubes away from the Man Cannon, in the direction indicated by the arrows, at the top of any cube stack. This move is free and will ignore all terrain and models along the path. The model then scatters from the square it landed in and may then continue its activation as normal. At the start of Round 5, the MAC round fires from the UNSC ship in orbit. All cubes within the orange blast zone in the middle of the map are hit with the following attack – (the side with the fewest Victory Points rolls once for this attack, and this is applied to all cubes in the blast zone.)\n\n- Frag (8), AP 2, EMP\n\nAny kills made by this MAC round will award Victory Points in the usual manner to opposing team."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game mode lasts up to 6 Rounds, or until a team scores 100 Victory Points.\n\n- Teams will also score 1 Victory Point for every model they kill per round. If playing without Respawns, this would increase to 2 Victory Points per kill.\n\n- Each Achievement is worth 1 Victory Point (Unless otherwise stated)"
+   }
+  ],
+  "map": {
+   "img": "maps/big-team-mac-round-incoming.jpg",
+   "alt": "Big Team MAC Round Incoming scenario map: a wide 16x8 cube board made from two mats, with a red deployment strip along the top middle and a blue deployment strip along the bottom middle, an orange blast zone covering the central area, six cubes marked W for Weapon Drop Markers, three shaded 2x2 zones labelled A, B and C across the centre, two yellow Man Cannon pads with arrows on the left and right, and eight R markers around the board edge.",
+   "caption": "W marks a Weapon Drop Marker cube. A, B and C are the three 2x2 zones. The yellow pads with arrows are Man Cannons, and the arrow shows the direction of travel. The orange area in the middle is the MAC blast zone. R marks a Respawn Marker location. Red deploys along the top and Blue along the bottom."
+  },
+  "tokens": [
+   {
+    "img": "maps/t-19e1c044.png",
+    "alt": "A Man Cannon pad: a yellow square with a double chevron arrow."
+   }
+  ],
+  "set": "Big Team Battle",
+  "btb": true,
+  "board": "16x8",
+  "rounds": 6,
+  "score": {
+   "label": "Victory Points",
+   "target": 100
+  },
+  "roundNotes": {
+   "4": "Zones are worth 6 VP each, 6 more for all three.",
+   "5": "MAC round fires on the blast zone: Frag (8), AP 2, EMP. Fewest-VP side rolls. Zones still worth 6."
+  }
+ },
+ {
+  "id": "big-team-strongholds",
+  "name": "Big Team Strongholds",
+  "source": "Scenario_Big_Team_Strongholds",
+  "tag": "BIG TEAM BATTLE",
+  "flavour": "In Big Team Strongholds, the teams compete to capture four static zones on the map to earn points. Zones are areas of 2x2 cubes as shown on the map, to the full height of any stack.",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "Victory Points are scored at the end of each Round, according to the score listed on the zone in the map above. Players will score if they have more models than their opponent does in each zone."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game mode lasts up to 6 Rounds, or until a team scores 50 Victory Points.\n\n- Teams will also score 1 Victory Point for every model they kill per Round. If playing without Respawns, this will increase to 2 Victory Points per kill.\n\n- Each Achievement is worth 1 Victory Point (Unless otherwise stated)"
+   }
+  ],
+  "map": {
+   "img": "maps/big-team-strongholds.jpg",
+   "alt": "Big Team Strongholds scenario map: a wide 16x8 cube board made from two mats, with a red deployment column down the left edge and a blue deployment column down the right edge, six cubes marked W for Weapon Drop Markers, four 2x2 zones in the centre scoring 3, 2, 2 and 3 Victory Points, and eight R markers along the top and bottom edges, four red and four blue.",
+   "caption": "W marks a Weapon Drop Marker cube. The four shaded 2x2 zones show the Victory Points they score. R marks a Respawn Marker location. Red deploys down the left edge and Blue down the right."
+  },
+  "tokens": [],
+  "set": "Big Team Battle",
+  "btb": true,
+  "board": "16x8",
+  "rounds": 6,
+  "score": {
+   "label": "Victory Points",
+   "target": 50
+  }
+ }
+]

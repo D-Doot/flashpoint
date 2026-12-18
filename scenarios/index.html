@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashpoint scenario browser</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#20261d">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script src="../shell.js" defer></script>
+
+<meta name="claude:search" content="A scenario browser and builder for the Halo: Flashpoint tabletop skirmish game. Browse the Core, OP Kits, War Games, Defiance, Elimination and Big Team Battle scenarios with their maps and rules, roll random zones and weapon drops, track rounds and Victory Points during a game, and draw your own scenario on an 8x8 or 16x8 grid. Dark olive and steel army-list tool.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ece4,#161a14);--panel:light-dark(#ffffff,#20261d);--panel2:light-dark(#f3f5ef,#2a3126);
+--ink:light-dark(#1b2117,#e8ecdf);--mute:light-dark(#5b6553,#a3ad97);--line:light-dark(#cfd5c6,#3a4334);
+--olive:light-dark(#3f4a24,#4f5b2c);--acc:light-dark(#0a7fb0,#3ec7f2);--accInk:light-dark(#fff,#06202b);
+--red:light-dark(#c0261c,#ff6b5e);--blue:light-dark(#1769b8,#5fb0ff);--warn:light-dark(#9a6400,#f2b84b);--ok:light-dark(#2f7a3a,#7fd28a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Saira Condensed",Saira,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hdr{background:var(--olive);color:#f1f4e8;padding:16px 16px 0}
+.hdr .in,.page{max-width:1400px;margin:0 auto}
+.hdr h1{font-size:clamp(28px,4.4vw,44px);font-weight:800}
+.hdr .sub{color:#d4dbc3;margin:2px 0 10px}
+.nav{display:flex;gap:2px;overflow-x:auto}
+.nav button{min-height:48px;padding:6px 16px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#d4dbc3;font-family:"Saira Condensed";font-weight:700;font-size:19px;white-space:nowrap}
+.nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.page{padding:16px}
+.btn{min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.btn.sm{min-height:36px;padding:2px 10px;font-size:14px}
+.btn.red{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.pad{padding:12px 14px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.browse{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.browse{grid-template-columns:minmax(0,1fr)}}
+.list{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+@media(max-width:860px){.list{position:static;max-height:none}}
+.list .head{padding:12px;border-bottom:1px solid var(--line)}
+input[type=search],input[type=text],input[type=number],select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2)}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.chip{min-height:34px;padding:2px 10px;border:1px solid var(--line);border-radius:17px;background:transparent;font-size:14px}
+.chip[aria-pressed=true]{background:var(--olive);color:#f1f4e8;border-color:var(--olive)}
+.items{overflow:auto}
+@media(max-width:860px){.items{max-height:380px}}
+.items h4{font-size:15px;color:var(--mute);padding:10px 12px 2px;font-weight:600}
+.item{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:8px 12px;min-height:44px}
+.item b{display:block;font-weight:600;line-height:1.25}
+.item small{color:var(--mute);font-size:13px}
+.item[aria-current=true]{background:var(--panel2);box-shadow:inset 4px 0 0 var(--acc)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--mute);margin:0 4px 4px 0;white-space:nowrap}
+.tag.e{color:var(--red);border-color:currentColor}.tag.b{color:var(--blue);border-color:currentColor}
+.det h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+.flav{font-style:italic;color:var(--mute);margin:6px 0 12px;max-width:70ch}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.map img,.map svg{display:block;width:100%;height:auto;border-radius:6px}
+.map figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.toks{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.toks img{height:64px;width:auto;background:#fff;border-radius:6px;padding:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.facts div{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.facts b{display:block;font-family:"Saira Condensed";font-size:24px;line-height:1.1}
+.facts span{font-size:13px;color:var(--mute)}
+.md h3{font-size:22px;margin:16px 0 6px;font-weight:700}
+.md h4{font-size:18px;margin:12px 0 4px}
+.md p{margin:0 0 10px;max-width:75ch}
+.md ul,.md ol{margin:0 0 10px;padding-left:22px;max-width:75ch}
+.md li{margin-bottom:4px}
+.md table{border-collapse:collapse;margin:6px 0 12px;font-size:15px}
+.md td,.md th{border:1px solid var(--line);padding:4px 10px;text-align:left}
+.md th{background:var(--panel2)}
+.scroll{overflow-x:auto}
+.roller{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;background:var(--panel2)}
+.roller .res{font-family:"Saira Condensed";font-weight:700;font-size:22px}
+.roller .res small{font-family:Saira;font-weight:500;font-size:14px;color:var(--mute)}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
+@media(max-width:1100px){.play{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.play>.side3{grid-column:1/-1!important;grid-row:auto!important}}
+@media(max-width:700px){.play{grid-template-columns:minmax(0,1fr)}.play>*{grid-column:1/-1!important;grid-row:auto!important}}
+.team{border-top:6px solid var(--c);text-align:center}
+.team input{text-align:center;font-weight:600;border-color:transparent;background:transparent}
+.big{font-family:"Saira Condensed";font-weight:800;font-size:84px;line-height:1;color:var(--c)}
+.cnt{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
+.cnt b{font-family:"Saira Condensed";font-size:30px;min-width:2.2em}
+.round{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.round .n{font-family:"Saira Condensed";font-weight:800;font-size:44px;line-height:1}
+.banner{padding:10px 14px;border-radius:6px;background:var(--panel);border:2px solid var(--warn);margin-bottom:12px;font-weight:600}
+.log{max-height:360px;overflow:auto;font-size:14px}
+.log div{padding:4px 0;border-bottom:1px solid var(--line)}
+.notes div{padding:6px 10px;border-left:4px solid var(--warn);background:var(--panel2);margin:6px 0;border-radius:0 6px 6px 0}
+.bld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1100px){.bld{grid-template-columns:minmax(0,1fr)}}
+.fld{margin-bottom:10px}
+.fld label,.lbl{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sec{border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px;background:var(--panel2)}
+.sec .row input{flex:1}
+.pal{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.pal button{min-height:38px;min-width:42px;padding:2px 8px;border:1px solid var(--line);border-radius:5px;background:var(--panel2);font-weight:600;font-size:14px}
+.pal button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.editor svg{width:100%;height:auto;touch-action:none;user-select:none;display:block}
+.mini{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:6px}
+.mini.c4{grid-template-columns:minmax(0,1fr) 80px 80px auto}
+details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:50;font-weight:600}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);max-width:min(640px,94vw);width:100%}
+dialog::backdrop{background:#0008}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+@media print{.hdr,.list,.noprint{display:none!important}.browse,.dgrid{display:block}body{background:#fff;color:#000}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="in">
+<h1>Flashpoint scenarios</h1>
+<div class="sub">Browse the scenarios, roll their tables, keep score and Achievements at the table and build your own.</div>
+<nav class="nav" role="tablist" id="nav">
+<button role="tab" data-t="browse">Browse</button>
+<button role="tab" data-t="play">Play</button>
+<button role="tab" data-t="builder">Builder</button>
+<button role="tab" data-t="rules">Scenario rules</button>
+</nav></div></header>
+<main class="page" id="main"><div class="empty">Loading scenarios…</div></main>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const K_CUSTOM='hfp-scenarios-custom-v1',K_GAME='hfp-scenarios-game-v1',K_UI='hfp-scenarios-ui-v1',K_DRAFT='hfp-scenarios-draft-v1';
+const d8=()=>1+Math.floor(Math.random()*8);
+const SETS=['Core Rule Book','OP Kits','War Games','Defiance','Big Team Battle','Other'];
+let BUILT=[],RULES=[],ACH=null;
+const usesAch=s=>/achievement/i.test((s.sections||[]).map(x=>x.md).join(' '));
+const ui=LS.get(K_UI,{});
+const S={tab:'browse',sel:ui.sel||'slayer',filter:'All',q:'',custom:LS.get(K_CUSTOM,[]),game:LS.get(K_GAME,null),draft:LS.get(K_DRAFT,null),tool:'red',tokCol:'',zoneLabel:'A',tokText:'',rollLast:{}};
+const all=()=>[...BUILT,...S.custom];
+const byId=id=>all().find(s=>s.id===id);
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const saveCustom=()=>LS.set(K_CUSTOM,S.custom),saveGame=()=>LS.set(K_GAME,S.game),saveDraft=()=>LS.set(K_DRAFT,S.draft);
+
+/* ---------- small markdown renderer (paragraphs, lists, tables, headings, bold/italic) ---------- */
+function inl(t){return esc(t.replace(/\\\*/g,'\u0001').replace(/\\([^\w\s])/g,'$1')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<i>$2</i>').replace(/\u0001/g,'*')}
+function md(src){
+ const L=String(src||'').replace(/\r/g,'').split('\n');let h='',para=[],list=null,tbl=null;
+ const fp=()=>{if(para.length){h+='<p>'+inl(para.join(' '))+'</p>';para=[]}};
+ const fl=()=>{if(list){h+=list.render();list=null}};
+ const ft=()=>{if(tbl){let rows=tbl.filter(r=>!/^\|(?=.*-)[\s:|-]+\|$/.test(r.trim())).map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));const nohead=rows[0].every(c=>!c);if(nohead)rows=rows.slice(1);h+='<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i||nohead?'<td>'+inl(c)+'</td>':'<th>'+inl(c.replace(/\*\*/g,''))+'</th>').join('')+'</tr>').join('')+'</table></div>';tbl=null}};
+ function mkList(ol){const items=[],T=ol?'ol':'ul';return{items,ol,render(){let o='<'+T+'>',depth=0;items.forEach(it=>{const d=it.d>0?1:0;if(d>depth)o+='<ul>';if(d<depth)o+='</ul>';depth=d;o+='<li>'+inl(it.t)+'</li>'});if(depth)o+='</ul>';return o+'</'+T+'>'}}}
+ for(const raw of L){const line=raw.replace(/\s+$/,'');
+  if(!line.trim()){fp();ft();continue}
+  let m;
+  if(m=line.match(/^(#{1,4})\s+(.*)/)){fp();fl();ft();const lv=m[1].length;h+=lv<=2?'<h3>'+inl(m[2])+'</h3>':'<h4>'+inl(m[2])+'</h4>';continue}
+  if(line.trim().startsWith('|')){fp();fl();(tbl=tbl||[]).push(line);continue}
+  if(m=line.match(/^(\s*)(?:[-*]|(\d+)\.)\s+(.*)/)){fp();ft();const ol=!!m[2]&&!m[1];if(list&&list.ol!==ol&&!m[1].length)fl();if(!list)list=mkList(ol);m[2]=m[3];list.items.push({d:m[1].length>=2?1:0,t:m[2]});continue}
+  if(list&&/^\s+/.test(line)){list.items[list.items.length-1].t+=' '+line.trim();continue}
+  fl();ft();para.push(line.trim());
+ }
+ fp();fl();ft();return h;
+}
+
+/* ---------- map drawing (custom grid maps) ---------- */
+const U=40;
+const TOK={W:'Weapon drop',B:'Bomb',F:'Flag',O:'Objective',S:'Power Seed',PS:'Seed station',ES:'Extraction site',X:'Zone mark',GEN:'Generator',VP:'VP marker',MCR:'Man Cannon ›',MCL:'Man Cannon ‹',MCU:'Man Cannon ˄',MCD:'Man Cannon ˅',TXT:'Text label'};
+function blankGrid(w,h){return{w,h,cells:{},edges:{}}}
+function gridSVG(g,edit){
+ const W=(g.w+2)*U,H=(g.h+2)*U;let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scenario map, ${g.w} by ${g.h} cubes" ${edit?'id="gsvg"':''}>`;
+ o+=`<rect x="${U}" y="${U}" width="${g.w*U}" height="${g.h*U}" fill="#6d6a4f"/>`;
+ const fills={red:'#c0392b',blue:'#2471b8',zone:'#d8d4c4',blast:'#e07b22',hl:'#e8c33a'};
+ const zones={};
+ for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y]||{};const X=U+x*U,Y=U+y*U;
+  if(c.f)o+=`<rect x="${X}" y="${Y}" width="${U}" height="${U}" fill="${fills[c.f]}" fill-opacity="${c.f==='zone'?.75:.8}"/>`;
+  if(c.f==='zone'&&c.z){(zones[c.z]=zones[c.z]||[]).push([X,Y])}}
+ for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y];if(!c)continue;const X=U+x*U,Y=U+y*U;
+  if(c.lv)o+=`<rect x="${X+2}" y="${Y+2}" width="${U-4}" height="${U-4}" fill="#1d1f17" fill-opacity="${Math.min(.75,.2+.15*c.lv)}" stroke="#d8d4c4" stroke-opacity=".6"/><text x="${X+5}" y="${Y+12}" font-size="10" font-weight="700" fill="#fff">L${c.lv+1}</text>`;
+  if(c.wk)o+=`<rect x="${X}" y="${Y+U*.36}" width="${U}" height="${U*.28}" fill="#b9c0c6" stroke="#333" stroke-width="1"/>`;
+  if(c.hw)o+=`<line x1="${X+U/2}" y1="${Y+2}" x2="${X+U/2}" y2="${Y+U-2}" stroke="#111" stroke-width="4"/>`;
+  if(c.br)o+=`<line x1="${X+3}" y1="${Y+U-4}" x2="${X+U-3}" y2="${Y+U-4}" stroke="#e8e2c8" stroke-width="4" stroke-dasharray="5 3"/>`;
+  if(c.ht)o+=`<rect x="${X+U-15}" y="${Y+3}" width="12" height="12" fill="#f2b84b" stroke="#111"/><line x1="${X+U-15}" y1="${Y+3}" x2="${X+U-3}" y2="${Y+15}" stroke="#111"/>`;}
+ for(let i=0;i<=g.w;i++)o+=`<line x1="${U+i*U}" y1="${U}" x2="${U+i*U}" y2="${U+g.h*U}" stroke="#fff" stroke-opacity=".45" stroke-width="${g.w===16&&i===8?3:1}"/>`;
+ for(let i=0;i<=g.h;i++)o+=`<line x1="${U}" y1="${U+i*U}" x2="${U+g.w*U}" y2="${U+i*U}" stroke="#fff" stroke-opacity=".45"/>`;
+ for(const z in zones){const p=zones[z],cx=p.reduce((a,b)=>a+b[0],0)/p.length+U/2,cy=p.reduce((a,b)=>a+b[1],0)/p.length+U/2;o+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${U*.55}" fill="#222">${esc(z)}</text>`}
+ const col=c=>c==='r'?'#c0261c':c==='b'?'#1769b8':'#1b1b1b';
+ for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y];if(!c||!c.t)continue;const cx=U+x*U+U/2,cy=U+y*U+U/2,fc=col(c.c);
+  const tx=(s,fs=U*.42,fill='#fff')=>`<text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${fs}" fill="${fill}">${esc(s)}</text>`;
+  if(c.t==='W')o+=tx('W',U*.6,'#fff')+`<text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${U*.6}" fill="none" stroke="#0007" stroke-width="1">W</text>`;
+  else if(c.t.startsWith('MC')){const r={MCR:0,MCD:90,MCL:180,MCU:270}[c.t];o+=`<rect x="${cx-U*.42}" y="${cy-U*.42}" width="${U*.84}" height="${U*.84}" rx="4" fill="#f2d21b"/><g transform="rotate(${r} ${cx} ${cy})"><path d="M${cx-10} ${cy-9}l9 9-9 9M${cx} ${cy-9}l9 9-9 9" fill="none" stroke="#222" stroke-width="4"/></g>`}
+  else if(c.t==='GEN')o+=`<circle cx="${cx}" cy="${cy}" r="${U*.4}" fill="#9aa3a8" stroke="${fc}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${U*.16}" fill="#4dd0ff"/>`;
+  else if(c.t==='TXT')o+=`<rect x="${cx-U*.45}" y="${cy-U*.3}" width="${U*.9}" height="${U*.6}" rx="4" fill="${fc}"/>`+tx((c.v||'?').slice(0,4),U*.34);
+  else{const lab=c.t==='VP'?(c.v||'?')+'VP':c.t;o+=`<circle cx="${cx}" cy="${cy}" r="${U*.4}" fill="${fc}" stroke="#fff" stroke-width="2"/>`+tx(lab,lab.length>2?U*.28:U*.42)}
+ }
+ // edges: respawn markers
+ const sides={top:[g.w,(i)=>[U+i*U+U/2,U*.5,180]],bottom:[g.w,(i)=>[U+i*U+U/2,U*(g.h+1.5),0]],left:[g.h,(i)=>[U*.5,U+i*U+U/2,90]],right:[g.h,(i)=>[U*(g.w+1.5),U+i*U+U/2,270]]};
+ for(const sd in sides){const [n,f]=sides[sd];for(let i=0;i<n;i++){const k=sd+':'+i,c=g.edges[k],[x,y,r]=f(i);
+  if(c)o+=`<g transform="rotate(${r} ${x} ${y})"><path d="M${x} ${y-16}L${x+15} ${y+12}H${x-15}Z" fill="${col(c)}"/></g><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="14" fill="#fff">R</text>`;
+  if(edit)o+=`<rect data-e="${k}" x="${x-U/2}" y="${y-U/2}" width="${U}" height="${U}" fill="transparent" stroke="${c?'none':'#8888'}" stroke-dasharray="3 3"/>`}}
+ // axis labels
+ for(let i=0;i<g.w;i++)o+=`<text x="${U+i*U+U/2}" y="${U*.5}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8a8a8a" ${edit?'opacity="0"':''}>${i+1}</text>`;
+ if(edit)for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)o+=`<rect data-c="${x},${y}" x="${U+x*U}" y="${U+y*U}" width="${U}" height="${U}" fill="transparent"/>`;
+ return o+'</svg>';
+}
+
+const TER={lv:'L2, L3…: building, the number is the roof level',wk:'Walkway or balcony (half capacity)',hw:'Full-height wall making two half-cubes',br:'Low barrier (cross freely)',ht:'Hatch'};
+function gridLegend(g){const used=new Set();Object.values(g.cells).forEach(c=>{for(const k in TER)if(c[k])used.add(k);if(c.t)used.add('t:'+c.t);if(c.f)used.add('f:'+c.f)});if(Object.keys(g.edges).length)used.add('R');
+ const F={red:'Red deployment',blue:'Blue deployment',zone:'Zone',blast:'Hazard area',hl:'Highlighted cube'};const out=[];
+ used.forEach(u=>{if(u.startsWith('t:'))out.push(u.slice(2).replace(/^MC.*/,'Man Cannon')+': '+TOK[u.slice(2)].replace(/ [›‹˄˅]$/,''));else if(u.startsWith('f:'))out.push(F[u.slice(2)]);else if(u==='R')out.push('R: Respawn marker (enter into the cube next to it, level 1)');else out.push(TER[u])});
+ return [...new Set(out)].join(' · ')}
+/* ---------- rollers ---------- */
+function rollerHTML(r,key){const last=S.rollLast[key];
+ return `<div class="roller"><div class="row" style="justify-content:space-between"><b>${esc(r.label)}</b><button class="btn sm" data-roll="${esc(key)}">${r.kind==='pick'?'Draw':'Roll'}</button></div>
+ ${r.note?`<div class="small mute">${esc(r.note)}</div>`:''}
+ ${r.kind==='d8'?`<div class="small mute">${(r.first?'Round 1: '+esc(r.first)+' · ':'')+r.rows.map(x=>(x[0]===x[1]?x[0]:x[0]+'-'+x[1])+': '+esc(x[2])).join(' · ')}</div>`:''}
+ ${last?`<div class="res" aria-live="polite">${esc(last.text)} <small>${esc(last.sub||'')}</small></div>`:''}</div>`}
+function doRoll(r,key){
+ if(r.kind==='pick'){const pool=[...r.from].sort(()=>Math.random()-.5).slice(0,r.n);const sum=pool.reduce((a,b)=>a+parseInt(b),0);
+  S.rollLast[key]={text:pool.join(', '),sub:`total ${sum}, win at ${sum*2}`,sum};return S.rollLast[key]}
+ const n=r.n||1,prev=S.rollLast[key];const look=v=>(r.rows.find(x=>v>=x[0]&&v<=x[1])||[0,0,'?'])[2];
+ let dice=[],res=[];let guard=0;
+ while(res.length<n&&guard++<200){const v=d8(),t=look(v);
+  if(r.distinct&&res.includes(t))continue;
+  if(r.avoidLast&&prev&&prev.res&&prev.res.includes(t))continue;
+  dice.push(v);res.push(t)}
+ let sub='rolled '+dice.join(', ');
+ if(r.dupPick){const dup=dice[0]===dice[1]||dice.includes(8)||(prev&&prev.res&&res.some(t=>prev.res.includes(t)));if(dup)sub+=' · double, 8 or repeat: side with fewest VP picks the zone'}
+ S.rollLast[key]={text:res.join(' + '),sub,res};return S.rollLast[key]}
+
+/* ---------- browse ---------- */
+function setOf(s){return s.custom?'My scenarios':s.set||'Other'}
+function tags(s){let t=`<span class="tag">${esc(s.custom?'Custom':s.set||'Other')}${s.page?' p'+s.page:''}</span>`;if(s.elim)t+='<span class="tag e">Elimination</span>';if(s.btb)t+='<span class="tag b">Big Team</span>';t+=`<span class="tag">${esc(s.board||'8x8')}</span>`;return t}
+function filtered(){const q=S.q.toLowerCase();return all().filter(s=>{
+ if(S.filter==='Elimination'&&!s.elim)return false;
+ if(S.filter!=='All'&&S.filter!=='Elimination'&&setOf(s)!==S.filter)return false;
+ if(q&&!(s.name+' '+(s.flavour||'')+' '+(s.sections||[]).map(x=>x.md).join(' ')).toLowerCase().includes(q))return false;return true})}
+function scoreFacts(s){const f=[];
+ f.push([s.rounds||'—',s.rounds?'rounds max':'no round limit']);
+ if(s.score&&s.score.target)f.push([s.score.target,s.score.label+' to win']);
+ else if(s.score&&s.score.options)f.push([s.score.options.join(' / '),s.score.label+' (agreed)']);
+ else if(s.score&&s.score.targetFromPick)f.push(['2×','markers on board']);
+ f.push([s.elim?'None':s.btb?'Choose':'Yes','respawns']);
+ f.push([s.board||'8x8','board']);return f}
+function detailHTML(s,preview){
+ if(!s)return '<div class="panel empty">Pick a scenario.</div>';
+ const mapH=s.map&&s.map.img&&!(s.grid&&!s.useImg)?`<figure class="map" style="margin:0"><img src="${esc(s.map.img)}" alt="${esc(s.map.alt)}">${s.map.caption?`<figcaption>${esc(s.map.caption)}</figcaption>`:''}</figure>`:s.grid?`<figure class="map" style="margin:0">${gridSVG(s.grid)}<figcaption>${esc(s.mapCaption||'')}${s.mapCaption?'<br>':''}${esc(gridLegend(s.grid))}</figcaption></figure>`:'<div class="panel empty">No map</div>';
+ const rl=(s.rollers||[]).map((r,i)=>rollerHTML(r,s.id+':'+i)).join('');
+ return `<article class="det">
+ <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>${esc(s.name||'Untitled scenario')}</h2><div style="margin-top:6px">${tags(s)}</div></div>
+ ${preview?'':`<div class="row noprint">
+  <button class="btn pri" data-act="play">Play this</button>
+  <button class="btn" data-act="clone">${s.custom?'Edit':'Copy to builder'}</button>
+  ${s.custom?'<button class="btn" data-act="export1">Export</button><button class="btn red" data-act="del">Delete</button>':''}
+  ${window.top===window?'<button class="btn" data-act="print">Print</button>':''}</div>`}</div>
+ ${s.flavour?`<p class="flav">${esc(s.flavour)}</p>`:''}
+ <div class="facts">${scoreFacts(s).map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
+ <div class="dgrid"><div>${mapH}
+  ${(s.tokens||[]).length?`<div class="toks">${s.tokens.map(t=>`<img src="${esc(t.img)}" alt="${esc(t.alt)}" title="${esc(t.alt)}">`).join('')}</div>`:''}
+  ${rl?`<h3 style="font-size:22px;margin:16px 0 4px">Scenario dice</h3>${rl}`:''}
+  ${s.roundNotes&&Object.keys(s.roundNotes).length?`<h3 style="font-size:22px;margin:16px 0 4px">Round by round</h3><div class="notes">${Object.entries(s.roundNotes).sort((a,b)=>a[0]-b[0]).map(([r,t])=>`<div><b>Round ${esc(r)}:</b> ${esc(t)}</div>`).join('')}</div>`:''}
+ </div>
+ <div class="md">${s.intro?md(s.intro):''}${(s.sections||[]).map(x=>'<h3>'+esc(x.h)+'</h3>'+md(x.md)).join('')}
+ ${usesAch(s)&&ACH?'<p class="mute small">Achievements are listed on the Scenario rules tab and can be ticked off on the Play tab.</p>':''}${s.btb?'<p class="mute small">Big Team Battle: see the Big Team Battles rules changes on the Scenario rules tab.</p>':''}</div></div></article>`}
+function renderBrowse(){
+ const list=filtered(),groups={};list.forEach(s=>{(groups[setOf(s)]=groups[setOf(s)]||[]).push(s)});
+ const chips=['All',...SETS,'Elimination','My scenarios'];
+ if(!byId(S.sel))S.sel=(list[0]||BUILT[0]).id;
+ $('#main').innerHTML=`<div class="browse"><aside class="panel list"><div class="head">
+ <input type="search" id="q" placeholder="Search scenarios and rules" value="${esc(S.q)}" aria-label="Search scenarios">
+ <div class="chips">${chips.map(c=>`<button class="chip" data-f="${esc(c)}" aria-pressed="${S.filter===c}">${esc(c)}</button>`).join('')}</div>
+ <div class="row" style="margin-top:8px"><button class="btn sm" id="rCore">Roll Core scenario (D8)</button><button class="btn sm" id="rAny">Random from list</button></div>
+ <div id="rOut" class="small" aria-live="polite"></div></div>
+ <div class="items">${Object.keys(groups).length?[...SETS,'My scenarios'].filter(g=>groups[g]).map(g=>`<h4>${esc(g)}</h4>`+groups[g].map(s=>`<button class="item" data-s="${esc(s.id)}" aria-current="${s.id===S.sel}"><b>${esc(s.name)}</b><small>${esc([s.elim?'Elimination':'',s.btb?'16x8':'',s.rounds?s.rounds+' rounds':'',s.score&&s.score.target?s.score.target+' '+s.score.label:''].filter(Boolean).join(' · '))}</small></button>`).join('')).join(''):'<div class="empty">No scenarios match.</div>'}</div></aside>
+ <section id="det">${detailHTML(byId(S.sel))}</section></div>`;
+ $('#q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;renderBrowse();const q=$('#q');q.focus();q.setSelectionRange(p,p)};
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderBrowse()});
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.s;LS.set(K_UI,{sel:S.sel});renderBrowse();if(innerWidth<860)$('#det').scrollIntoView()});
+ $('#rCore').onclick=()=>{const v=d8(),n=['oddball','capture-the-flag','strongholds','stockpile'][Math.ceil(v/2)-1];S.sel=n;renderBrowse();$('#rOut').textContent='Rolled '+v+': '+byId(n).name+' (Slayer is the default if you agree not to roll)'};
+ $('#rAny').onclick=()=>{if(!list.length)return;const s=list[Math.floor(Math.random()*list.length)];S.sel=s.id;renderBrowse();$('#rOut').textContent='Picked '+s.name};
+ bindDetail(byId(S.sel),'#det');
+}
+function bindDetail(s,root){if(!s)return;const R=$(root);
+ R.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>{const i=+b.dataset.roll.split(':').pop();doRoll(s.rollers[i],b.dataset.roll);if(S.tab==='play'){logG(s.rollers[i].label+': '+S.rollLast[b.dataset.roll].text);if(S.rollLast[b.dataset.roll].sum&&s.score&&s.score.targetFromPick){S.game.target=S.rollLast[b.dataset.roll].sum*2;saveGame()}}render()});
+ R.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
+  if(a==='play'){newGame(s.id);go('play')}
+  if(a==='clone'){openDraft(s);go('builder')}
+  if(a==='print'){try{window.print()}catch(e){}}
+  if(a==='export1')exportCustom([s]);
+  if(a==='del')confirmDlg(`Delete “${s.name}”? This can't be undone unless you exported it.`,()=>{S.custom=S.custom.filter(x=>x.id!==s.id);saveCustom();S.sel=BUILT[0].id;render()})})}
+
+/* ---------- play ---------- */
+const WD=['1-2','3-4','5-6','7-8'];
+function itemSpot(s,setup){const w=(s.board||'8x8')==='16x8'?16:8,g2=s.grid&&!s.useImg?s.grid:null;let c,r,n=0;
+ do{c=1+Math.floor(Math.random()*w);r=d8();n++}while(setup&&g2&&n<200&&['red','blue'].includes((g2.cells[(c-1)+','+(r-1)]||{}).f));
+ return `col ${c}, row ${r}${w===16?(c<=8?' (left mat)':' (right mat)'):''}`}
+function endPhase(s,g){const dlg=$('#dlg');const win=g.target&&['red','blue'].filter(k=>g.score[k]>=g.target);
+ dlg.innerHTML=`<div class="pad"><h3 style="font-size:26px">End Phase, round ${g.round}</h3>
+ <ol style="padding-left:20px"><li>Check the victory conditions. ${s.score?`${esc(g.names.red)} ${g.score.red}, ${esc(g.names.blue)} ${g.score.blue}${g.target?' (target '+g.target+')':''}.`:''} ${win&&win.length?'<b>'+win.map(k=>esc(g.names[k])).join(' and ')+' reached the target.</b>':''}${s.rounds&&g.round>=s.rounds?' <b>This was the last round.</b>':''}</li>
+ <li>Remove all Activation markers.</li><li>Who takes the first Turn next round? Normally the player who finished Activating their models first. If +1 Model Command Dice were spent in this End Phase, whoever spent more chooses.</li></ol>
+ <div class="row"><button class="btn pri" data-nf="red">${esc(g.names.red)} first</button><button class="btn pri" data-nf="blue">${esc(g.names.blue)} first</button><button class="btn" data-nf="">Skip</button><button class="btn" id="epX">Cancel</button></div></div>`;
+ dlg.showModal();$('#epX').onclick=()=>dlg.close();
+ dlg.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{dlg.close();g.round++;if(b.dataset.nf)g.first=b.dataset.nf;logG('Round '+g.round+' begins'+(g.first?', '+g.names[g.first]+' takes the first Turn':''));S.rollLast.W=S.rollLast.I='';renderPlay()})}
+function newGame(id){const s=byId(id);const g={sid:id,round:1,names:{red:'Red',blue:'Blue'},score:{red:0,blue:0},target:s.score&&s.score.target||null,counters:{},respawn:'normal',first:null,wd:{},log:[],at:Date.now()};
+ (s.counters||[]).forEach((c,i)=>{g.counters[i]=c.perSide?{red:c.start||0,blue:c.start||0}:{v:c.start||0}});
+ S.game=g;S.rollLast={};logG('Game started: '+s.name);saveGame()}
+function logG(t){if(!S.game)return;S.game.log.unshift({r:S.game.round,t});S.game.log=S.game.log.slice(0,200);saveGame()}
+function renderPlay(){
+ const g=S.game,s=g&&byId(g.sid);
+ const pick=`<div class="row" style="margin-bottom:14px"><label for="pSel" class="mute">Scenario</label><select id="pSel" style="max-width:360px">${all().map(x=>`<option value="${esc(x.id)}" ${s&&x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="pNew">${s?'Restart':'Start game'}</button>${s?'<button class="btn" id="pView">Show rules</button>':''}</div>`;
+ if(!s){$('#main').innerHTML=pick+'<div class="panel empty">Choose a scenario and start a game to track rounds and score.</div>';bindPlayTop();return}
+ const sc=s.score;const over=s.rounds&&g.round>s.rounds;
+ const winner=g.target&&['red','blue'].find(k=>g.score[k]>=g.target);
+ g.wd=g.wd||{};const notes=[];
+ if(g.round===1)notes.push(s.btb?'Set-up: place 8 Items (2 dice for the cube, D8 for the mat: 1-4 left, 5-8 right; reroll if in a deployment zone). Place face-up Weapon tokens instead of Weapon Drop markers; no more weapons spawn.':'Set-up: place 8 Items (2 dice for the grid reference, reroll if it lands in a deployment zone), then shuffle the 4 Weapon Drop markers onto the map locations.');
+ if(g.round>=2&&!s.btb)notes.push('Item replenishment: place 1 Item from the spare pile (it can land anywhere, deployment zones included).');
+ if(!s.btb)notes.push('Weapon Drop: draw a Weapon token and roll a D8 for its marker. Reroll a marker that already holds a weapon; if all four do, replace the rolled one.');
+ notes.push('Both players roll Command Dice: 2 each, plus (n) per Tactician (n) model on the board.');
+ const rn=(s.roundNotes||{})[g.round];if(rn)notes.push('Scenario: '+rn);
+ const team=k=>{const c=k==='red'?'var(--red)':'var(--blue)';
+  return `<div class="panel pad team" style="--c:${c}"><input type="text" id="nm-${k}" value="${esc(g.names[k])}" aria-label="${k} side name">
+  ${sc?`<div class="big" aria-live="polite">${g.score[k]}</div><div class="mute small">${esc(sc.label)}${g.target?' of '+g.target:''}</div>
+  <div class="row" style="justify-content:center;margin-top:8px">${[-1,1,2,4,5].map(n=>`<button class="btn sm" data-sc="${k}:${n}">${n>0?'+':''}${n}</button>`).join('')}</div>`:''}
+  ${(s.counters||[]).map((c,i)=>c.perSide?`<div class="small mute" style="margin-top:12px">${esc(c.label)}</div><div class="cnt"><button class="btn sm" data-cn="${i}:${k}:-1" aria-label="minus">−</button><b>${g.counters[i][k]}${c.max?'/'+c.max:''}</b><button class="btn sm" data-cn="${i}:${k}:1" aria-label="plus">+</button></div>`:'').join('')}
+  </div>`};
+ const shared=(s.counters||[]).map((c,i)=>!c.perSide?`<div class="small mute">${esc(c.label)}</div><div class="cnt" style="justify-content:flex-start"><button class="btn sm" data-cn="${i}:v:-1" aria-label="minus">−</button><b>${g.counters[i].v}${c.max?'/'+c.max:''}</b><button class="btn sm" data-cn="${i}:v:1" aria-label="plus">+</button>${c.start?`<button class="btn sm" data-cn="${i}:v:-5">−5</button>`:''}</div>`:'').join('');
+ const att=(s.counters||[]).some(c=>c.calc==='attrition');
+ $('#main').innerHTML=pick+`
+ ${winner?`<div class="banner">${esc(g.names[winner])} reached ${g.target} ${esc(sc.label)}.</div>`:''}
+ ${over?`<div class="banner">Round ${s.rounds} is over. Highest score wins; equal is a tie.</div>`:''}
+ <div class="round"><span class="mute">Round</span><span class="n">${g.round}</span>${s.rounds?`<span class="mute">of ${s.rounds}</span>`:''}
+ <button class="btn" id="rPrev" ${g.round<=1?'disabled':''}>Back</button><button class="btn pri" id="rNext">End Phase</button>
+ <label class="mute" for="first">First Turn</label><select id="first" style="width:auto"><option value="">Not set</option>${['red','blue'].map(k=>`<option value="${k}" ${g.first===k?'selected':''}>${esc(g.names[k])}</option>`).join('')}</select>
+ ${sc&&sc.options?`<label class="mute" for="tgt">Play to</label><select id="tgt" style="width:auto">${sc.options.map((o,i)=>`<option value="${o}" ${g.target==o?'selected':''}>${o} (${sc.optionLabels[i]})</option>`).join('')}<option value="" ${!g.target?'selected':''}>No target</option></select>`:''}
+ ${sc&&!sc.options?`<label class="mute" for="tgt">Target</label><input type="number" id="tgt" min="0" style="width:90px" value="${g.target||''}">`:''}
+ ${s.btb&&!s.elim?`<label class="mute" for="rsp">Respawns</label><select id="rsp" style="width:auto">${[['normal','Normal respawns'],['once','Each marker used once'],['none','No respawns']].map(o=>`<option value="${o[0]}" ${g.respawn===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:''}
+ </div>
+ <div class="play">${team('red')}${team('blue')}
+${achPanel(s,g)}
+ <div class="panel pad" style="grid-column:1/3;grid-row:${ACH&&usesAch(s)&&sc?3:2}">${s.map&&s.map.img&&!(s.grid&&!s.useImg)?`<img src="${esc(s.map.img)}" alt="${esc(s.map.alt)}" style="width:100%;border-radius:6px">`:s.grid?gridSVG(s.grid):''}
+  <div class="md">${(s.sections||[]).filter(x=>/victory|rules/i.test(x.h)).map(x=>'<h3>'+esc(x.h)+'</h3>'+md(x.md)).join('')}</div></div>
+ <aside style="grid-row:1/${ACH&&usesAch(s)&&sc?4:3}" class="side3 panel pad">
+  <h3 style="font-size:22px">Start of round ${g.round}</h3><div class="notes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>
+  ${s.btb&&!s.elim&&g.respawn==='none'?'<div class="small mute">Kills score double with no respawns.</div>':''}
+  ${shared?'<div style="margin-top:10px">'+shared+'</div>':''}
+  ${att?`<details style="margin-top:8px"><summary>Respawn allowance calculator</summary><div class="two"><div class="fld"><label for="am-r">Red models</label><input type="number" id="am-r" min="0" value="${g.am?.red||''}"></div><div class="fld"><label for="am-b">Blue models</label><input type="number" id="am-b" min="0" value="${g.am?.blue||''}"></div></div><div class="row"><button class="btn sm" data-am="1">Short ×1</button><button class="btn sm" data-am="1.5">Medium ×1.5</button><button class="btn sm" data-am="2">Long ×2</button></div></details>`:''}
+  <h3 style="font-size:22px;margin-top:14px">Dice</h3>
+  ${s.btb?'':`<div class="roller"><div class="row" style="justify-content:space-between"><b>Weapon Drop</b><button class="btn sm" id="dW">Roll D8</button></div>
+   <div class="row small" style="margin-top:4px">${WD.map(m=>`<label class="row" style="gap:4px"><input type="checkbox" data-wd="${m}" ${g.wd[m]?'checked':''}>${m}</label>`).join('')}</div><div class="small mute">Ticked markers hold a weapon. Untick when one is picked up.</div>
+   ${S.rollLast.W?`<div class="res">${esc(S.rollLast.W)}</div>`:''}</div>`}
+  <div class="roller"><div class="row" style="justify-content:space-between"><b>Items</b><span class="row">${g.round===1?'<button class="btn sm" id="dI8">Place 8</button>':''}${s.btb&&g.round>1?'':`<button class="btn sm" id="dI">${g.round===1?'One':'Replenish'}</button>`}</span></div>
+   ${s.grid&&!s.useImg?'':`<div class="small mute">${g.round===1?'Set-up Items: reroll any that land in a deployment zone.':'Replenished Items can land anywhere.'}</div>`}
+   ${S.rollLast.I?`<div class="res">${esc(S.rollLast.I)}</div>`:''}</div>
+  <div class="roller"><div class="row" style="justify-content:space-between"><b>Scatter</b><button class="btn sm" id="dS">Roll D8</button></div>
+   <div style="display:grid;grid-template-columns:repeat(3,34px);gap:3px;margin-top:6px" aria-label="Scatter directions">${[1,2,3,8,0,4,7,6,5].map(n=>`<div style="height:30px;display:grid;place-items:center;border-radius:4px;font-weight:700;background:${n===S.rollLast.S?'var(--acc)':'var(--panel)'};color:${n===S.rollLast.S?'var(--accInk)':'inherit'};border:1px solid var(--line)">${n||'•'}</div>`).join('')}</div>
+   <div class="small mute">Same level only. Blocked by walls or the board edge: stays put. Onto a walkway: 5-8 lands.</div></div>
+  <div class="roller"><div class="row" style="justify-content:space-between"><b>Plain D8</b><button class="btn sm" id="dD">Roll</button></div>${S.rollLast.D?`<div class="res">${esc(S.rollLast.D)}</div>`:''}</div>
+  ${(s.rollers||[]).map((r,i)=>rollerHTML(r,s.id+':'+i)).join('')}
+  <h3 style="font-size:22px;margin-top:14px">Log</h3><div class="log">${g.log.map(l=>`<div><span class="mute">R${l.r}</span> ${esc(l.t)}</div>`).join('')}</div>
+ </aside></div>`;
+ bindPlayTop();bindDetail(s,'#main');
+ ['red','blue'].forEach(k=>{$('#nm-'+k).onchange=e=>{g.names[k]=e.target.value||k;saveGame()}});
+ document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const [k,n]=b.dataset.sc.split(':');g.score[k]=Math.max(0,g.score[k]+ +n);logG(`${g.names[k]} ${n>0?'+':''}${n} → ${g.score[k]}`);renderPlay()});
+ document.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{const [i,k,n]=b.dataset.cn.split(':'),c=s.counters[i];let v=g.counters[i][k]+ +n;v=Math.max(0,c.max?Math.min(c.max,v):v);g.counters[i][k]=v;logG(`${c.label}${k!=='v'?' ('+g.names[k]+')':''}: ${v}`);renderPlay()});
+ document.querySelectorAll('[data-ach]').forEach(c=>c.onchange=()=>{const k=c.dataset.ach,n=c.dataset.an,a=ACH.list.find(x=>x.name===n);if(c.checked){g.ach[k][n]=1;g.score[k]+=a.vp}else{delete g.ach[k][n];g.score[k]=Math.max(0,g.score[k]-a.vp)}logG(`${g.names[k]} ${c.checked?'scored':'removed'} ${n} (${a.vp} VP) → ${g.score[k]}`);renderPlay();const d=document.querySelector('details.panel');if(d)d.open=true});
+ $('#rNext').onclick=()=>endPhase(s,g);
+ $('#first').onchange=e=>{g.first=e.target.value||null;if(g.first)logG(g.names[g.first]+' takes the first Turn');renderPlay()};
+ document.querySelectorAll('[data-wd]').forEach(c=>c.onchange=()=>{g.wd[c.dataset.wd]=c.checked;saveGame()});
+ $('#rPrev').onclick=()=>{g.round=Math.max(1,g.round-1);saveGame();renderPlay()};
+ const t=$('#tgt');if(t)t.onchange=e=>{g.target=+e.target.value||null;saveGame();renderPlay()};
+ const rs=$('#rsp');if(rs)rs.onchange=e=>{g.respawn=e.target.value;saveGame();renderPlay()};
+ document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{const m=+b.dataset.am,r=+$('#am-r').value||0,bl=+$('#am-b').value||0;g.am={red:r,blue:bl};const i=s.counters.findIndex(c=>c.calc==='attrition');g.counters[i]={red:Math.floor(r*m),blue:Math.floor(bl*m)};logG(`Respawns set: ${g.names.red} ${g.counters[i].red}, ${g.names.blue} ${g.counters[i].blue}`);renderPlay()});
+ const dw=$('#dW');if(dw)dw.onclick=()=>{const full=WD.every(m=>g.wd[m]);let v,m,tries=[];do{v=d8();m=WD[Math.ceil(v/2)-1];tries.push(v)}while(!full&&g.wd[m]&&tries.length<50);
+  S.rollLast.W=`${tries.join(', ')} → marker ${m}${full?' (all full: replace that weapon)':''}`;g.wd[m]=true;logG('Weapon Drop '+S.rollLast.W);renderPlay()};
+ const di=$('#dI');if(di)di.onclick=()=>{S.rollLast.I=itemSpot(s,g.round===1);logG('Item at '+S.rollLast.I);renderPlay()};
+ const di8=$('#dI8');if(di8)di8.onclick=()=>{const a=[];for(let i=0;i<8;i++)a.push(itemSpot(s,true));S.rollLast.I=a.join(' · ');logG('8 set-up Items: '+S.rollLast.I);renderPlay()};
+ $('#dS').onclick=()=>{S.rollLast.S=d8();logG('Scatter: '+S.rollLast.S);renderPlay()};
+ $('#dD').onclick=()=>{S.rollLast.D=String(d8());logG('D8: '+S.rollLast.D);renderPlay()};
+}
+function achPanel(s,g){if(!ACH||!usesAch(s)||!s.score)return '';g.ach=g.ach||{red:{},blue:{}};
+ const col=k=>`<div><div style="font-weight:700;color:${k==='red'?'var(--red)':'var(--blue)'}">${esc(g.names[k])} <span class="mute small">${ACH.list.filter(a=>g.ach[k][a.name]).reduce((t,a)=>t+a.vp,0)} VP</span></div>${ACH.list.map(a=>`<label class="row small" style="flex-wrap:nowrap;align-items:flex-start;margin:4px 0" title="${esc(a.desc)}"><input type="checkbox" data-ach="${k}" data-an="${esc(a.name)}" ${g.ach[k][a.name]?'checked':''} style="margin-top:4px"><span><b>${esc(a.name)}</b> <span class="mute">(${a.vp}) ${esc(a.desc)}</span></span></label>`).join('')}</div>`;
+ return `<details class="panel pad" style="grid-column:1/3;grid-row:2" ${Object.keys(g.ach.red).length+Object.keys(g.ach.blue).length?'open':''}><summary>Achievements (once each per game, ticking adds the VPs)</summary><div class="bld" style="gap:14px;margin-top:6px">${col('red')}${col('blue')}</div></details>`}
+function bindPlayTop(){$('#pNew').onclick=()=>{const id=$('#pSel').value;const go2=()=>{newGame(id);renderPlay()};if(S.game&&S.game.log.length>2)confirmDlg('Start a new game? The current score and log will be cleared.',go2);else go2()};
+ const v=$('#pView');if(v)v.onclick=()=>{S.sel=S.game.sid;go('browse')}}
+
+/* ---------- builder ---------- */
+const uid=()=>'c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function template(){return{id:uid(),custom:true,name:'New scenario',set:'Custom',board:'8x8',flavour:'',intro:'',
+ sections:[{h:'Scenario Setup',md:'- Place Weapon Drop Markers in cubes marked W.\n- Place Respawn Markers in the locations marked R.\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers).'},{h:'Scenario Rules',md:''},{h:'Victory Conditions',md:'This game will last up to 8 rounds, or until one player reaches 35 Victory Points.\n\n- Score VPs as appropriate for each Achievement you accomplish'}],
+ rounds:8,score:{label:'Victory Points',target:35},roundNotes:{},counters:[],rollers:[],grid:blankGrid(8,8),useImg:false,tokens:[],mapCaption:''}}
+function openDraft(s){let d=JSON.parse(JSON.stringify(s));if(!d.custom){d.id=uid();d.custom=true;d.name=s.name+' (custom)';d.set='Custom';d.useImg=!!(s.map&&s.map.img);d.basedOn=s.id}
+ const [w,h]=(d.board||'8x8').split('x').map(Number);if(!d.grid)d.grid=blankGrid(w,h);d.counters=d.counters||[];d.rollers=d.rollers||[];d.roundNotes=d.roundNotes||{};d.sections=d.sections||[];
+ S.draft=d;saveDraft()}
+function renderBuilder(){
+ if(!S.draft){S.draft=template();saveDraft()}
+ const d=S.draft,g=d.grid,hasImg=!!(d.map&&d.map.img);
+ const tools=[['red','Red deploy'],['blue','Blue deploy'],['zone','Zone'],['blast','Hazard'],['hl','Highlight'],['clear','Clear fill'],['R','Respawn (edge)'],['lv+','Raise level'],['lv-','Lower level'],['wk','Walkway'],['hw','Half-cube wall'],['br','Barrier'],['ht','Hatch'],...Object.keys(TOK).map(k=>['t:'+k,k.startsWith('MC')?TOK[k]:k]),['erase','Erase token']];
+ $('#main').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row">
+  <button class="btn pri" id="bSave">Save scenario</button><button class="btn" id="bNew">New blank</button>
+  <select id="bOpen" style="width:auto" aria-label="Open a saved scenario"><option value="">Open saved…</option>${S.custom.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>
+  <div class="row"><button class="btn" id="bExp" ${S.custom.length?'':'disabled'}>Export all</button><label class="btn" style="display:inline-flex;align-items:center">Import<input type="file" id="bImp" accept=".json,application/json" hidden></label></div></div>
+ <div class="bld"><div>
+  <div class="panel pad">
+  <div class="fld"><label for="f-name">Name</label><input type="text" id="f-name" value="${esc(d.name)}"></div>
+  <div class="two"><div class="fld"><label for="f-set">Category</label><input type="text" id="f-set" list="setlist" value="${esc(d.set||'Custom')}"><datalist id="setlist">${['Custom',...SETS].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+  <div class="fld"><label for="f-board">Board</label><select id="f-board"><option ${d.board==='8x8'?'selected':''}>8x8</option><option ${d.board==='16x8'?'selected':''}>16x8</option></select></div>
+  <div class="fld"><label for="f-rounds">Max rounds</label><input type="number" id="f-rounds" min="0" value="${d.rounds||''}" placeholder="none"></div></div>
+  <div class="two"><div class="fld"><label for="f-slab">Score name</label><input type="text" id="f-slab" value="${esc(d.score?d.score.label:'')}" placeholder="blank: no score track"></div>
+  <div class="fld"><label for="f-stgt">Score to win</label><input type="number" id="f-stgt" min="0" value="${d.score&&d.score.target||''}" placeholder="none"></div></div>
+  <div class="row"><label class="row"><input type="checkbox" id="f-elim" ${d.elim?'checked':''}> Elimination (no respawns)</label><label class="row"><input type="checkbox" id="f-btb" ${d.btb?'checked':''}> Big Team Battle</label></div>
+  <div class="fld" style="margin-top:8px"><label for="f-flav">Flavour text</label><textarea id="f-flav" style="min-height:60px">${esc(d.flavour)}</textarea></div>
+  </div>
+
+  <h3 style="font-size:24px;margin:16px 0 6px">Map</h3>
+  <div class="panel pad editor">
+  ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
+  ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
+  <div class="pal" role="toolbar" aria-label="Map tools">${tools.map(t=>`<button data-tool="${t[0]}" aria-pressed="${S.tool===t[0]}">${esc(t[1])}</button>`).join('')}</div>
+  <div class="row small">
+   <label class="row">Token colour <select id="tcol" style="width:auto;min-height:36px"><option value="">Neutral</option><option value="r" ${S.tokCol==='r'?'selected':''}>Red</option><option value="b" ${S.tokCol==='b'?'selected':''}>Blue</option></select></label>
+   <label class="row">Zone label <input type="text" id="zlab" value="${esc(S.zoneLabel)}" style="width:70px;min-height:36px"></label>
+   <label class="row">Token text/VP <input type="text" id="ttxt" value="${esc(S.tokText)}" style="width:80px;min-height:36px"></label>
+   <button class="btn sm" id="gClear">Clear map</button></div>
+  <div style="margin-top:8px" id="gbox">${gridSVG(g,true)}</div>
+  <p class="small mute">Drag to paint fills. Click a cube to place or swap a token. Raise level adds a building storey (L2 is the roof of a 1-cube building; objectives and markers on a building go on its highest level). Walkway, Half-cube wall, Barrier and Hatch toggle on and off. With Respawn selected, click the dashed slots around the edge (click again to change colour or remove); a respawning model enters the cube next to the marker on level 1.</p>
+  <div class="fld"><label for="f-cap">Map key</label><input type="text" id="f-cap" value="${esc(d.mapCaption||'')}" placeholder="e.g. W marks a Weapon Drop Marker cube."></div>
+  ${hasImg?`<details><summary>Original map for reference</summary><img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px"></details>`:''}`}
+  </div>
+
+  <h3 style="font-size:24px;margin:16px 0 6px">Rules text</h3>
+  <p class="small mute" style="margin-top:0">Lines starting with “- ” become bullets, **bold** and *italic* work, and a table is rows like | Name | Range | AP | Keywords |.</p>
+  <div id="secs">${d.sections.map((x,i)=>`<div class="sec"><div class="row"><input type="text" data-sh="${i}" value="${esc(x.h)}" aria-label="Section heading"><button class="btn sm" data-sm="${i}:-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="btn sm" data-sm="${i}:1" aria-label="Move down" ${i<d.sections.length-1?'':'disabled'}>↓</button><button class="btn sm red" data-sd="${i}">Remove</button></div>
+   <textarea data-sb="${i}" aria-label="${esc(x.h)} text" style="margin-top:6px">${esc(x.md)}</textarea>
+   <button class="btn sm" data-wp="${i}" style="margin-top:4px">Add weapon profile table</button></div>`).join('')}</div>
+  <button class="btn" id="secAdd">Add section</button>
+
+  <h3 style="font-size:24px;margin:16px 0 6px">Game helpers</h3>
+  <div class="panel pad">
+   <div class="lbl">Round reminders</div>
+   ${Object.entries(d.roundNotes).map(([r,t])=>`<div class="mini"><input type="number" min="1" value="${esc(r)}" data-rnr="${esc(r)}" aria-label="Round"><input type="text" value="${esc(t)}" data-rnt="${esc(r)}" aria-label="Reminder"><button class="btn sm red" data-rnd="${esc(r)}">Remove</button></div>`).join('')}
+   <button class="btn sm" id="rnAdd">Add reminder</button>
+   <div class="lbl" style="margin-top:14px">Counters (bomb arm points, generator HP, respawns…)</div>
+   ${d.counters.map((c,i)=>`<div class="mini c4"><input type="text" value="${esc(c.label)}" data-cl="${i}" aria-label="Counter name"><input type="number" value="${c.start||0}" data-cs="${i}" aria-label="Start" title="Start"><input type="number" value="${c.max||''}" data-cm="${i}" aria-label="Max" placeholder="max"><button class="btn sm red" data-cd="${i}">Remove</button></div><label class="row small" style="margin:-2px 0 8px"><input type="checkbox" data-cp="${i}" ${c.perSide?'checked':''}> One per side</label>`).join('')}
+   <button class="btn sm" id="cAdd">Add counter</button>
+   <div class="lbl" style="margin-top:14px">D8 tables</div>
+   ${d.rollers.map((r,i)=>r.kind==='pick'?`<div class="sec"><b>${esc(r.label)}</b> <span class="small mute">(marker draw, copied)</span> <button class="btn sm red" data-rd="${i}">Remove</button></div>`:`<div class="sec"><div class="row"><input type="text" value="${esc(r.label)}" data-rl="${i}" aria-label="Table name" style="flex:1"><button class="btn sm red" data-rd="${i}">Remove</button></div>
+    <div class="two" style="margin-top:6px">${[[1,2],[3,4],[5,6],[7,8]].map((p,j)=>`<label class="small">${p[0]}-${p[1]}<input type="text" data-rr="${i}:${j}" value="${esc(((r.rows.find(x=>x[0]===p[0]&&x[1]===p[1])||[])[2])||'')}"></label>`).join('')}</div>
+    ${r.rows.some(x=>x[0]===x[1])?'<div class="small mute">This table has single-face results; editing a pair replaces them with 1-2/3-4/5-6/7-8.</div>':''}
+    <div class="row small"><label class="row">Dice <input type="number" min="1" max="4" value="${r.n||1}" data-rn="${i}" style="width:70px;min-height:36px"></label><label class="row"><input type="checkbox" data-rdi="${i}" ${r.distinct?'checked':''}> No duplicates</label><label class="row"><input type="checkbox" data-ra="${i}" ${r.avoidLast?'checked':''}> Re-roll last result</label></div></div>`).join('')}
+   <button class="btn sm" id="rAdd">Add D8 table</button>
+  </div>
+ </div>
+ <div><div class="panel pad" style="position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto"><div class="mute small" style="margin-bottom:6px">Preview</div><div id="prev">${detailHTML(d,true)}</div></div></div></div>`;
+ bindBuilder();
+}
+let prevT=0;function upd(full){saveDraft();if(full)renderBuilder();else{clearTimeout(prevT);prevT=setTimeout(()=>{const p=$('#prev');if(p)p.innerHTML=detailHTML(S.draft,true)},150)}}
+function bindBuilder(){const d=S.draft,g=d.grid;
+ const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e[ev]=fn);
+ $('#f-name').oninput=e=>{d.name=e.target.value;upd()};
+ $('#f-set').oninput=e=>{d.set=e.target.value;upd()};
+ $('#f-flav').oninput=e=>{d.flavour=e.target.value;upd()};
+ $('#f-rounds').oninput=e=>{d.rounds=+e.target.value||null;upd()};
+ $('#f-slab').oninput=e=>{const v=e.target.value.trim();d.score=v?{...(d.score||{}),label:v}:null;upd()};
+ $('#f-stgt').oninput=e=>{if(!d.score)d.score={label:'Victory Points'};d.score.target=+e.target.value||null;delete d.score.targetFromPick;delete d.score.options;upd()};
+ $('#f-elim').onchange=e=>{d.elim=e.target.checked;upd()};
+ $('#f-btb').onchange=e=>{d.btb=e.target.checked;upd()};
+ $('#f-board').onchange=e=>{const b=e.target.value;const [w,h]=b.split('x').map(Number);d.board=b;
+  const ng=blankGrid(w,h);for(const k in g.cells){const [x,y]=k.split(',').map(Number);if(x<w&&y<h)ng.cells[k]=g.cells[k]}for(const k in g.edges){const [sd,i]=k.split(':');if(+i<((sd==='top'||sd==='bottom')?w:h))ng.edges[k]=g.edges[k]}d.grid=ng;upd(true)};
+ const im=$('#f-img');if(im)im.onchange=e=>{d.useImg=e.target.checked;upd(true)};
+ const cap=$('#f-cap');if(cap)cap.oninput=e=>{d.mapCaption=e.target.value;upd()};
+ on('[data-tool]','onclick',function(){S.tool=this.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b===this))});
+ const tc=$('#tcol');if(tc)tc.onchange=e=>S.tokCol=e.target.value;
+ const zl=$('#zlab');if(zl)zl.oninput=e=>S.zoneLabel=e.target.value;
+ const tt=$('#ttxt');if(tt)tt.oninput=e=>S.tokText=e.target.value;
+ const gc=$('#gClear');if(gc)gc.onclick=()=>confirmDlg('Clear the whole map?',()=>{d.grid=blankGrid(g.w,g.h);upd(true)});
+ const gb=$('#gbox');
+ if(gb){let painting=false;
+  const apply=(el,first)=>{if(!el||!el.dataset)return;const t=S.tool;
+   if(el.dataset.e){if(t!=='R'||!first)return;const cur=g.edges[el.dataset.e];const nx=cur===undefined?(S.tokCol||'r'):cur==='r'?'b':cur==='b'?'':undefined;if(nx===undefined||nx==='')delete g.edges[el.dataset.e];else g.edges[el.dataset.e]=nx;return true}
+   if(!el.dataset.c)return;const k=el.dataset.c,c=g.cells[k]=g.cells[k]||{};
+   if(['red','blue','zone','blast','hl'].includes(t)){c.f=t;if(t==='zone')c.z=S.zoneLabel;else delete c.z}
+   else if(t==='clear'){delete c.f;delete c.z}
+   else if(t==='lv+'||t==='lv-'){if(!first)return;const v=(c.lv||0)+(t==='lv+'?1:-1);if(v>0)c.lv=Math.min(5,v);else delete c.lv}
+   else if(['wk','hw','br','ht'].includes(t)){if(!first)return;if(c[t])delete c[t];else c[t]=1}
+   else if(t==='erase'){if(!first)return;delete c.t;delete c.c;delete c.v}
+   else if(t.startsWith('t:')){if(!first)return;const tk=t.slice(2);if(c.t===tk&&(c.c||'')===S.tokCol&&(c.v||'')===((tk==='VP'||tk==='TXT')?S.tokText:'')){delete c.t;delete c.c;delete c.v}else{c.t=tk;c.c=S.tokCol;if(tk==='VP'||tk==='TXT')c.v=S.tokText;else delete c.v}}
+   else{if(!Object.keys(c).length)delete g.cells[k];return}
+   if(!Object.keys(c).length)delete g.cells[k];return true};
+  const redraw=()=>{gb.innerHTML=gridSVG(g,true)};
+  gb.onpointerdown=e=>{painting=['red','blue','zone','blast','hl','clear'].includes(S.tool);if(apply(e.target,true)){saveDraft();redraw();if(!painting)upd()}};
+  gb.onpointermove=e=>{if(!painting||!(e.buttons&1))return;const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.dataset&&el.dataset.c&&apply(el,false)){saveDraft();redraw()}};
+  window.onpointerup=()=>{if(painting){painting=false;upd()}};
+ }
+ on('[data-sh]','oninput',e=>{d.sections[e.target.dataset.sh].h=e.target.value;upd()});
+ on('[data-sb]','oninput',e=>{d.sections[e.target.dataset.sb].md=e.target.value;upd()});
+ on('[data-sd]','onclick',e=>{d.sections.splice(+e.currentTarget.dataset.sd,1);upd(true)});
+ on('[data-sm]','onclick',e=>{const [i,dir]=e.currentTarget.dataset.sm.split(':').map(Number);const a=d.sections;[a[i],a[i+dir]]=[a[i+dir],a[i]];upd(true)});
+ on('[data-wp]','onclick',e=>{const i=+e.currentTarget.dataset.wp;d.sections[i].md=(d.sections[i].md.trim()+'\n\n| Name | Range | AP | Keywords |\n|---|---|---|---|\n| Object | CC | - | Knockback |').trim();upd(true)});
+ $('#secAdd').onclick=()=>{d.sections.push({h:'New section',md:''});upd(true)};
+ on('[data-rnt]','oninput',e=>{d.roundNotes[e.target.dataset.rnt]=e.target.value;upd()});
+ on('[data-rnr]','onchange',e=>{const o=e.target.dataset.rnr,n=String(+e.target.value||1);const t=d.roundNotes[o];delete d.roundNotes[o];d.roundNotes[n]=t;upd(true)});
+ on('[data-rnd]','onclick',e=>{delete d.roundNotes[e.currentTarget.dataset.rnd];upd(true)});
+ $('#rnAdd').onclick=()=>{let r=1;while(d.roundNotes[r]!==undefined)r++;d.roundNotes[r]='';upd(true)};
+ on('[data-cl]','oninput',e=>{d.counters[e.target.dataset.cl].label=e.target.value;upd()});
+ on('[data-cs]','oninput',e=>{d.counters[e.target.dataset.cs].start=+e.target.value||0;upd()});
+ on('[data-cm]','oninput',e=>{d.counters[e.target.dataset.cm].max=+e.target.value||null;upd()});
+ on('[data-cp]','onchange',e=>{d.counters[e.target.dataset.cp].perSide=e.target.checked;upd()});
+ on('[data-cd]','onclick',e=>{d.counters.splice(+e.currentTarget.dataset.cd,1);upd(true)});
+ $('#cAdd').onclick=()=>{d.counters.push({label:'Counter',perSide:true,start:0});upd(true)};
+ on('[data-rl]','oninput',e=>{d.rollers[e.target.dataset.rl].label=e.target.value;upd()});
+ on('[data-rr]','oninput',e=>{const [i,j]=e.target.dataset.rr.split(':').map(Number);const r=d.rollers[i];const P=[[1,2],[3,4],[5,6],[7,8]];
+  if(r.rows.some(x=>x[0]===x[1]))r.rows=P.map(p=>[p[0],p[1],'']);r.rows=P.map((p,k)=>[p[0],p[1],k===j?e.target.value:((r.rows.find(x=>x[0]===p[0]&&x[1]===p[1])||[])[2]||'')]);upd()});
+ on('[data-rn]','oninput',e=>{d.rollers[e.target.dataset.rn].n=Math.max(1,+e.target.value||1);upd()});
+ on('[data-rdi]','onchange',e=>{d.rollers[e.target.dataset.rdi].distinct=e.target.checked;upd()});
+ on('[data-ra]','onchange',e=>{d.rollers[e.target.dataset.ra].avoidLast=e.target.checked;upd()});
+ on('[data-rd]','onclick',e=>{d.rollers.splice(+e.currentTarget.dataset.rd,1);upd(true)});
+ $('#rAdd').onclick=()=>{d.rollers.push({kind:'d8',label:'Random zone',n:1,rows:[[1,2,'A'],[3,4,'B'],[5,6,'C'],[7,8,'D']]});upd(true)};
+ $('#bSave').onclick=()=>{d.name=d.name.trim()||'Untitled scenario';const i=S.custom.findIndex(c=>c.id===d.id);const copy=JSON.parse(JSON.stringify(d));if(i>=0)S.custom[i]=copy;else S.custom.push(copy);saveCustom();toast('Saved to My scenarios');renderBuilder()};
+ $('#bNew').onclick=()=>confirmDlg('Start a blank scenario? Unsaved changes to this one will be lost.',()=>{S.draft=template();upd(true)});
+ $('#bOpen').onchange=e=>{const c=S.custom.find(x=>x.id===e.target.value);if(c){openDraft(c);renderBuilder()}};
+ $('#bExp').onclick=()=>exportCustom(S.custom);
+ $('#bImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text());if(j.scenarios)j=j.scenarios;if(!Array.isArray(j))j=[j];let n=0;
+  j.forEach(s=>{if(!s||typeof s!=='object'||!s.name||!Array.isArray(s.sections))return;s.custom=true;if(!s.id||BUILT.some(b=>b.id===s.id))s.id=uid();if(s.map&&s.map.img&&!/^maps\/[\w-]+\.(jpg|png)$/.test(s.map.img))delete s.map;s.tokens=(s.tokens||[]).filter(t=>/^maps\/[\w-]+\.(jpg|png)$/.test(t.img||''));const i=S.custom.findIndex(c=>c.id===s.id);if(i>=0)S.custom[i]=s;else S.custom.push(s);n++});
+  saveCustom();toast(n?`Imported ${n} scenario${n>1?'s':''}`:'No scenarios found in that file');renderBuilder()}catch(err){toast('That file is not a scenario export')}};
+}
+async function exportCustom(list){const data=JSON.stringify({format:'flashpoint-scenarios',version:1,scenarios:list},null,1);const name=(list.length===1?list[0].name.replace(/[^\w-]+/g,'_'):'my_scenarios')+'.scenario.json';
+ try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data:new Blob([data],{type:'application/json'})});return}}catch(e){if(e&&e.code==='declined')return}
+ if(window.claude){const dlg=$('#dlg');dlg.innerHTML=`<div class="pad"><h3 style="font-size:24px">Export</h3><p class="small mute">Copy this text and save it as a .json file. Import reads it back.</p><textarea id="expT" style="min-height:240px" readonly>${esc(data)}</textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="expC">Copy</button><button class="btn" id="expX">Close</button></div></div>`;dlg.showModal();$('#expC').onclick=async()=>{try{await navigator.clipboard.writeText(data);toast('Copied')}catch(e){$('#expT').select()}};$('#expX').onclick=()=>dlg.close();return}
+ const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function confirmDlg(msg,yes){const dlg=$('#dlg');dlg.innerHTML=`<div class="pad"><p>${esc(msg)}</p><div class="row"><button class="btn pri" id="cY">Yes</button><button class="btn" id="cN">Cancel</button></div></div>`;dlg.showModal();$('#cY').onclick=()=>{dlg.close();yes()};$('#cN').onclick=()=>dlg.close()}
+
+/* ---------- rules ---------- */
+function renderRules(){$('#main').innerHTML=`<div class="row" style="margin-bottom:12px">${[...RULES,...(ACH?[{id:'ach',name:'Achievements'}]:[])].map(r=>`<a class="btn" href="#rules" data-jump="${esc(r.id)}" style="text-decoration:none;display:inline-flex;align-items:center">${esc(r.name)}</a>`).join('')}</div>`+RULES.map(r=>`<section class="panel pad md" id="r-${esc(r.id)}" style="margin-bottom:16px"><h2 style="font-size:34px">${esc(r.name)}</h2><span class="tag">${esc(r.tag)}</span>${md(r.md)}</section>`).join('')+(ACH?`<section class="panel pad md" id="r-ach"><h2 style="font-size:34px">Achievements</h2><p>${esc(ACH.intro)}</p><div class="scroll"><table><tr><th>Tier</th><th>Achievement</th><th>Description</th><th>VPs</th></tr>${ACH.list.map((a,i)=>`<tr><td>${i===0||ACH.list[i-1].tier!==a.tier?`<span class="row" style="flex-wrap:nowrap"><img src="${esc(ACH.icons[a.tier])}" alt="" style="height:32px;width:auto">${esc(a.tier)}</span>`:''}</td><td><b>${esc(a.name)}</b></td><td>${esc(a.desc)}</td><td><b>${a.vp}</b></td></tr>`).join('')}</table></div></section>`:'');
+ document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#r-'+a.dataset.jump).scrollIntoView({behavior:'smooth'})})}
+
+/* ---------- shell ---------- */
+function render(){document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+ ({browse:renderBrowse,play:renderPlay,builder:renderBuilder,rules:renderRules})[S.tab]()}
+function go(t){S.tab=t;if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);render();scrollTo(0,0)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['browse','play','builder','rules'].includes(h)&&h!==S.tab){S.tab=h;render()}});
+Promise.all([fetch('scenarios.json').then(r=>r.json()),fetch('rules.json').then(r=>r.json()),fetch('achievements.json').then(r=>r.json()).catch(()=>null)]).then(([a,b,c])=>{BUILT=a;RULES=b;ACH=c;
+ const h=location.hash.slice(1);S.tab=['browse','play','builder','rules'].includes(h)?h:'browse';render()}).catch(e=>{$('#main').innerHTML='<div class="panel empty">Could not load the scenario data. '+esc(e.message)+'</div>'});
+}
+</script>
+</body>
+</html>
