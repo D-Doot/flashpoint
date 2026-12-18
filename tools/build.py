@@ -100,6 +100,9 @@ def patch(app, html):
         html = in_main(html, UNITS_SEND_JS, app)
     if app == 'fireteam':
         html = in_main(html, FIRETEAM_INBOX_JS, app)
+    # the site is always dark: resolve light-dark(a,b) to b so older browsers (before Chrome 123) get the colours too
+    html = re.sub(r'light-dark\(([^,()]+),([^()]+)\)', lambda m: m.group(2).strip(), html)
+    assert 'light-dark(' not in html, app
     i = html.index('</title>') + len('</title>')
     html = html[:i] + '\n' + HEAD_INJECT + html[i:]
     assert 'fonts.googleapis' not in html, app

@@ -22,10 +22,10 @@
 @font-face{font-family:'Saira Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/saira-condensed-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Saira Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/saira-condensed-latin-800-normal.woff2) format('woff2')}
 :root{color-scheme:light dark;
---bg:light-dark(#e9ece4,#161a14);--panel:light-dark(#ffffff,#20261d);--panel2:light-dark(#f3f5ef,#2a3126);
---ink:light-dark(#1b2117,#e8ecdf);--mute:light-dark(#5b6553,#a3ad97);--line:light-dark(#cfd5c6,#3a4334);
---olive:light-dark(#3f4a24,#4f5b2c);--acc:light-dark(#0a7fb0,#3ec7f2);--accInk:light-dark(#fff,#06202b);
---bad:light-dark(#c0261c,#ff6b5e);--warn:light-dark(#9a6400,#f2b84b);--ok:light-dark(#2f7a3a,#7fd28a)}
+--bg:#161a14;--panel:#20261d;--panel2:#2a3126;
+--ink:#e8ecdf;--mute:#a3ad97;--line:#3a4334;
+--olive:#4f5b2c;--acc:#3ec7f2;--accInk:#06202b;
+--bad:#ff6b5e;--warn:#f2b84b;--ok:#7fd28a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
@@ -54,6 +54,7 @@ button{cursor:pointer}
 .meter{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px}
 /* phones and tablets: once the meter sticks to the top, hide its button row so it does not cover the list */
 @media(max-width:1200px){.meter.stuck .tools{display:none}}
+@media(pointer:coarse) and (max-width:1400px){.meter.stuck .tools{display:none}}
 .meter .in{max-width:1240px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pts{font-family:"Saira Condensed";font-weight:800;font-size:30px;white-space:nowrap}
 .pts small{font-size:18px;color:var(--mute);font-weight:600}
@@ -3317,7 +3318,7 @@ $('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
  $('#foot').innerHTML=`<details><summary>About the data</summary>Game data version ${esc(D.version)}, taken from the uploaded rules files. Assumptions this builder makes (edit data.json to change the data): ${D.rules._assumptions.map(esc).join(' ')}</details>`;
  placeArmory();render();setTimeout(checkHash,0);if(lastSession){const f=D.factions.find(f=>f.id===lastSession.faction);$('#resumeTxt').textContent=`Your last fireteam (${lastSession.name||'Unnamed'}, ${f?f.name:''}, ${lastSession.units.length} units) wasn't loaded.`;$('#resume').style.display='flex'}}).catch(err=>{$('#ulist').innerHTML=`<div class="empty">Could not load data.json (${esc(err.message)}).</div>`});
 // mark the points meter as stuck once it reaches the top (used by the mobile CSS above)
-{const sn=$('#meterSentinel'),mt=$('#meter');if(sn&&mt&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>mt.classList.toggle('stuck',!e.isIntersecting&&e.boundingClientRect.top<0)).observe(sn)}
+{const sn=$('#meterSentinel'),mt=$('#meter');if(sn&&mt){const f=()=>mt.classList.toggle('stuck',sn.getBoundingClientRect().top<0);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}}
 
 (function(){const K='hfp-inbox-custom-v1';
  function take(){let q;try{q=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){q=[]}
