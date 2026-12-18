@@ -168,7 +168,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <label class="l" for="cname">Card name (optional)</label>
     <input class="f" id="cname" maxlength="40" placeholder="e.g. Spartan Zvezda Marksman">
     <label class="ck" style="margin-top:8px"><input type="checkbox" id="hidePts"> Hide points on the card</label>
-    <label class="l" for="forcePts">Set your own points cost (optional)</label><div style="display:flex;gap:8px;align-items:center"><input class="f" id="forcePts" type="number" min="1" max="999" step="1" placeholder="Use the calculated cost" style="max-width:220px"><button class="btn sm" id="forceClr" type="button">Clear</button></div><p class="note" style="margin:4px 0 0">Your cost replaces the calculation. The card then shows the points with a * and "Designer set price" above them.</p>
+    <label class="l" for="forcePts">Set your own points cost (optional)</label><div style="display:flex;gap:8px;align-items:center"><input class="f" id="forcePts" type="number" min="1" max="999" step="1" placeholder="Use the calculated cost" style="max-width:220px"><button class="btn sm" id="forceClr" type="button">Clear</button></div><p class="note" style="margin:4px 0 0">Your cost replaces the calculation. The card then shows the points with a * and "Designer set price" above them. * means the person who made this unit set or changed this price themselves. It is not priced by the standard rules.</p>
     </div>
    </div>
    <div class="panel" id="wPanel">
@@ -205,7 +205,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div id="wkWrap"><label class="l" for="wkSel">Add a custom weapon keyword to the main weapon</label>
     <div class="kwadd"><select class="f" id="wkSel"></select><select class="f" id="wkLvl" aria-label="Level"></select><button class="btn" id="wkAddBtn">Add</button></div></div>
     <p class="note" id="wkNone">Make your own unit or weapon keywords on the Keyword definitions tab.</p>
-    <details class="kwp"><summary>Keyword prices</summary><div id="kwPrices"></div><button class="btn" id="kwReset">Reset to defaults</button></details>
+    <details class="kwp"><summary>Keyword prices</summary><p class="note">If you change a price here and a unit uses that keyword, its points get a * (designer set price), because they are no longer priced by the standard rules.</p><div id="kwPrices"></div><button class="btn" id="kwReset">Reset to defaults</button></details>
    </div>
   </div>
   <div id="colM">
@@ -528,7 +528,7 @@ function fillKw(){const u=tpl(),fmt=v=>(v>0?'+':'')+(Math.round(v*10)/10);
 const kwDesc=n=>{const d=D.keywords[n]||D.keywords[n.replace(/\(.*\)$/,'')]||'';return(typeof d==='string'?d:JSON.stringify(d)).slice(0,300)};
 function render(){fixWid();fillTune();fillDest();fillPortrait();fillDual();const c=ch(),w=W[S.wid],k=cost();
  $('#tot').innerHTML=`${k.total}${k.designer?'*':''}<small> pts</small>`;
- $('#totNote').textContent=k.forced?`Designer set price. The calculation gives ${k.calc} pts.`:k.kwEd.length?`Designer set price: uses your edited keyword price for ${k.kwEd.join(', ')}.`:k.official?'Official points, this is a standard loadout':(Object.values(effTune()).some(Boolean)||evOn()||isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length)?'Estimate. Weapon swap is usually within 1 pt; stat tuning is rougher':'Estimate, usually within 1 pt of how the designers price swaps');
+ $('#totNote').textContent=k.forced?`* Designer set price: the standard rules give ${k.calc} pts.`:k.kwEd.length?`* Designer set price: uses your edited keyword price for ${k.kwEd.join(', ')}, not the standard rules.`:k.official?'Official points, this is a standard loadout':(Object.values(effTune()).some(Boolean)||evOn()||isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length)?'Estimate. Weapon swap is usually within 1 pt; stat tuning is rougher':'Estimate, usually within 1 pt of how the designers price swaps');
  $('#bd').innerHTML=k.lines.map(([a,b])=>`<span>${esc(a)}</span><b>${b>=0&&k.lines[0][0]!==a?'+':''}${(Math.round(b*10)/10).toFixed(Math.abs(b-Math.round(b))<.05?0:1)}</b>`).join('')+`<span class="sum">Total, rounded</span><b class="sum">${k.total}</b>`;
  const rows=[...c.vals.map(v=>({n:v.u.defaultWeapon,p:v.u.pts,me:false})),...(k.official?[]:[{n:w.name+' (custom)',p:k.total,me:true}])].map(r=>k.official&&r.n===k.offUnit.defaultWeapon?{...r,me:true}:r).sort((a,b)=>a.p-b.p);
  const mx=Math.max(...rows.map(r=>r.p));
@@ -675,7 +675,7 @@ async function exportUnit(e){const cv=document.createElement('canvas');cv.width=
  return{id:`custom-${slug(name)}-${slug(e.weapon)}-${(e.saved||Date.now()).toString(36)}`,name,tier:e.tier,group:'',cardType:e.cardType||(e.tier+' Unit'),
   defaultWeapon:e.weapon,pts:e.pts,stats:{...e.stats},keywords:[...e.kws],weapons,
   ...(e.ccUp?{ccUpgrade:{name:e.ccUp.name,cost:e.ccUp.cost,range:e.ccUp.range,ap:e.ccUp.ap,keywords:[...(e.ccUp.keywords||[])],replaces:e.ccUp.replaces}}:{}),
-  notes:`Custom unit built from ${e.unitName}${e.baseId?' ('+e.baseId+')':''} with the custom unit builder.${e.team==='custom'?' Custom faction'+(e.facName?' "'+e.facName+'"':'')+': '+e.fid+' unit.':(e.team||e.fid)!==e.fid?' Cross-faction: '+e.fid+' unit fielded by '+e.team+'.':''}`,
+  notes:`Custom unit built from ${e.unitName}${e.baseId?' ('+e.baseId+')':''} with the custom unit builder.${e.designer||e.forced?' Points marked * are a designer set price: the person who made this unit set or changed them, so they are not priced by the standard rules.':''}${e.team==='custom'?' Custom faction'+(e.facName?' "'+e.facName+'"':'')+': '+e.fid+' unit.':(e.team||e.fid)!==e.fid?' Cross-faction: '+e.fid+' unit fielded by '+e.team+'.':''}`,
   custom:{faction:e.team||e.fid,factionName:e.team==='custom'?(e.facName||'Custom'):undefined,factionColor:e.team==='custom'&&e.facCol?e.facCol:undefined,homeFaction:e.fid,crossFaction:e.team!=='custom'&&(e.team||e.fid)!==e.fid,customFaction:e.team==='custom',baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official,forcedPrice:!!e.forced,designerPrice:!!(e.designer||e.forced),calculatedPts:e.forced?e.calcPts:undefined},
   card:cv.toDataURL('image/jpeg',0.9)}}
 async function exportFile(list,send){const units=[];for(const e of list)units.push(await exportUnit(e));
@@ -692,6 +692,7 @@ function renderModel(){const fx=n=>(Math.round(n*10)/10).toFixed(1);
  const sp=CH.filter(c=>c.fid===ch().fid).sort((a,b)=>b.value-a.value),fn=(D.factions.find(f=>f.id===ch().fid)||{}).name;
  const L=M.loo;
  $('#v-model').innerHTML=`
+<div class="panel"><h2 class="h">Points marked with *</h2><p>A * after the points (with "* DESIGNER SET PRICE" on the card) means the person who made the unit set the price by hand, or used keyword prices they changed from the defaults. That price is not worked out by the standard rules below.</p></div>
  <div class="panel"><h2 class="h">A weapon swap costs about two-thirds of the difference in pick-up points</h2>
  <p>Every unit with more than one official loadout (${CH.filter(c=>c.vals.length>1).length} of them across all five factions, Legends left out) shows how the designers price a weapon change. Fitting all of them at once gives one factor of 0.68: a unit's points move by about 0.68 × the change in the weapon's pick-up card points. A Spartan Zvezda going from a VK78 Commando (7) to a Cindershot (5) drops by 0.68 × 2 ≈ 1 pt, which matches the cards (39 → 38). The builder uses a house factor of <b>${M.K}</b>, just under the fit (about two-thirds), which matched the most official swaps exactly in testing.</p>
  <p>So every unit splits into two parts: the <b>body</b> (stats, keywords, sidearms, grenades) and the <b>main weapon</b>, worth ${M.K} × its pick-up points. The body value is the average of official points minus the weapon part, across that unit's loadouts. A custom unit is body + ${M.K} × new weapon, rounded.</p>
