@@ -337,7 +337,9 @@ function buildChassis(){CH=[];
    CH.push({id:f.id+'::'+k,fid:f.id,fname:f.name,name:u.name,label,tier:u.tier,units:us,vals,value:vals.reduce((a,b)=>a+b.base,0)/vals.length,spartan:/spartan|master chief|noble|horvath/i.test(u.name+' '+u.cardType)})})});
  // Josh 2026-12-18: a 'naked' base unit per main faction, priced only by the house rules. Body 8.5 = rules intercept 6.5 + AR1 2
  // (Grunt-level: RA/FI/SV 6+, SP 1/2, AR1, HP3, Fists, no keywords). Card frame borrowed from a plain AR1/HP3 card, fully repainted.
- Object.entries(NAKED).forEach(([fid,[card,wpn]])=>{const f=D.factions.find(x=>x.id===fid);if(!f||!WN[wpn])return;
+ Object.entries(NAKED).forEach(([fid,[card0,wpn]])=>{const f=D.factions.find(x=>x.id===fid);if(!f||!WN[wpn])return;
+  // use the card path as data.json gives it (the offline site rewrites data.json paths)
+  const fn=card0.split('/').pop(),hit=D.factions.flatMap(x=>x.units).find(x=>x.card&&x.card.split('/').pop()===fn),card=hit?hit.card:card0;
   const u={id:'naked-'+fid,name:'Naked unit',tier:'Core',cardType:'Core Unit',naked:true,pts:null,card,defaultWeapon:wpn,keywords:[],
    stats:{RA:'6+',FI:'6+',SV:'6+',SP:'1/2',AR:'1',HP:'3'},weapons:[{name:'Fists',range:'CC',ap:'—',keywords:[]}]};
   CH.push({id:fid+'::naked',fid,fname:f.name,name:'Naked unit',label:'Naked unit (build from scratch)',tier:'Core',units:[u],vals:[],value:NAKED_BODY,spartan:false,naked:true})})
@@ -798,7 +800,7 @@ async function zipU(u8,dir){const cs=dir?new CompressionStream('deflate-raw'):ne
 const LINK_KEYS=['mode','fid','team','dest','cid','tpl','wid','gren','grenOff','cc','kwAdd','kwDel','tune','name','hidePts','facName','facCol','wid2','dual','wkAdd'];
 // a unit link holds the builder settings, not the card or the portrait (too big for a link)
 async function unitLink(e){const b=builderState(e);const o={v:1};LINK_KEYS.forEach(k=>{if(b[k]!==undefined&&b[k]!==''&&b[k]!==false)o[k]=b[k]});
- if(b.designer||b.forced||Object.keys(b.keywordPrices).length){o.pts=e.pts}
+ if(b.forced||Object.keys(b.keywordPrices).length){o.pts=e.pts}
  if(b.customKeywords.length)o.ck=b.customKeywords;if(b.customWeapons.length)o.cw=b.customWeapons;
  return UNIT_LINK_BASE+'#cu-'+b32e(await zipU(new TextEncoder().encode(JSON.stringify(o)),true))}
 async function copyUnitLink(e){let url;try{url=await unitLink(e)}catch(err){return toast('This browser cannot make unit links.')}
@@ -825,7 +827,7 @@ $('#impFile').addEventListener('change',async ev=>{const files=[...ev.target.fil
    if(!CH.find(c=>c.id===b.cid)||!(W[b.wid]||String(b.wid).startsWith('own:'))){bad++;continue}
    const s={...b};delete s.customKeywords;delete s.keywordPrices;delete s.customWeapons;
    // keep the maker's price when it wasn't from the standard rules on their device
-   if(s.designer||s.forced||Object.keys(b.keywordPrices||{}).length){s.forced=true;s.designer=true;s.pts=u.pts}
+   if(s.forced||Object.keys(b.keywordPrices||{}).length){s.forced=true;s.designer=true;s.pts=u.pts}
    s.saved=Date.now()+add.length;s.imported=true;add.push(s);ok++}}
  if(add.length){LS.set('cub-saved',[...add,...l]);renderSaved()}
  const m=[];if(ok)m.push(`Imported ${ok} unit${ok>1?'s':''} into Saved units.`);
