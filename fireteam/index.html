@@ -121,7 +121,9 @@ section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mut
 #tv.mob #tvNav{display:flex;align-items:center;gap:8px;margin:0 0 10px;position:sticky;top:0;z-index:2000;background:#111410;padding:6px 0}
 #tvNav button{min-width:48px;min-height:44px;border:1px solid #3d4636;border-radius:8px;background:#1d2219;color:#e9ece4;font:700 22px Saira,sans-serif}
 #tvNav button:disabled{opacity:.35}
-#tv.mob #tvNav{flex-wrap:wrap}#tvNav .qs{flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin}
+/* one row: previous arrow, Overview + unit chips (scroll sideways), next arrow; the "n / N · name" label is dropped (Josh) */
+#tv.mob #tvNav{flex-wrap:nowrap}#tvNav .qs{flex:1 1 auto;min-width:0;order:1;display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin}
+#tvNav .nm{display:none!important}#tvNav>[data-tvgo="1"]{order:2}#tvNav>[data-tvgo]{flex:none;min-width:40px}
 #tvNav .qs .q{flex:none;display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;padding:2px 10px 2px 4px;font:600 14px Saira,sans-serif;border-radius:999px}
 #tvNav .qs .q span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tvNav .qs .q i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2a3124;font-size:14px}
