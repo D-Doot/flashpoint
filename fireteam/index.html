@@ -123,7 +123,9 @@ section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mut
 #tvNav button:disabled{opacity:.35}
 /* one row: previous arrow, Overview + unit chips (scroll sideways), next arrow; the "n / N · name" label is dropped (Josh) */
 #tv.mob #tvNav{flex-wrap:nowrap}#tvNav .qs{flex:1 1 auto;min-width:0;order:1;display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin}
-#tvNav .nm{display:none!important}#tvNav>[data-tvgo="1"]{order:2}#tvNav>[data-tvgo]{flex:none;min-width:40px}
+#tvNav .nm{display:none!important}
+/* phones/tablets: the Card size / New turn / New game / Team / Full screen / Close bar scrolls away normally; only the unit bar stays */
+#tv.mob .tvbar{position:static}#tvNav>[data-tvgo="1"]{order:2}#tvNav>[data-tvgo]{flex:none;min-width:40px}
 #tvNav .qs .q{flex:none;display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;padding:2px 10px 2px 4px;font:600 14px Saira,sans-serif;border-radius:999px}
 #tvNav .qs .q span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tvNav .qs .q i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2a3124;font-size:14px}
