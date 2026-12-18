@@ -231,6 +231,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
      <button class="btn" id="png">Download card</button>
      <button class="btn" id="exp">Export for builders</button>
      <button class="btn" id="sendFt">Send to fireteam builder</button>
+     <button class="btn" id="lnk">Copy unit link</button>
      <button class="btn" id="copy">Copy as text</button>
      <button class="btn" id="reset">Reset</button>
     </div>
@@ -242,8 +243,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
 <section id="v-saved" hidden>
  <div class="saved" id="savedList"></div>
- <div class="btns"><button class="btn pri" id="expAll">Export all saved units</button> <button class="btn" id="sendAllFt">Send all to fireteam builder</button></div>
- <p class="note">Saved units stay in this browser only. Exported files (.flashpoint.json) can be imported into the fireteam builder and the campaign builder. In this app, Send to fireteam builder adds them directly.</p>
+ <div class="btns"><button class="btn pri" id="expAll">Export all saved units</button> <button class="btn" id="sendAllFt">Send all to fireteam builder</button><button class="btn" id="impBtn">Import units</button><input type="file" id="impFile" accept=".json,application/json" multiple hidden></div>
+ <p class="note" id="impMsg" hidden></p>
+ <p class="note">Saved units stay in this browser only. Exported files (.flashpoint.json) can be imported into the fireteam builder and the campaign builder, or back into this builder (yours or someone else's) to view and edit. In this app, Send to fireteam builder adds them directly. A unit someone else priced by hand, or priced with their own keyword prices, keeps their price and shows it with *.</p>
 </section>
 
 <section id="v-kw" hidden>
@@ -662,13 +664,18 @@ async function drawCard(cv,e){if(!e.card)return;const tok=(cv._tok=(cv._tok||0)+
 // ---------- saved ----------
 const saved=()=>LS.get('cub-saved',[]);
 async function renderSaved(){const l=saved();
- $('#savedList').innerHTML=l.length?l.map((e,i)=>`<div class="panel"><canvas data-i="${i}" width="1000" height="700" style="width:100%;height:auto;border-radius:6px;display:block;margin-bottom:8px"></canvas><h3>${esc(e.name||e.unitName)} · ${e.pts} pts</h3><p class="note">${esc(e.unitName)} with ${esc(e.weapon)}${e.team&&e.team!==e.fid?' · fielded by '+esc(e.team==='custom'?(e.facName||'Custom faction'):(D.factions.find(f=>f.id===e.team)||{}).name||e.team):''}</p><div class="btns"><button class="btn" data-load="${i}">Edit</button><button class="btn" data-dl="${i}">Download card</button><button class="btn" data-ex="${i}">Export</button><button class="btn" data-del="${i}">Delete</button></div></div>`).join(''):'<p class="mute">No saved units yet. Build one and press Save unit.</p>';
+ $('#savedList').innerHTML=l.length?l.map((e,i)=>`<div class="panel"><canvas data-i="${i}" width="1000" height="700" style="width:100%;height:auto;border-radius:6px;display:block;margin-bottom:8px"></canvas><h3>${esc(e.name||e.unitName)} · ${e.pts} pts</h3><p class="note">${esc(e.unitName)} with ${esc(e.weapon)}${e.team&&e.team!==e.fid?' · fielded by '+esc(e.team==='custom'?(e.facName||'Custom faction'):(D.factions.find(f=>f.id===e.team)||{}).name||e.team):''}</p><div class="btns"><button class="btn" data-load="${i}">Edit</button><button class="btn" data-dl="${i}">Download card</button><button class="btn" data-ex="${i}">Export</button><button class="btn" data-lk="${i}">Copy link</button><button class="btn" data-del="${i}">Delete</button></div></div>`).join(''):'<p class="mute">No saved units yet. Build one and press Save unit.</p>';
  document.querySelectorAll('#savedList canvas').forEach(cv=>drawCard(cv,l[+cv.dataset.i]).catch(()=>{}))}
 async function saveFile(filename,blob){try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename,data:blob});return}}catch(e){if(e&&e.code==='declined')return}
  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 async function dlCard(e){const cv=document.createElement('canvas');cv.width=1000;cv.height=700;await drawCard(cv,e);cv.toBlob(b=>b&&saveFile(((e.name||e.unitName)+' '+e.weapon).replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase()+'.png',b),'image/png')}
 // ---------- export for the fireteam and campaign builders (format: flashpoint-custom-units v1, see EXPORT_FORMAT.md) ----------
 const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// state needed to reopen the unit in this builder (on any device)
+function builderState(e){const b={...e};delete b.saved;
+ const names=new Set([...(e.kws||[]),...(e.rows||[]).flatMap(r=>r.keywords||[]),...Object.keys(e.kwAdd||{}),...Object.keys(e.wkAdd||{})].map(k=>k.replace(/\(\d+\)$/,'')));
+ b.customKeywords=CKW.filter(k=>names.has(k.name)).map(k=>({...k}));
+ const kp={};names.forEach(n=>{if(n in KW_DEFAULT&&KWP[n]!==KW_DEFAULT[n])kp[n]=KWP[n]});b.keywordPrices=kp;return b}
 async function exportUnit(e){const cv=document.createElement('canvas');cv.width=1000;cv.height=700;await drawCard(cv,e);
  const name=(e.name||e.unitName).trim();
  const weapons=e.rows.filter(r=>!(e.ccUp&&r.radio&&r.name.endsWith(`[+${e.ccUp.cost}]`))).map(r=>({name:r.name,range:r.range,ap:r.ap||'—',keywords:[...(r.keywords||[])]}));
@@ -676,7 +683,7 @@ async function exportUnit(e){const cv=document.createElement('canvas');cv.width=
   defaultWeapon:e.weapon,pts:e.pts,stats:{...e.stats},keywords:[...e.kws],weapons,
   ...(e.ccUp?{ccUpgrade:{name:e.ccUp.name,cost:e.ccUp.cost,range:e.ccUp.range,ap:e.ccUp.ap,keywords:[...(e.ccUp.keywords||[])],replaces:e.ccUp.replaces}}:{}),
   notes:`Custom unit built from ${e.unitName}${e.baseId?' ('+e.baseId+')':''} with the custom unit builder.${e.designer||e.forced?' Points marked * are a designer set price: the person who made this unit set or changed them, so they are not priced by the standard rules.':''}${e.team==='custom'?' Custom faction'+(e.facName?' "'+e.facName+'"':'')+': '+e.fid+' unit.':(e.team||e.fid)!==e.fid?' Cross-faction: '+e.fid+' unit fielded by '+e.team+'.':''}`,
-  custom:{faction:e.team||e.fid,factionName:e.team==='custom'?(e.facName||'Custom'):undefined,factionColor:e.team==='custom'&&e.facCol?e.facCol:undefined,homeFaction:e.fid,crossFaction:e.team!=='custom'&&(e.team||e.fid)!==e.fid,customFaction:e.team==='custom',baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official,forcedPrice:!!e.forced,designerPrice:!!(e.designer||e.forced),calculatedPts:e.forced?e.calcPts:undefined},
+  custom:{faction:e.team||e.fid,factionName:e.team==='custom'?(e.facName||'Custom'):undefined,factionColor:e.team==='custom'&&e.facCol?e.facCol:undefined,homeFaction:e.fid,crossFaction:e.team!=='custom'&&(e.team||e.fid)!==e.fid,customFaction:e.team==='custom',baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official,forcedPrice:!!e.forced,designerPrice:!!(e.designer||e.forced),calculatedPts:e.forced?e.calcPts:undefined,builder:builderState(e)},
   card:cv.toDataURL('image/jpeg',0.9)}}
 async function exportFile(list,send){const units=[];for(const e of list)units.push(await exportUnit(e));
  const fid=new Set(list.map(e=>e.fid));
@@ -747,11 +754,54 @@ $('#cfCol').addEventListener('input',e=>{S.facCol=e.target.value;clearTimeout(S.
 $('#cfColReset').addEventListener('click',()=>{S.facCol='';render()});
 $('#cfName').addEventListener('input',e=>{S.facName=e.target.value;clearTimeout(S._t);S._t=setTimeout(render,250)});
 $('#cname').addEventListener('input',e=>{S.name=e.target.value;clearTimeout(S._t);S._t=setTimeout(render,250)});
+const UNIT_LINK_BASE=location.origin+location.pathname;const B32='abcdefghijklmnopqrstuvwxyz234567';
+function b32e(u8){let o='',b=0,v=0;for(const x of u8){v=(v<<8)|x;b+=8;while(b>=5){o+=B32[(v>>>(b-5))&31];b-=5}}if(b)o+=B32[(v<<(5-b))&31];return o}
+function b32d(t){const o=[];let b=0,v=0;for(const c of t){const i=B32.indexOf(c);if(i<0)throw new Error('bad code');v=(v<<5)|i;b+=5;if(b>=8){o.push((v>>>(b-8))&255);b-=8}}return new Uint8Array(o)}
+async function zipU(u8,dir){const cs=dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+const LINK_KEYS=['mode','fid','team','dest','cid','tpl','wid','gren','grenOff','cc','kwAdd','kwDel','tune','name','hidePts','facName','facCol','wid2','dual','wkAdd'];
+// a unit link holds the builder settings, not the card or the portrait (too big for a link)
+async function unitLink(e){const b=builderState(e);const o={v:1};LINK_KEYS.forEach(k=>{if(b[k]!==undefined&&b[k]!==''&&b[k]!==false)o[k]=b[k]});
+ if(b.designer||b.forced||Object.keys(b.keywordPrices).length){o.pts=e.pts}
+ if(b.customKeywords.length)o.ck=b.customKeywords;
+ return UNIT_LINK_BASE+'#cu-'+b32e(await zipU(new TextEncoder().encode(JSON.stringify(o)),true))}
+async function copyUnitLink(e){let url;try{url=await unitLink(e)}catch(err){return toast('This browser cannot make unit links.')}
+ try{await navigator.clipboard.writeText(url);toast('Unit link copied. The portrait is not included.')}catch(err){prompt('Copy this unit link (the portrait is not included):',url)}}
+function mergeCustomKw(list){const added=[],clash=[];(list||[]).forEach(k=>{if(!k||!k.name)return;const have=CKW.find(x=>x.name===k.name);
+  if(!have&&!(k.name in KW_DEFAULT)&&!(D.keywords||{})[k.name]){CKW.push({name:k.name,kind:k.kind==='weapon'?'weapon':'unit',pts:+k.pts||0,max:+k.max||1,text:String(k.text||'')});added.push(k.name)}
+  else if(have&&(have.pts!==k.pts||have.text!==k.text||have.kind!==k.kind))clash.push(k.name)});
+ if(added.length){LS.set('cub-customkw',CKW);applyCustomKw();renderKwDefs()}return{added,clash}}
+async function checkUnitHash(){const h=decodeURIComponent(location.hash||'');const m=h.match(/^#cu-([a-z2-7]+)/);if(!m)return;
+ try{const o=JSON.parse(new TextDecoder().decode(await zipU(b32d(m[1]),false)));if(!o||o.v!==1)throw 0;
+  const r=mergeCustomKw(o.ck);const st={...o};delete st.ck;delete st.v;if(o.pts!=null){st.forced=true;st.pts=o.pts}
+  if(openState(st)){let t='Opened a shared unit. Press Save unit to keep it.';if(r.added.length)t+=' Added keyword: '+r.added.join(', ')+'.';if(r.clash.length)t+=' Your own '+r.clash.join(', ')+' was kept.';toast(t)}}
+ catch(err){toast('That unit link is damaged or incomplete.')}
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}}
+function openState(s){if(!CH.find(c=>c.id===s.cid)||!W[s.wid]){toast('That unit is no longer in the data');return false}S={...defState(),mode:s.mode||'advanced',fid:s.team==='custom'?'custom':s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,forcePts:s.forced?String(s.pts):'',facName:s.facName||'',facCol:s.facCol||'',wid2:s.wid2||'',portrait:s.portrait||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render();return true}
+$('#impBtn').addEventListener('click',()=>$('#impFile').click());
+$('#impFile').addEventListener('change',async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+ let ok=0,old=0,bad=0,kwNew=[],kwClash=[];const l=saved();const add=[];
+ for(const f of files){let d;try{d=JSON.parse(await f.text())}catch(e){bad++;continue}
+  const us=d&&d.format==='flashpoint-custom-units'&&Array.isArray(d.units)?d.units:null;if(!us){bad++;continue}
+  for(const u of us){const b=u.custom&&u.custom.builder;if(!b){old++;continue}
+   {const r=mergeCustomKw(b.customKeywords);kwNew.push(...r.added);r.clash.forEach(n=>{if(!kwClash.includes(n))kwClash.push(n)})}
+   if(!CH.find(c=>c.id===b.cid)||!(W[b.wid]||String(b.wid).startsWith('own:'))){bad++;continue}
+   const s={...b};delete s.customKeywords;delete s.keywordPrices;
+   // keep the maker's price when it wasn't from the standard rules on their device
+   if(s.designer||s.forced||Object.keys(b.keywordPrices||{}).length){s.forced=true;s.designer=true;s.pts=u.pts}
+   s.saved=Date.now()+add.length;s.imported=true;add.push(s);ok++}}
+ if(add.length){LS.set('cub-saved',[...add,...l]);renderSaved()}
+ const m=[];if(ok)m.push(`Imported ${ok} unit${ok>1?'s':''} into Saved units.`);
+ if(kwNew.length)m.push(`Added custom keyword${kwNew.length>1?'s':''}: ${kwNew.join(', ')}.`);
+ if(kwClash.length)m.push(`You already have a different ${kwClash.join(', ')}; your version is kept.`);
+ if(old)m.push(`${old} unit${old>1?'s were':' was'} exported by an older version of this builder and can't be edited here; ask for a fresh export.`);
+ if(bad)m.push(`${bad} file${bad>1?'s or units':' or unit'} couldn't be read.`);
+ const el=$('#impMsg');el.textContent=m.join(' ')||'Nothing to import.';el.hidden=false;toast(ok?`Imported ${ok}`:'Nothing imported');render()});
 $('#save').addEventListener('click',()=>{const l=saved();l.unshift(snapshot());LS.set('cub-saved',l);toast('Saved. See Saved units.')});
 $('#png').addEventListener('click',()=>dlCard(snapshot()));
 $('#exp').addEventListener('click',()=>exportFile([snapshot()]));
 $('#sendFt').addEventListener('click',()=>exportFile([snapshot()],true));
 $('#sendAllFt').addEventListener('click',()=>{const l=saved();if(!l.length)return toast('No saved units yet');exportFile(l,true)});
+$('#lnk').addEventListener('click',()=>copyUnitLink(snapshot()));
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(asText(snapshot()));toast('Copied')}catch(e){toast('Copy was blocked by the browser')}});
 $('#reset').addEventListener('click',()=>{S.tune=blankTune();S.ev=false;S.name='';S.gren='';S.grenOff=false;S.kwAdd={};S.kwDel=[];render()});
 $('#mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
@@ -803,8 +853,9 @@ $('#kwPrices').addEventListener('change',e=>{const i=e.target.closest('[data-kwp
 $('#kwReset').addEventListener('click',()=>{KWP={...KW_DEFAULT};LS.set('cub-kwprices',{});render()});
 $('#expAll').addEventListener('click',()=>{const l=saved();if(!l.length)return toast('No saved units yet');exportFile(l)});
 $('#savedList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=saved();
- if(b.dataset.load!=null){const s=l[+b.dataset.load];if(!CH.find(c=>c.id===s.cid)||!W[s.wid])return toast('That unit is no longer in the data');S={...defState(),mode:s.mode||'advanced',fid:s.team==='custom'?'custom':s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,forcePts:s.forced?String(s.pts):'',facName:s.facName||'',facCol:s.facCol||'',wid2:s.wid2||'',portrait:s.portrait||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render()}
+ if(b.dataset.load!=null){openState(l[+b.dataset.load])}
  if(b.dataset.dl!=null)dlCard(l[+b.dataset.dl]);
+ if(b.dataset.lk!=null)copyUnitLink(l[+b.dataset.lk]);
  if(b.dataset.ex!=null)exportFile([l[+b.dataset.ex]]);
  if(b.dataset.del!=null){l.splice(+b.dataset.del,1);LS.set('cub-saved',l);renderSaved()}});
 
@@ -812,7 +863,7 @@ $('#savedList').addEventListener('click',e=>{const b=e.target.closest('button');
 fetch('data.json').then(r=>r.text()).then(t=>new Response(t.replace(/"cards\//g,'"../cards/'),{headers:{'Content-Type':'application/json'}})).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;if(d.keywords&&!d.keywords[DUAL_KW])d.keywords[DUAL_KW]=DUAL_TXT;if(d.keywords&&!d.keywords.Grenadier)d.keywords.Grenadier=GREN_TXT;if(d.keywords&&d.keywords.Evade&&!d.keywords['Evade(Reckless)'])d.keywords['Evade(Reckless)']='Works like Evade, but the model must finish the movement in a cube nearer to the model that performed the Shoot action and triggered it to Evade. (From the official Evade rule.) '+d.keywords.Evade.split('\n')[0];applyCustomKw();d.weapons.forEach(w=>{W[w.id]=w;WN[w.name]=w});buildChassis();regOwn();
  const s=LS.get('cub-current',null);S=s&&CH.find(c=>c.id===s.cid)&&W[s.wid]?{...defState(),...s,tune:{...blankTune(),...s.tune},kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])]}:defState();
  if(!ch().units.some(u=>u.id===S.tpl))S.tpl=ch().units[0].id;
- fillFactions();fillUnits();fillTpl();fillWeapons();render()}).catch(err=>{$('#v-build').innerHTML=`<div class="panel">Could not load the unit data (${esc(err.message)}).</div>`});
+ fillFactions();fillUnits();fillTpl();fillWeapons();render();checkUnitHash();window.addEventListener('hashchange',checkUnitHash)}).catch(err=>{$('#v-build').innerHTML=`<div class="panel">Could not load the unit data (${esc(err.message)}).</div>`});
 // ---------- full-size card viewer ----------
 {const zm=document.createElement('div');zm.id='cardZoom';zm.hidden=true;zm.setAttribute('role','dialog');zm.setAttribute('aria-label','Full size card');zm.innerHTML='<img alt="Full size card"><span class="zx">Tap anywhere to close</span>';document.body.appendChild(zm);const zi=zm.querySelector('img');
  let ot=0;const open=cv=>{ot=Date.now();zi.src=cv.toDataURL('image/png');zm.classList.toggle('rot',innerHeight>innerWidth*1.15);zm.hidden=false};

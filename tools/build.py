@@ -86,6 +86,8 @@ def patch(app, html):
         html = html.replace('placeholder="https://claude.ai/artifact/...#fp-..."',
                             'placeholder="https://.../fireteam/#fp-..."')
     if app == 'units':
+        html = rep(html, "const UNIT_LINK_BASE='https://claude.ai/artifact/Exf5s9eBGdHNSUKmWYMRLy';",
+                   "const UNIT_LINK_BASE=location.origin+location.pathname;", app)
         html = rep(html, "await saveFile(nm+'.flashpoint.json',",
                    "if(send)return fpSendToFireteam(out);\n await saveFile(nm+'.flashpoint.json',", app)
         html = rep(html, "async function exportFile(list){", "async function exportFile(list,send){", app)
@@ -95,8 +97,8 @@ def patch(app, html):
                    '<button class="btn pri" id="expAll">Export all saved units</button> <button class="btn" id="sendAllFt">Send all to fireteam builder</button>', app)
         html = rep(html, "$('#exp').addEventListener('click',()=>exportFile([snapshot()]));",
                    "$('#exp').addEventListener('click',()=>exportFile([snapshot()]));\n$('#sendFt').addEventListener('click',()=>exportFile([snapshot()],true));\n$('#sendAllFt').addEventListener('click',()=>{const l=saved();if(!l.length)return toast('No saved units yet');exportFile(l,true)});", app)
-        html = rep(html, 'can be imported into the fireteam builder and the campaign builder.',
-                   'can be imported into the fireteam builder and the campaign builder. In this app, Send to fireteam builder adds them directly.', app)
+        html = rep(html, "or back into this builder (yours or someone else's) to view and edit.",
+                   "or back into this builder (yours or someone else's) to view and edit. In this app, Send to fireteam builder adds them directly.", app)
         html = in_main(html, UNITS_SEND_JS, app)
     if app == 'fireteam':
         html = in_main(html, FIRETEAM_INBOX_JS, app)
