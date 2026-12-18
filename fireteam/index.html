@@ -326,6 +326,9 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 #pvDoc .o p{margin:4px 0;font-size:13px}
 #pvDoc .m{color:#555;font-size:13px}
 @media print{body>*:not(#pv){display:none!important}#pvDoc .chips span,#pvDoc th{-webkit-print-color-adjust:exact;print-color-adjust:exact}#pv{position:static;display:block!important;padding:0;overflow:visible}#pv .pvbar{display:none}}
+
+/* multi-column layouts (861px+): the Units / Command Options / Armory tabs never scroll away (Josh: single column is the only exception) */
+.ltabs.ltfix{position:fixed;top:var(--mh,66px);z-index:4;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -3335,6 +3338,14 @@ $('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
  addEventListener('scroll',f,{passive:true});addEventListener('resize',()=>{f();mh()});if(window.ResizeObserver)new ResizeObserver(mh).observe(mt);f();paint()}}
 // mobile: open the folded unit search, and fold it again when it is left empty
 {const hd=$('#paneU .head'),sb=$('#search'),tg=$('#searchTgl');if(hd&&sb&&tg){tg.addEventListener('click',()=>{hd.classList.add('srch');tg.setAttribute('aria-expanded','true');sb.focus()});sb.addEventListener('blur',()=>{if(!sb.value){hd.classList.remove('srch');tg.setAttribute('aria-expanded','false')}})}}
+{const lt=$('#ltabs'),pk=$('.picker'),mt=$('#meter'),MC=matchMedia('(min-width:861px)');if(lt&&pk&&mt){
+ const fx=()=>{const m=mt.getBoundingClientRect().bottom,r=pk.getBoundingClientRect(),on=lt.classList.contains('ltfix'),h=lt.offsetHeight;
+  const want=MC.matches&&r.top<m-1&&r.bottom>m&&getComputedStyle(pk).display!=='none';
+  if(want){lt.style.left=r.left+'px';lt.style.width=r.width+'px';if(!on){pk.style.paddingTop=h+'px';lt.classList.add('ltfix')}}
+  else if(on){lt.classList.remove('ltfix');lt.style.left=lt.style.width='';pk.style.paddingTop=''}};
+ lt.addEventListener('click',e=>{if(lt.classList.contains('ltfix')&&e.target.closest('[data-ltab]'))setTimeout(()=>{const m=mt.getBoundingClientRect().bottom;scrollTo(0,scrollY+pk.getBoundingClientRect().top-m);fx()},0)});
+ addEventListener('scroll',fx,{passive:true});addEventListener('resize',fx);if(window.ResizeObserver)new ResizeObserver(fx).observe(pk);fx()}}
+
 
 (function(){const K='hfp-inbox-custom-v1';
  function take(){let q;try{q=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){q=[]}
