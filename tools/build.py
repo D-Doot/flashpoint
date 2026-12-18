@@ -21,7 +21,8 @@ APPS = {
     'scenarios': ('scenario-builder', ['scenarios.json', 'rules.json', 'achievements.json', 'maps']),
 }
 
-HEAD_INJECT = '''<link rel="manifest" href="../manifest.webmanifest">
+HEAD_INJECT = '''<script>document.documentElement.dataset.theme='dark'</script>
+<link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#20261d">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
