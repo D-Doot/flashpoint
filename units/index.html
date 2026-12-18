@@ -233,6 +233,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
      <button class="btn" id="sendFt">Send to fireteam builder</button>
      <button class="btn" id="lnk">Copy unit link</button>
      <button class="btn" id="pasteTgl">Paste unit link</button>
+     <button class="btn" id="impBuild">Import unit</button>
      <button class="btn" id="copy">Copy as text</button>
      <button class="btn" id="reset">Reset</button>
     </div>
@@ -779,7 +780,8 @@ async function openUnitCode(h){const m=String(h).trim().match(/cu-([a-z2-7]+)/);
   if(openState(st)){let t='Opened a shared unit. Press Save unit to keep it.';if(r.added.length)t+=' Added keyword: '+r.added.join(', ')+'.';if(r.clash.length)t+=' Your own '+r.clash.join(', ')+' was kept.';toast(t);return true}return false}
  catch(err){toast('That unit link is damaged or incomplete.');return false}}
 function openState(s){if(!CH.find(c=>c.id===s.cid)||!W[s.wid]){toast('That unit is no longer in the data');return false}S={...defState(),mode:s.mode||'advanced',fid:s.team==='custom'?'custom':s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,forcePts:s.forced?String(s.pts):'',facName:s.facName||'',facCol:s.facCol||'',wid2:s.wid2||'',portrait:s.portrait||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render();return true}
-$('#impBtn').addEventListener('click',()=>$('#impFile').click());
+let impOpen=false;$('#impBtn').addEventListener('click',()=>{impOpen=false;$('#impFile').click()});
+$('#impBuild').addEventListener('click',()=>{impOpen=true;$('#impFile').click()});
 $('#impFile').addEventListener('change',async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
  let ok=0,old=0,bad=0,kwNew=[],kwClash=[];const l=saved();const add=[];
  for(const f of files){let d;try{d=JSON.parse(await f.text())}catch(e){bad++;continue}
@@ -797,7 +799,8 @@ $('#impFile').addEventListener('change',async ev=>{const files=[...ev.target.fil
  if(kwClash.length)m.push(`You already have a different ${kwClash.join(', ')}; your version is kept.`);
  if(old)m.push(`${old} unit${old>1?'s were':' was'} exported by an older version of this builder and can't be edited here; ask for a fresh export.`);
  if(bad)m.push(`${bad} file${bad>1?'s or units':' or unit'} couldn't be read.`);
- const el=$('#impMsg');el.textContent=m.join(' ')||'Nothing to import.';el.hidden=false;toast(ok?`Imported ${ok}`:'Nothing imported');render()});
+ const el=$('#impMsg');el.textContent=m.join(' ')||'Nothing to import.';el.hidden=false;
+ if(impOpen&&add.length&&openState(add[0])){toast(add.length>1?`Imported ${ok} units into Saved units; opened the first one.`:`Imported and opened ${add[0].name||add[0].unitName}. It is also in Saved units.`)}else toast(m.join(' ')||'Nothing imported');render()});
 $('#save').addEventListener('click',()=>{const l=saved();l.unshift(snapshot());LS.set('cub-saved',l);toast('Saved. See Saved units.')});
 $('#png').addEventListener('click',()=>dlCard(snapshot()));
 $('#exp').addEventListener('click',()=>exportFile([snapshot()]));
