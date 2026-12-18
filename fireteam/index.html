@@ -235,7 +235,8 @@ tr.extra td{color:var(--acc)}
 .lb.show{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px #000}
 .lb .lbn{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;opacity:.8;pointer-events:none}
 .lb .lbn[hidden]{display:none}
-.lb .lbadd{position:absolute;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));cursor:pointer}
+.lb .lbadd{flex:none;margin-top:12px;cursor:pointer}
+.lb.hasadd{flex-direction:column}.lb.hasadd img{max-height:calc(100% - 60px)}
 .lb .lbadd[hidden],.lb .lbmsg[hidden]{display:none}
 .lb .lbmsg{position:absolute;left:50%;top:20px;transform:translateX(-50%);padding:8px 14px;border-radius:6px;font-weight:600;color:#fff;pointer-events:none;max-width:90%;text-align:center}
 .lb .lbmsg.ok{background:#1f7a3a}.lb .lbmsg.bad{background:#a5322a}
@@ -3020,7 +3021,7 @@ function showCard(src,btn){const l=$('#lb');l.querySelector('img').src=src;l.cla
  lbAt=Math.max(0,lbList.indexOf(btn));lbAdd=lbList.map(b=>{const a=b.closest('.urow')?.querySelector('[data-add]');return a?a.dataset.add:null});
  lbSolo=btn&&btn.closest('.urow')?.querySelector('[data-add]')?.dataset.add||null;if(lbList.length<2){lbList=[];lbAdd=[]}lbNav()}
 function lbNav(){const n=$('#lbN'),ab=$('#lbAddB'),id=lbId(),touch=matchMedia('(hover:none)').matches;
- ab.hidden=!id||touch;if(id){const b=$('#paneU').querySelector(`[data-add="${CSS.escape(id)}"]`),u=unitDef(id);ab.disabled=!b||b.disabled;ab.textContent=ab.disabled?(u&&u.tier==='Legend'?'Already in fireteam':'Limit reached'):'+ Add to fireteam'}
+ ab.hidden=!id||touch;$('#lb').classList.toggle('hasadd',!ab.hidden);if(id){const b=$('#paneU').querySelector(`[data-add="${CSS.escape(id)}"]`),u=unitDef(id);ab.disabled=!b||b.disabled;ab.textContent=ab.disabled?(u&&u.tier==='Legend'?'Already in fireteam':'Limit reached'):'+ Add to fireteam'}
  const parts=[];if(lbList.length)parts.push(`${lbAt+1} / ${lbList.length}`,touch?'swipe up or down':'scroll or use the arrow keys');if(id&&touch)parts.push('swipe right to add');
  n.hidden=!parts.length;n.textContent=parts.join(' · ')}
 function lbStep(d){if(!lbList.length)return;const j=lbAt+d;if(j<0||j>=lbList.length)return;lbAt=j;const im=$('#lb img');
