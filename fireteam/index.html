@@ -3395,6 +3395,11 @@ $('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
  tg.addEventListener('click',()=>{const hd=sb.closest('.head');if(hd)hd.classList.add('asrch');tg.setAttribute('aria-expanded','true');sb.focus()});
  sb.addEventListener('blur',()=>{if(!sb.value){const hd=sb.closest('.head');if(hd)hd.classList.remove('asrch');tg.setAttribute('aria-expanded','false')}})}}
 
+// keep the Load list on screen: on narrow screens the button sits at the left, so the right-anchored panel ran off the left edge
+{const ld=$('#ldBox');if(ld){const fit=()=>{const p=ld.querySelector('.ldp');if(!p||!ld.open)return;p.style.left='';p.style.right='';const vw=document.documentElement.clientWidth,r=p.getBoundingClientRect(),b=ld.getBoundingClientRect();
+ if(r.left<8||r.right>vw-8){const w=Math.min(r.width,vw-16);p.style.right='auto';p.style.width=w+'px';p.style.left=(Math.max(8,Math.min(vw-8-w,b.right-w))-b.left)+'px'}};
+ ld.addEventListener('toggle',fit);addEventListener('resize',fit)}}
+
 
 (function(){const K='hfp-inbox-custom-v1';
  function take(){let q;try{q=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){q=[]}
