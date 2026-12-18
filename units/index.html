@@ -234,7 +234,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
      <button class="btn" id="lnk">Copy unit link</button>
      <button class="btn" id="copy">Copy as text</button>
      <button class="btn" id="reset">Reset</button>
+     <button class="btn" id="pasteTgl">Paste unit link</button>
     </div>
+    <div id="pasteBox" hidden style="margin-top:8px"><div style="display:flex;gap:6px"><input id="pasteIn" type="text" placeholder="Paste a unit link (…#cu-…)" style="flex:1;min-width:0" aria-label="Unit link"><button class="btn pri" id="pasteGo">Open</button></div><p class="note" id="pasteMsg">Opens a unit someone shared with you. It replaces what is in the builder now, so save that first if you want to keep it.</p></div>
    </div>
   </div>
   <div id="colR"></div>
@@ -770,12 +772,12 @@ function mergeCustomKw(list){const added=[],clash=[];(list||[]).forEach(k=>{if(!
   if(!have&&!(k.name in KW_DEFAULT)&&!(D.keywords||{})[k.name]){CKW.push({name:k.name,kind:k.kind==='weapon'?'weapon':'unit',pts:+k.pts||0,max:+k.max||1,text:String(k.text||'')});added.push(k.name)}
   else if(have&&(have.pts!==k.pts||have.text!==k.text||have.kind!==k.kind))clash.push(k.name)});
  if(added.length){LS.set('cub-customkw',CKW);applyCustomKw();renderKwDefs()}return{added,clash}}
-async function checkUnitHash(){const h=decodeURIComponent(location.hash||'');const m=h.match(/^#cu-([a-z2-7]+)/);if(!m)return;
+async function checkUnitHash(){const h=decodeURIComponent(location.hash||'');if(!/^#cu-/.test(h))return;await openUnitCode(h);try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}}
+async function openUnitCode(h){const m=String(h).trim().match(/cu-([a-z2-7]+)/);if(!m){toast('That is not a unit link.');return false}
  try{const o=JSON.parse(new TextDecoder().decode(await zipU(b32d(m[1]),false)));if(!o||o.v!==1)throw 0;
   const r=mergeCustomKw(o.ck);const st={...o};delete st.ck;delete st.v;if(o.pts!=null){st.forced=true;st.pts=o.pts}
-  if(openState(st)){let t='Opened a shared unit. Press Save unit to keep it.';if(r.added.length)t+=' Added keyword: '+r.added.join(', ')+'.';if(r.clash.length)t+=' Your own '+r.clash.join(', ')+' was kept.';toast(t)}}
- catch(err){toast('That unit link is damaged or incomplete.')}
- try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}}
+  if(openState(st)){let t='Opened a shared unit. Press Save unit to keep it.';if(r.added.length)t+=' Added keyword: '+r.added.join(', ')+'.';if(r.clash.length)t+=' Your own '+r.clash.join(', ')+' was kept.';toast(t);return true}return false}
+ catch(err){toast('That unit link is damaged or incomplete.');return false}}
 function openState(s){if(!CH.find(c=>c.id===s.cid)||!W[s.wid]){toast('That unit is no longer in the data');return false}S={...defState(),mode:s.mode||'advanced',fid:s.team==='custom'?'custom':s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,forcePts:s.forced?String(s.pts):'',facName:s.facName||'',facCol:s.facCol||'',wid2:s.wid2||'',portrait:s.portrait||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render();return true}
 $('#impBtn').addEventListener('click',()=>$('#impFile').click());
 $('#impFile').addEventListener('change',async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
@@ -802,6 +804,9 @@ $('#exp').addEventListener('click',()=>exportFile([snapshot()]));
 $('#sendFt').addEventListener('click',()=>exportFile([snapshot()],true));
 $('#sendAllFt').addEventListener('click',()=>{const l=saved();if(!l.length)return toast('No saved units yet');exportFile(l,true)});
 $('#lnk').addEventListener('click',()=>copyUnitLink(snapshot()));
+$('#pasteTgl').addEventListener('click',()=>{const b=$('#pasteBox');b.hidden=!b.hidden;if(!b.hidden)$('#pasteIn').focus()});
+$('#pasteGo').addEventListener('click',async()=>{if(await openUnitCode($('#pasteIn').value)){$('#pasteIn').value='';$('#pasteBox').hidden=true}});
+$('#pasteIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pasteGo').click()});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(asText(snapshot()));toast('Copied')}catch(e){toast('Copy was blocked by the browser')}});
 $('#reset').addEventListener('click',()=>{S.tune=blankTune();S.ev=false;S.name='';S.gren='';S.grenOff=false;S.kwAdd={};S.kwDel=[];render()});
 $('#mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
