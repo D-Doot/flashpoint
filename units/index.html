@@ -425,7 +425,10 @@ function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeap
 // ---------- UI: selectors ----------
 function fillFactions(){$('#fac').innerHTML=D.factions.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')+'<option value="custom">Custom (any unit)</option>';$('#fac').value=S.fid}
 function fillUnits(){const cs=facCH();
- if(isCustomFac()){$('#unit').innerHTML=D.factions.map(f=>[f,cs.filter(c=>c.fid===f.id)]).filter(g=>g[1].length).map(([f,l])=>`<optgroup label="${esc(f.name)}">${l.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</optgroup>`).join('');$('#unit').value=S.cid;return}
+ if(isCustomFac()){const opt=(c,t)=>`<option value="${esc(c.id)}">${esc(t||c.label)}</option>`,fs=D.factions.filter(f=>cs.some(c=>c.fid===f.id));
+  const gs=[[`Build from scratch`,cs.filter(c=>c.naked).map(c=>opt(c,`Naked unit (${c.fname})`))]];
+  fs.forEach(f=>['Core','Support'].forEach(t=>gs.push([`${f.name}: ${t} units`,cs.filter(c=>c.fid===f.id&&!c.naked&&c.tier===t).map(c=>opt(c))])));
+  $('#unit').innerHTML=gs.filter(g=>g[1].length).map(([n,l])=>`<optgroup label="${esc(n)}">${l.join('')}</optgroup>`).join('');$('#unit').value=S.cid;return}
  const grp=[['Build from scratch',cs.filter(c=>c.naked)],['Spartans',cs.filter(c=>c.spartan&&c.tier!=='Legend')],['Spartan Legends',cs.filter(c=>c.spartan&&c.tier==='Legend')],['Legends',cs.filter(c=>!c.spartan&&c.tier==='Legend')],['Core units',cs.filter(c=>!c.spartan&&!c.naked&&c.tier==='Core')],['Support units',cs.filter(c=>!c.spartan&&c.tier==='Support')]];
  $('#unit').innerHTML=grp.filter(g=>g[1].length).map(([n,l])=>`<optgroup label="${n}">${l.map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</optgroup>`).join('');
  $('#unit').value=S.cid}
