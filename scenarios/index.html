@@ -179,11 +179,11 @@ const U=40;
 const TOK={W:'Weapon Drop marker',B:'Bomb',F:'Flag',O:'Objective (Oddball or VP objective)',S:'Power Seed',PS:'Power Seed Station',ES:'Extraction site',X:'Zone to secure',GEN:'Generator',VP:'Victory Point marker (value from Token text)',MCR:'Man Cannon',MCL:'Man Cannon',MCU:'Man Cannon',MCD:'Man Cannon',MCUR:'Man Cannon',MCDR:'Man Cannon',MCDL:'Man Cannon',MCUL:'Man Cannon',TXT:'Custom text label (from Token text)'};
 function blankGrid(w,h){return{w,h,cells:{},edges:{}}}
 const BGS={moss:{img:'maps/board-moss.jpg',name:'Open ground'},grass:{img:'maps/board-grass.jpg',name:'Ground with metal plates'},steel:{img:'maps/board-steel.jpg',name:'Starship deck'}};
-function matsOf(g){if(g.mats)return g.mats;const a=[];for(let i=0;i*8<g.w;i++)for(let j=0;j*8<g.h;j++)a.push({x:8*i,y:8*j});return a}
+function matsOf(g){if(g.mats)return g.mats;const a=[];for(let i=0;i*8<g.w;i++)for(let j=0;j*8<g.h;j++)a.push(i%2?{x:8*i,y:8*j,f:1}:{x:8*i,y:8*j});return a}
 function gridSVG(g,edit){
  const W=(g.w+2)*U,H=(g.h+2)*U;let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scenario map, ${g.w} by ${g.h} cubes" ${edit?'id="gsvg"':''}>`;
  o+=`<rect x="${U}" y="${U}" width="${g.w*U}" height="${g.h*U}" fill="#6d6a4f"/>`;
- if(g.bg)for(const m of matsOf(g)){const x=U+m.x*U,y=U+m.y*U,c=8*U/2;o+=`<image href="${BGS[g.bg]?BGS[g.bg].img:BGS.grass.img}" x="${x}" y="${y}" width="${8*U}" height="${8*U}" preserveAspectRatio="none" transform="rotate(${(g.bgRot||0)*90} ${x+c} ${y+c})"/>`}
+ if(g.bg)for(const m of matsOf(g)){const x=U+m.x*U,y=U+m.y*U,c=8*U/2;o+=`<image href="${BGS[g.bg]?BGS[g.bg].img:BGS.grass.img}" x="${x}" y="${y}" width="${8*U}" height="${8*U}" preserveAspectRatio="none" transform="rotate(${(g.bgRot||0)*90} ${x+c} ${y+c})${m.f?` translate(${x+c} ${y+c}) scale(-1 1) translate(${-(x+c)} ${-(y+c)})`:''}"/>`}
  const fills={red:'#c0392b',blue:'#2471b8',zone:'#d8d4c4',blast:'#e07b22',hl:'#e8c33a'};
  const zones={};
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y]||{};const X=U+x*U,Y=U+y*U;
@@ -300,7 +300,7 @@ function renderBrowse(){
 S.rot=LS.get('hfp-scenarios-rot-v1',{});
 const MCROT={MCR:'MCD',MCD:'MCL',MCL:'MCU',MCU:'MCR',MCUR:'MCDR',MCDR:'MCDL',MCDL:'MCUL',MCUL:'MCUR'};
 function rotGrid(g){const W=g.w,H=g.h,n={w:H,h:W,cells:{},edges:{}};
- if(g.bg){n.bg=g.bg;n.bgRot=((g.bgRot||0)+1)%4;n.mats=matsOf(g).map(m=>({x:H-8-m.y,y:m.x}))}
+ if(g.bg){n.bg=g.bg;n.bgRot=((g.bgRot||0)+1)%4;n.mats=matsOf(g).map(m=>m.f?{x:H-8-m.y,y:m.x,f:1}:{x:H-8-m.y,y:m.x})}
  for(const k in g.cells){const [x,y]=k.split(',').map(Number),c={...g.cells[k]};if(c.t&&MCROT[c.t])c.t=MCROT[c.t];n.cells[(H-1-y)+','+x]=c}
  for(const k in g.edges){const [sd,i0]=k.split(':'),i=+i0;const m={top:'right:'+i,right:'bottom:'+(H-1-i),bottom:'left:'+i,left:'top:'+(H-1-i)}[sd];n.edges[m]=g.edges[k]}
  return n}
