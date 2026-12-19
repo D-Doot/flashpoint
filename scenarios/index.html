@@ -178,11 +178,12 @@ function md(src){
 const U=40;
 const TOK={W:'Weapon Drop marker',B:'Bomb',F:'Flag',O:'Objective (Oddball or VP objective)',S:'Power Seed',PS:'Power Seed Station',ES:'Extraction site',X:'Zone to secure',GEN:'Generator',VP:'Victory Point marker (value from Token text)',MCR:'Man Cannon',MCL:'Man Cannon',MCU:'Man Cannon',MCD:'Man Cannon',MCUR:'Man Cannon',MCDR:'Man Cannon',MCDL:'Man Cannon',MCUL:'Man Cannon',TXT:'Custom text label (from Token text)'};
 function blankGrid(w,h){return{w,h,cells:{},edges:{}}}
+const BGS={moss:{img:'maps/board-moss.jpg',name:'Open ground'},grass:{img:'maps/board-grass.jpg',name:'Ground with metal plates'}};
 function matsOf(g){if(g.mats)return g.mats;const a=[];for(let i=0;i*8<g.w;i++)for(let j=0;j*8<g.h;j++)a.push({x:8*i,y:8*j});return a}
 function gridSVG(g,edit){
  const W=(g.w+2)*U,H=(g.h+2)*U;let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scenario map, ${g.w} by ${g.h} cubes" ${edit?'id="gsvg"':''}>`;
  o+=`<rect x="${U}" y="${U}" width="${g.w*U}" height="${g.h*U}" fill="#6d6a4f"/>`;
- if(g.bg)for(const m of matsOf(g)){const x=U+m.x*U,y=U+m.y*U,c=8*U/2;o+=`<image href="maps/board-grass.jpg" x="${x}" y="${y}" width="${8*U}" height="${8*U}" preserveAspectRatio="none" transform="rotate(${(g.bgRot||0)*90} ${x+c} ${y+c})"/>`}
+ if(g.bg)for(const m of matsOf(g)){const x=U+m.x*U,y=U+m.y*U,c=8*U/2;o+=`<image href="${BGS[g.bg]?BGS[g.bg].img:BGS.grass.img}" x="${x}" y="${y}" width="${8*U}" height="${8*U}" preserveAspectRatio="none" transform="rotate(${(g.bgRot||0)*90} ${x+c} ${y+c})"/>`}
  const fills={red:'#c0392b',blue:'#2471b8',zone:'#d8d4c4',blast:'#e07b22',hl:'#e8c33a'};
  const zones={};
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y]||{};const X=U+x*U,Y=U+y*U;
@@ -422,9 +423,9 @@ const MCD=[['UL','↖','up left'],['U','↑','up'],['UR','↗','up right'],['L',
 const uid=()=>'c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function template(){return{id:uid(),custom:true,name:'New scenario',set:'Custom',board:'8x8',flavour:'',intro:'',
  sections:[{h:'Scenario Setup',md:'- Place Weapon Drop Markers in cubes marked W.\n- Place Respawn Markers in the locations marked R.\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers).'},{h:'Scenario Rules',md:''},{h:'Victory Conditions',md:'This game will last up to 8 rounds, or until one player reaches 35 Victory Points.\n\n- Score VPs as appropriate for each Achievement you accomplish'}],
- rounds:8,score:{label:'Victory Points',target:35},roundNotes:{},counters:[],rollers:[],grid:blankGrid(8,8),useImg:false,tokens:[],mapCaption:''}}
+ rounds:8,score:{label:'Victory Points',target:35},roundNotes:{},counters:[],rollers:[],grid:{...blankGrid(8,8),bg:'moss'},useImg:false,tokens:[],mapCaption:''}}
 function openDraft(s){let d=JSON.parse(JSON.stringify(s));if(!d.custom){d.id=uid();d.custom=true;d.name=s.name+' (custom)';d.set='Custom';d.useImg=!!(s.map&&s.map.img);d.basedOn=s.id}
- const [w,h]=(d.board||'8x8').split('x').map(Number);if(!d.grid)d.grid=blankGrid(w,h);d.counters=d.counters||[];d.rollers=d.rollers||[];d.roundNotes=d.roundNotes||{};d.sections=d.sections||[];
+ const [w,h]=(d.board||'8x8').split('x').map(Number);if(!d.grid)d.grid={...blankGrid(w,h),bg:'moss'};d.counters=d.counters||[];d.rollers=d.rollers||[];d.roundNotes=d.roundNotes||{};d.sections=d.sections||[];
  S.draft=d;saveDraft()}
 function renderBuilder(){
  if(!S.draft){S.draft=template();saveDraft()}
@@ -450,7 +451,7 @@ function renderBuilder(){
   <div class="panel pad editor">
   ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
   ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
-  <label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-bg" ${g.bg?'checked':''}> Grass and plates board background</label>
+  <label class="row" style="margin-bottom:6px">Board background <select id="f-bg" style="width:auto;min-height:36px"><option value="">Plain</option>${Object.keys(BGS).map(k=>`<option value="${k}" ${g.bg===k?'selected':''}>${esc(BGS[k].name)}</option>`).join('')}</select></label>
   <div class="pal" role="toolbar" aria-label="Map tools">${tools.map(t=>`<button data-tool="${t[0]}" aria-pressed="${S.tool===t[0]}" title="${esc(t[0].startsWith('t:')?TOK[t[0].slice(2)]:t[1])}">${esc(t[1])}</button>`).join('')}</div>
   <details style="margin:0 0 8px" open><summary>Token key</summary><div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px">${Object.keys(TOK).filter(k=>!k.startsWith('MC')).map(k=>`<div><b>${esc(k)}</b> ${esc(TOK[k])}</div>`).join('')}<div><b>R</b> Respawn marker (board edge)</div><div><b>L2, L3…</b> Building roof level</div></div></details>
   <div id="mcPick" class="row small" style="margin:0 0 8px;${S.tool==='mc'?'':'display:none'}"><span>Man Cannon direction:</span>
@@ -509,7 +510,7 @@ function bindBuilder(){const d=S.draft,g=d.grid;
   const ng=blankGrid(w,h);for(const k in g.cells){const [x,y]=k.split(',').map(Number);if(x<w&&y<h)ng.cells[k]=g.cells[k]}for(const k in g.edges){const [sd,i]=k.split(':');if(+i<((sd==='top'||sd==='bottom')?w:h))ng.edges[k]=g.edges[k]}
   if(g.bg)ng.bg=g.bg;d.grid=ng;upd(true)};
   if(lost){e.target.checked=true;confirmDlg('Switch back to 8x8? Everything on the right-hand mat will be removed (Respawn markers on the right edge stay on the right edge).',()=>apply())}else apply()};
- const bgc=$('#f-bg');if(bgc)bgc.onchange=e=>{if(e.target.checked)g.bg='grass';else delete g.bg;delete g.bgRot;delete g.mats;upd(true)};
+ const bgc=$('#f-bg');if(bgc)bgc.onchange=e=>{if(e.target.value)g.bg=e.target.value;else delete g.bg;delete g.bgRot;delete g.mats;upd(true)};
  const im=$('#f-img');if(im)im.onchange=e=>{d.useImg=e.target.checked;upd(true)};
  const cap=$('#f-cap');if(cap)cap.oninput=e=>{d.mapCaption=e.target.value;upd()};
  on('[data-tool]','onclick',function(){S.tool=this.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b===this));const mp=$('#mcPick');if(mp)mp.style.display=S.tool==='mc'?'':'none'});
