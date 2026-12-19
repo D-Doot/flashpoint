@@ -282,10 +282,15 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 #tv .bx button[aria-pressed=true]::after{content:"\00d7";position:absolute;inset:0;display:grid;place-items:center;color:#ff8a7e;font-size:24px;font-weight:700;line-height:1}
 #tv .use .bx button[aria-pressed=true]{background:#2e2a1c;border-color:#8a7a52}#tv .use .bx button[aria-pressed=true]::after{content:"\2713";color:#d9a441}
 #tv .tb{position:absolute;z-index:5;padding:0;border-radius:3px;border:2px solid #4b8a2e;background:#ffffffe6;box-shadow:0 1px 3px #0009;cursor:pointer}
-#tv .tb.sh{border-color:#0f4f7d;background:#2f8fd8}
+/* shields are small hexagons like the tabletop chit (Josh); the button keeps its full square tap area */
+#tv .tb.sh,#tv .tb.sh[aria-pressed=true]{--hb:#0f4f7d;--hf:#2f8fd8;background:transparent;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px #0009)}
+#tv .tb.sh[aria-pressed=true]{--hb:#7d1d14;--hf:#c0392b}
+#tv .tb.sh::before{content:"";position:absolute;inset:0;background:var(--hb);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+#tv .tb.sh::after,#tv .tb.sh[aria-pressed=true]::after{content:"";position:absolute;inset:2px;background:var(--hf);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;line-height:1}
+#tv .tb.sh[aria-pressed=true]::after{content:"\00d7"}
 #tv .tb.hp{border-color:#1f5e22;background:#36b04f}#tv .tb.use{border-color:#b7791f}
-#tv .tb.sh.os{border-color:#d9a441;background:#2f8fd8;box-shadow:0 0 0 1px #7a5512,0 1px 3px #0009}
-#tv .tb.sh.os[aria-pressed=true]{background:#c0392b;border-color:#d9a441}
+#tv .tb.sh.os{--hb:#d9a441;--hf:#2f8fd8}
+#tv .tb.sh.os[aria-pressed=true]{--hb:#d9a441;--hf:#c0392b}
 #tv .trk .bx button.os{border-color:#d9a441;background:#ffe7a8}
 #tv .trk .bx button.os[aria-pressed=true]{background:#8a6418}
 #tv .vipt{position:absolute;pointer-events:none;object-fit:contain;filter:drop-shadow(0 1px 2px #000a)}
