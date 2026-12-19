@@ -176,8 +176,8 @@ section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mut
 .unit header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .unit h3{font-size:24px;font-weight:700}
 .utg{color:#d9a441;font-weight:600}
-.utagl{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted,#9fb6c9)}
-.utag{width:11em;padding:3px 6px;font:inherit;font-size:14px}
+.uhn{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.utagl{display:flex;align-items:center;gap:6px;margin-top:0;font-size:13px;color:var(--muted,#9fb6c9)}
+.utag{width:8em;min-width:0;padding:3px 6px;font:inherit;font-size:14px}
 #tvNav .qs .q .qtg{font-style:normal;color:#d9a441;font-weight:700}
 .unit .sub{color:var(--mute);font-size:14px}
 .asgd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
@@ -2909,7 +2909,7 @@ function renderTeam0(){
   if(m.cc&&u.ccUpgrade)rows+=profRows(u.ccUpgrade.name,[u.ccUpgrade],'extra');
   if(aW(m)&&W(aW(m)))rows+=profRows(W(aW(m)).name,W(aW(m)).profiles,'extra');
   m.grenades.forEach(g=>{const x=G(g);if(x)rows+=profRows(x.name,[x],'extra')});
-  return `<article class="panel unit" data-ui="${i}"><header><div><h3>${esc(u.name)}${TGH(m)}</h3><div class="sub">${esc(u.cardType)} · base ${u.pts} pts</div><label class="utagl">Identifier <input class="utag" data-tag="${i}" value="${esc(TAG(m))}" maxlength="20" placeholder="e.g. Red, Blue, A or 1" autocomplete="off"></label></div><div style="text-align:right"><div class="cost">${unitCost(m)-gCost(m)} pts${kitCost(m)?`<span class="kit"> +${kitCost(m)} pts</span>`:''}</div>${kitCost(m)?`<div class="sub">${unitCost(m)-gCost(m)+kitCost(m)} pts with grenades and assigned equipment</div>`:''}<div class="uact"><button data-mv="${i}:-1" ${i===0?'disabled':''} aria-label="Move ${esc(u.name)} up" title="Move up">\u2191</button><button data-mv="${i}:1" ${i===S.units.length-1?'disabled':''} aria-label="Move ${esc(u.name)} down" title="Move down">\u2193</button>${atLimit(u)?'':`<button data-dup="${i}">Copy</button>`}<button data-rm="${i}">Remove</button></div></div></header>
+  return `<article class="panel unit" data-ui="${i}"><header><div><div class="uhn"><h3>${esc(u.name)}${TGH(m)}</h3>${u.tier==='Legend'?'':`<label class="utagl">Identifier <input class="utag" data-tag="${i}" value="${esc(TAG(m))}" maxlength="20" placeholder="e.g. Red, A, 1" autocomplete="off"></label>`}</div><div class="sub">${esc(u.cardType)} · base ${u.pts} pts</div></div><div style="text-align:right"><div class="cost">${unitCost(m)-gCost(m)} pts${kitCost(m)?`<span class="kit"> +${kitCost(m)} pts</span>`:''}</div>${kitCost(m)?`<div class="sub">${unitCost(m)-gCost(m)+kitCost(m)} pts with grenades and assigned equipment</div>`:''}<div class="uact"><button data-mv="${i}:-1" ${i===0?'disabled':''} aria-label="Move ${esc(u.name)} up" title="Move up">\u2191</button><button data-mv="${i}:1" ${i===S.units.length-1?'disabled':''} aria-label="Move ${esc(u.name)} down" title="Move down">\u2193</button>${atLimit(u)?'':`<button data-dup="${i}">Copy</button>`}<button data-rm="${i}">Remove</button></div></div></header>
   ${tray(u,m,i)}
   <div class="ucard" style="grid-template-columns:minmax(0,1fr)"><div>
   <div class="stats">${[['RA','Ranged'],['FI','Fight'],['SV','Survive'],['SP','Speed'],['AR','Armour'],['HP','Health']].map(([k,l])=>`<div title="${l}"><b>${esc(st[k])}</b><span>${k}</span></div>`).join('')}</div>
@@ -3285,7 +3285,7 @@ function b32e(u8){let o='',b=0,v=0;for(const x of u8){v=(v<<8)|x;b+=8;while(b>=5
 function b32d(s_){const o=[];let b=0,v=0;for(const ch of s_){const i=B32.indexOf(ch);if(i<0)throw new Error('bad code');v=(v<<5)|i;b+=5;if(b>=8){o.push((v>>>(b-8))&255);b-=8}}return new Uint8Array(o)}
 async function zip_(u8,dir){const cs=dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
 // player's own identifier for a unit, e.g. Red/Blue or A/B (Josh)
-const TAG=m=>m&&m.tag?String(m.tag):'';const TN=(m,u)=>(u?u.name:(m&&m.unit)||'Unit')+(TAG(m)?' ('+TAG(m)+')':'');const TGH=m=>TAG(m)?` <span class="utg">(${esc(TAG(m))})</span>`:'';
+const TAG=m=>{if(!m||!m.tag)return '';const u=unitDef(m.unit);return u&&u.tier==='Legend'?'':String(m.tag)};const TN=(m,u)=>(u?u.name:(m&&m.unit)||'Unit')+(TAG(m)?' ('+TAG(m)+')':'');const TGH=m=>TAG(m)?` <span class="utg">(${esc(TAG(m))})</span>`:'';
 function packList(){const ix=new Map(S.units.map((m,i)=>[m.uid,i]));return [1,S.faction,S.name||'',S.limit,S.btb?1:0,S.units.map(m=>[m.unit,m.cc?1:0,m.grenades[0]||0,m.grenades[1]||0,TAG(m)]),S.orders,S.command,S.upgrades,S.armory.map(a=>[a.k,a.id,ix.has(a.to)?ix.get(a.to):-1])]}
 function unpackList(a){if(!Array.isArray(a)||a[0]!==1)throw new Error('unknown version');const st=s_=>typeof s_==='string'?s_:'';const ar=x=>Array.isArray(x)?x:[];
  const x=blank(st(a[1]));x.name=st(a[2]).slice(0,80);x.limit=+a[3]||x.limit;x.btb=!!a[4];
