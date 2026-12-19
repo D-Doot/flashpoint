@@ -2914,7 +2914,7 @@ function renderArmory(){const cap=itemCap();
  const label=(m,k)=>{const u=unitDef(m.unit);return `${k+1}. ${u?u.name+' ('+u.defaultWeapon+')':m.unit}`};
  $('#alist').innerHTML=S.armory.map((a,ix)=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return '';
   const opt=S.units.map((m,k)=>{let why='';
-   if(m.uid!==a.to){if(a.k==='w'&&aW(m))why='has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='2 items';}}
+   if(m.uid!==a.to){if(HULK(m))why='Hulking';else if(a.k==='w'&&aW(m))why='has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='2 items';}}
    return `<option value="${esc(m.uid)}" ${m.uid===a.to?'selected':''} ${why?'disabled':''}>${esc(label(m,k))}${why?' – '+why:''}</option>`}).join('');
   const stats=a.k==='w'?x.profiles.map(p=>`<div>${esc(String(p.range||''))} · ${esc(String(p.ap||'AP0'))}${p.keywords&&p.keywords.length?' · '+esc(p.keywords.join(', ')):''}</div>`).join(''):`<div>${esc(x.type||'')}</div>${x.rules?`<div class="rl">${safe(x.rules)}</div>`:''}`;
   return `<div class="bcard${a.to?'':' un'}"><div class="bh"><div><b>${esc(x.name)}</b><small>${a.k==='w'?'weapon':'item'}${a.to?'':' · unassigned'}</small></div><span class="p">${x.pts}</span><button class="add rm" data-sell="${ix}" aria-label="Remove ${esc(x.name)}">−</button></div>
@@ -2951,7 +2951,9 @@ function renderOptions(){const f=fac();renderCmdSel();
 function supportCheck(){const f=fac();const ex=new Set();
  f.fireteamUpgrades.filter(o=>o.removesSupport&&S.upgrades.includes(o.id)&&(!o.needs||meets(o.needs))).forEach(o=>o.removesSupport.forEach(id=>ex.add(id)));
  return m=>{const u=unitDef(m.unit);return !!u&&!ex.has(u.id)&&(u.tier==='Support'||u.keywords.some(k=>/^Support\b/.test(k)))}}
+const HULK=m=>{const u=m&&unitDef(m.unit);return !!u&&(u.keywords||[]).some(k=>/^Hulking\b/i.test(k))};
 function warnings(){const f=fac(),t=totals(),w=[];
+ S.units.forEach((m,i)=>{if(HULK(m)&&S.armory.some(a=>a.to===m.uid)){const u=unitDef(m.unit);w.push(['bad',`${u.name} is Hulking and can't be given weapons or items. Unassign them.`,'u:'+i])}});
  if(t.all>S.limit)w.push(['bad',`Over the limit by ${t.all-S.limit} pts.`,'meter']);
  if(!S.units.length)w.push(['','No units in the fireteam.','units']);
  if(S.orders.length<D.rules.specialOrdersMin)w.push(['bad','Pick at least one Special Order.','orders']);
@@ -3164,9 +3166,9 @@ function renderPK(){const m=S.units.find(x=>x.uid===pkU);if(!m){$('#pk').hidden=
   const nm=sl=>{const v=sl==='weapon'?kit.w:sl[0]==='g'?kit.g[+sl[1]]:kit.i[+sl[1]];const o=sl==='weapon'?W(v):sl[0]==='g'?G(v):I(v);return o?o.name:''};
   h+=`<div class="pkwarn">No free ${cat==='w'?'weapon slot':cat==='g'?'grenade slot':'item slot'} for <b>${esc(x.name)}</b>. Drop one to pick it up${cat==='w'?' (a dropped weapon is gone until respawn)':''}:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${slots.map(sl=>`<button class="pri" data-swap="${sl}">Drop ${esc(nm(sl))}</button>`).join('')}<button data-swap="">Cancel</button></div></div>`}
  const lists={w:D.weapons,g:D.grenades,i:D.items,o:(D.objectives||[]).filter(o=>!o.marker)};const q=pkQ.toLowerCase();
- h+=`<h4>Pick up</h4><div class="tabs2">${[['w','Weapons'],['g','Grenades'],['i','Items'],['o','Objectives']].map(([k,l])=>`<button data-pktab="${k}" aria-pressed="${pkTab===k}">${l}</button>`).join('')}</div><input id="pkQ" type="search" placeholder="Search" value="${esc(pkQ)}" autocomplete="off">
+ h+=`<h4>Pick up</h4><div class="tabs2">${[['w','Weapons'],['g','Grenades'],['i','Items'],['o','Objectives']].map(([k,l])=>`<button data-pktab="${k}" aria-pressed="${pkTab===k}">${l}</button>`).join('')}</div><input id="pkQ" type="search" placeholder="Search" value="${esc(pkQ)}" autocomplete="off">${HULK(m)&&(pkTab==='w'||pkTab==='i')?'<div class="sub" style="color:#f2b84b;margin-top:8px">Hulking: this model cannot pick up weapons or items. It can still interact with scenario objects.</div>':''}
  <div class="pkl">${lists[pkTab].filter(x=>!q||x.name.toLowerCase().includes(q)).map(x=>{const held=pkTab==='o'?kit.o===x.id:pkTab==='g'?kit.g.includes(x.id):pkTab==='i'?kit.i.includes(x.id):kit.w===x.id;
-  return `<div class="pkr"><span>${esc(x.name)}${pkTab==='o'?`<small style="color:#a9b0a0">${esc(x.scenarios)}</small>`:''}${held?'<small style="color:#a9b0a0">carrying</small>':''}</span><button data-take="${pkTab}|${esc(x.id)}" ${held?'disabled':''}>Pick up</button></div>`}).join('')}</div>
+  return `<div class="pkr"><span>${esc(x.name)}${pkTab==='o'?`<small style="color:#a9b0a0">${esc(x.scenarios)}</small>`:''}${held?'<small style="color:#a9b0a0">carrying</small>':''}</span><button data-take="${pkTab}|${esc(x.id)}" ${held||(HULK(m)&&(pkTab==='w'||pkTab==='i'))?'disabled':''}>Pick up</button></div>`}).join('')}</div>
  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="pri" data-pkclose>Done</button></div>`;
  $('#pkIn').innerHTML=h;$('#pk').hidden=false}
 function takeObj(m,id){const k_=JSON.parse(JSON.stringify(kitOf(m)));k_.f=k_.f||{};k_.o=id;kitSet(m,k_)}
@@ -3176,7 +3178,7 @@ function pkPut(m,cat,id,slot){const kit=JSON.parse(JSON.stringify(kitOf(m)));kit
  if(slot==='weapon')kit.w=id;else if(slot[0]==='g'){kit.g[+slot[1]]=id;clearUse(m,slot)}else kit.i[+slot[1]]=id;
  if(id)kit.f[slot]=true;else delete kit.f[slot];kitSet(m,kit)}
 $('#rp').addEventListener('click',e=>{if(e.target===$('#rp')||e.target.closest('[data-rpclose]'))$('#rp').hidden=true;
- const b=e.target.closest('[data-uato]');if(b&&!b.disabled){const[ix,uid]=b.dataset.uato.split('|');const a=S.armory[+ix];const m=S.units.find(x=>x.uid===uid);if(!a||!m)return;
+ const b=e.target.closest('[data-uato]');if(b&&!b.disabled){const[ix,uid]=b.dataset.uato.split('|');const a=S.armory[+ix];const m=S.units.find(x=>x.uid===uid);if(!a||!m)return;if(HULK(m))return toast('Hulking models cannot be given weapons or items.',false);
   const x=a.k==='w'?W(a.id):I(a.id),u=unitDef(m.unit);commit(()=>{a.to=uid},`${x.name} assigned to ${u?u.name:'unit'}.`);
   const g=game[uid];if(g&&g.kit){const kit=g.kit;if(a.k==='w'){if(!kit.w)kit.w=a.id}else if(!kit.i.includes(a.id)){const j=kit.i.findIndex(v=>!v);if(j>=0)kit.i[j]=a.id}store.set(GAME,game)}
   $('#rp').hidden=true;renderTV()}});
@@ -3187,7 +3189,7 @@ $('#pk').addEventListener('click',e=>{const m=S.units.find(x=>x.uid===pkU);if(!m
  if(e.target.closest('[data-dropobj]')){const k_=JSON.parse(JSON.stringify(kitOf(m)));delete k_.o;kitSet(m,k_);return renderPK()}
  if(e.target.closest('[data-vip]')){const on=!(game[m.uid]||{}).vip;S.units.forEach(x=>{if(game[x.uid])delete game[x.uid].vip});if(on){game[m.uid]=game[m.uid]||{};game[m.uid].vip=1}store.set(GAME,game);toast(on?'VIP marked: 2 VIP Health boxes added.':'VIP removed.',false);return renderPK()}
  const sw=e.target.closest('[data-swap]');if(sw){const p_=pkPend;pkPend=null;if(sw.dataset.swap&&p_){if(p_[0]==='o'){pkPut(m,null,null,sw.dataset.swap);takeObj(m,p_[1])}else pkPut(m,p_[0],p_[1],sw.dataset.swap)}return renderPK()}
- const tk=e.target.closest('[data-take]');if(tk){const[cat,id]=tk.dataset.take.split('|');const kit=kitOf(m);
+ const tk=e.target.closest('[data-take]');if(tk){const[cat,id]=tk.dataset.take.split('|');const kit=kitOf(m);if(HULK(m)&&(cat==='w'||cat==='i'))return toast('Hulking models cannot pick up weapons or items.',false);
   if(cat==='o'){const o=OB(id);if(o.slot==='item'&&kit.i[0]&&kit.i[1]){pkPend=['o',id];return renderPK()}if(o.slot==='weapon'&&kit.w)pkPut(m,null,null,'weapon');takeObj(m,id);toast(`Picked up ${o.name}.`+(o.slot==='weapon'&&kit.w?' The extra weapon was dropped.':''),false);return renderPK()}
   const ob_=kit.o&&OB(kit.o);if(ob_&&ob_.slot==='weapon'&&cat==='w'){toast(`Drop the ${ob_.name} first: it takes the weapon slot.`);return}
   if(ob_&&ob_.slot==='item'&&cat==='i'&&kit.i.filter(Boolean).length>=1){toast(`Drop an item or the ${ob_.name} first: the ${ob_.name} takes an item slot.`);return}
@@ -3362,7 +3364,7 @@ $('#tv').addEventListener('click',e=>{const okw=e.target.closest('[data-ovkw]');
  if(k==='hp'&&kt&&kt.i.includes('hardlight-shield')&&!st['i:hardlight-shield']&&!mset(st,'hp').has(+j))st['i:hardlight-shield']=1;
  if(FREE(k)){const ms=mset(st,k);ms.has(+j)?ms.delete(+j):ms.add(+j);st[k]=[...ms].sort((a,b)=>a-b)}else{const v=st[k]||0;st[k]=(+j<v)?+j:+j+1}store.set(GAME,game);return renderTV()}
  const ua=e.target.closest('[data-ua]');if(ua){const ix=+ua.dataset.ua,a=S.armory[ix];const x=a&&(a.k==='w'?W(a.id):I(a.id));if(!x)return;
-  const rows=S.units.map((m,k)=>{const u=unitDef(m.unit);let why='';if(a.k==='w'&&aW(m))why='already has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='already has 2 items'}
+  const rows=S.units.map((m,k)=>{const u=unitDef(m.unit);let why='';if(HULK(m))why='Hulking: no weapons or items';else if(a.k==='w'&&aW(m))why='already has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='already has 2 items'}
    return `<div class="pkr"><span>${k+1}. ${esc(u?u.name:m.unit)}${why?`<small>${why}</small>`:''}</span><button class="pri" data-uato="${ix}|${esc(m.uid)}" ${why?'disabled':''}>Assign</button></div>`}).join('');
   $('#rpIn').innerHTML=`<h3>Assign ${esc(x.name)}</h3><div class="sub">${a.k==='w'?'Weapon':'Item'} \u00b7 ${x.pts} pts, bought for the fireteam. Pick the unit that carries it.</div>${rows||'<div class="sub">No units in the fireteam.</div>'}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button data-rpclose>Cancel</button></div>`;$('#rp').hidden=false;return}
  const ru=e.target.closest('[data-rule]');if(ru){const[l,id]=ru.dataset.rule.split('|');const f=fac();const list=l==='Order'?f.specialOrders:l==='Command'?f.commandUpgrades:f.fireteamUpgrades;const o=list.find(x=>x.id===id);if(o){$('#rpIn').innerHTML=`<h3>${esc(o.name)}</h3><div class="sub">${{Order:'Special Order',Command:'Command Upgrade',Upgrade:'Fireteam Upgrade'}[l]} \u00b7 ${o.pts} pts${o.who?' \u00b7 '+esc(o.who):''}</div><div class="rl">${o.rules?safe(o.rules):'No rules text in the data file.'}</div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="pri" data-rpclose>Close</button></div>`;$('#rp').hidden=false}return}
