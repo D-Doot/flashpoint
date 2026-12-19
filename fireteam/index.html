@@ -254,7 +254,11 @@ tr.extra td{color:var(--acc)}
 .lb .lbn{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:14px;opacity:.8;pointer-events:none}
 .lb .lbn[hidden]{display:none}
 .lb .lbadd{flex:none;margin-top:12px;cursor:pointer}
-.lb.hasadd{flex-direction:column}.lb.hasadd img{max-height:calc(100% - 60px)}
+.lb.hasadd{flex-direction:column}
+.lb.hasuse{flex-direction:column}.lb.hasuse img{max-height:calc(100% - 120px)}
+.lb .lbuse{flex:none;margin-top:10px;padding:12px 18px;border-radius:10px;background:#1b2117f2;border:1px solid #3c4a33;cursor:default;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.lb .lbuh{font-size:12px;color:#a9b0a0}.lb .lbur{display:flex;align-items:center;gap:10px;color:#e4eadc;font-weight:600}
+.lb .lbb{position:static;width:30px;height:30px;border-radius:6px;border:2px solid #d9e0cf;background:#ffffffe0;cursor:pointer;padding:0}.lb .lbb[aria-pressed=true]{background:#c0392b;border-color:#7a1e16}.lb .lbb[aria-pressed=true]::after{content:"\00d7";color:#fff;font-weight:800;font-size:20px;line-height:26px}.lb.hasadd img{max-height:calc(100% - 60px)}
 .lb .lbadd[hidden],.lb .lbmsg[hidden]{display:none}
 .lb .lbmsg{position:absolute;left:50%;top:20px;transform:translateX(-50%);padding:8px 14px;border-radius:6px;font-weight:600;color:#fff;pointer-events:none;max-width:90%;text-align:center}
 .lb .lbmsg.ok{background:#1f7a3a}.lb .lbmsg.bad{background:#a5322a}
@@ -443,7 +447,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 
 <div class="panel pop" id="pop" role="dialog" aria-live="polite"><button aria-label="Close" id="popX">×</button><h4></h4><p></p></div>
 <div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><button class="nxt" id="tvTurn2" type="button" title="Start the next turn (tap twice)">Next turn</button><b id="tvName"></b><span id="tvMeta"></span><button class="fsx" id="tvFsX" type="button" title="Leave full screen and show the menu again">Exit full screen</button></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
-<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div><button class="btn pri lbadd" id="lbAddB" type="button" hidden>+ Add to fireteam</button><div id="lbMsg" class="lbmsg" hidden role="status"></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div><button class="btn pri lbadd" id="lbAddB" type="button" hidden>+ Add to fireteam</button><div id="lbMsg" class="lbmsg" hidden role="status"></div><div id="lbUse" class="lbuse" hidden></div></div>
 <div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
 <div class="dlg" id="shp" role="dialog" aria-label="Share this fireteam" hidden><div class="pkin" id="shpIn"></div></div>
 <div class="dlg" id="pgc" role="dialog" aria-label="List check before the game" hidden><div class="pkin" id="pgcIn"></div></div>
@@ -3053,10 +3057,21 @@ function lbAddNow(){const id=lbId();if(!id)return;const b=$('#paneU').querySelec
  if(!b||b.disabled){m.textContent=`Can't add ${u?u.name:'this unit'}: ${u&&u.tier==='Legend'?'already in your fireteam':'limit reached'}`;m.className='lbmsg bad'}
  else{b.click();m.textContent=`Added ${u?u.name:'unit'} to your fireteam`;m.className='lbmsg ok'}
  m.hidden=false;clearTimeout(lbMsgT);lbMsgT=setTimeout(()=>m.hidden=true,1800);lbNav()}
-function showCard(src,btn){const l=$('#lb');l.querySelector('img').src=src;l.classList.add('show');
+function showCard(src,btn){const l=$('#lb');lbUseShow(null,[]);l.querySelector('img').src=src;l.classList.add('show');
  const box=btn&&btn.closest('.ulist,#alist');lbList=box?[...box.querySelectorAll('[data-card]')].filter(b=>b.offsetParent!==null&&b.dataset.card):[];
  lbAt=Math.max(0,lbList.indexOf(btn));lbAdd=lbList.map(b=>{const a=b.closest('.urow')?.querySelector('[data-add]');return a?a.dataset.add:null});
  lbSolo=btn&&btn.closest('.urow')?.querySelector('[data-add]')?.dataset.add||null;if(lbList.length<2){lbList=[];lbAdd=[]}lbNav()}
+// use boxes shown under a card opened from the Play mode Overview (Josh): same state as the on-card trackers
+let lbU=null;
+function lbUseShow(uid,keys){const el=$('#lbUse');lbU=uid&&keys.length?{uid,keys}:null;const m=lbU&&S.units.find(x=>x.uid===uid),u=m&&unitDef(m.unit);
+ if(!m||!u){el.hidden=true;el.innerHTML='';$('#lb').classList.remove('hasuse');return}
+ const kit=kitOf(m),st=game[uid]||{},tr=trackers(u,m,kit);
+ const rows=keys.map(k=>{const t=tr.find(x=>x[0]===k);if(!t)return '';const n=t[2],fr=FREE(k),ms=fr?mset(st,k):null,v=st[k]||0;
+  return `<div class="lbur"><span>${esc(t[1])}</span>${Array.from({length:n},(_,j)=>{const on=fr?ms.has(j):j<v;return `<button type="button" class="lbb" data-lbu="${esc(uid)}|${esc(k)}|${j}" aria-pressed="${on}" aria-label="${esc(t[1])} use ${j+1}${on?', used':''}"></button>`}).join('')}</div>`}).join('');
+ el.innerHTML=rows?`<div class="lbuh">Tap to mark used</div>${rows}`:'';el.hidden=!rows;$('#lb').classList.toggle('hasuse',!!rows)}
+$('#lbUse').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-lbu]');if(!b)return;const[uid,k,j]=b.dataset.lbu.split('|');const st=game[uid]=game[uid]||{};
+ if(FREE(k)){const ms=mset(st,k);ms.has(+j)?ms.delete(+j):ms.add(+j);st[k]=[...ms].sort((a,b_)=>a-b_)}else{const v=st[k]||0;st[k]=(+j<v)?+j:+j+1}
+ store.set(GAME,game);renderTV();if(lbU)lbUseShow(lbU.uid,lbU.keys)});
 function lbNav(){const n=$('#lbN'),ab=$('#lbAddB'),id=lbId(),touch=matchMedia('(hover:none)').matches;
  ab.hidden=!id||touch;$('#lb').classList.toggle('hasadd',!ab.hidden);if(id){const b=$('#paneU').querySelector(`[data-add="${CSS.escape(id)}"]`),u=unitDef(id);ab.disabled=!b||b.disabled;ab.textContent=ab.disabled?(u&&u.tier==='Legend'?'Already in fireteam':'Limit reached'):'+ Add to fireteam'}
  const parts=[];if(lbList.length)parts.push(`${lbAt+1} / ${lbList.length}`,touch?'swipe up or down':'scroll or use the arrow keys');if(id&&touch)parts.push('swipe right to add');
@@ -3307,11 +3322,11 @@ function ovHtml(){return `<div class="ov">${S.units.map((m,i)=>{const u=unitDef(
  const hp=tr.find(t=>t[0]==='hp'),sh=tr.find(t=>t[0]==='sh'),os=hasOS(m,kit);
  const vh=tr.find(t=>t[0]==='vh'),hpL=(hp?hp[2]-cnt(st,'hp'):0)+(vh?2-cnt(st,'vh'):0),shL=sh?sh[2]-cnt(st,'sh')+(os&&!st['i:overshield']?1:0):0;
  const wx=kit.w&&W(kit.w),wt=wx&&tr.find(t=>t[0]==='w:'+kit.w),wv=wt?cnt(st,wt[0]):0;
- const ocs=k=>{let x=null;if(/^g\d$/.test(k))x=G(kit.g[+k[1]]);else if(k.startsWith('i:'))x=I(k.slice(2));else if(k.startsWith('w:'))x=W(k.slice(2));else x=u;return x&&x.card?x.card:''},oca=src=>src?` data-ovcard="${esc(src)}" role="button" tabindex="0" title="Show the card"`:'';
- const bw=u.defaultWeapon?`<span class="obw"${oca(u.card)}>${esc(u.defaultWeapon)}</span>`:'';
- const wpn=wx?`<span class="ol"><span class="olb">Weapon</span>${wx?`<span class="ow${wt&&wv>=wt[2]?' gone':''}"${oca(wx.card)}>${esc(wx.name)}${wt&&wt[2]>1?` ${wt[2]-wv}/${wt[2]}`:''}${kit.f&&kit.f.weapon?' <small>(found)</small>':''}</span>`:''}</span>`:'';
+ const ocs=k=>{let x=null;if(/^g\d$/.test(k))x=G(kit.g[+k[1]]);else if(k.startsWith('i:'))x=I(k.slice(2));else if(k.startsWith('w:'))x=W(k.slice(2));else x=u;return x&&x.card?x.card:''},oca=(src,ks)=>src?` data-ovcard="${esc(src)}" data-ovuid="${esc(m.uid)}" data-ovkeys="${esc((ks||[]).join(','))}" role="button" tabindex="0" title="Show the card"`:'';const ownK=tr.filter(t=>t[3]==='use'&&/^(w\d+|cc)$/.test(t[0])).map(t=>t[0]);
+ const bw=u.defaultWeapon?`<span class="obw"${oca(u.card,ownK)}>${esc(u.defaultWeapon)}</span>`:'';
+ const wpn=wx?`<span class="ol"><span class="olb">Weapon</span>${wx?`<span class="ow${wt&&wv>=wt[2]?' gone':''}"${oca(wx.card,wt?[wt[0]]:[])}>${esc(wx.name)}${wt&&wt[2]>1?` ${wt[2]-wv}/${wt[2]}`:''}${kit.f&&kit.f.weapon?' <small>(found)</small>':''}</span>`:''}</span>`:'';
  const obx=kit.o&&OB(kit.o);const obl=obx?`<span class="ol"><span class="olb">Objective</span><span class="oob"${oca(OCARD(obx))}>${esc(obx.name)}</span></span>`:'';
- const uses=tr.filter(t=>t[3]==='use'&&!(kit.w&&t[0]==='w:'+kit.w)).map(([k,l,n])=>{const v=cnt(st,k);return `<span class="oc${v>=n?' gone':''}"${oca(ocs(k))}>${esc(l)}${n>1?` ${n-v}/${n}`:''}</span>`});
+ const uses=tr.filter(t=>t[3]==='use'&&!(kit.w&&t[0]==='w:'+kit.w)).map(([k,l,n])=>{const v=cnt(st,k);return `<span class="oc${v>=n?' gone':''}"${oca(ocs(k),/^(w\d+|cc)$/.test(k)?ownK:[k])}>${esc(l)}${n>1?` ${n-v}/${n}`:''}</span>`});
  const dead=hp&&hpL<=0;
  const hl=kit.i.includes('hardlight-shield')&&!st['i:hardlight-shield'],arv=u.stats&&u.stats.AR!=null?u.stats.AR:'';
  return `<div role="button" tabindex="0" class="ovr${st.act?' act':''}${dead?' dead':''}" data-ovgo="${i}" aria-label="Unit ${i+1}, ${esc(TN(m,u))}: health ${hpL}${hp?' of '+(hp[2]+(vh?2:0)):''}${sh?', shields '+shL:''}${st.act?', activated':''}. Open this unit."><span class="ot"><button class="on" data-act="${esc(m.uid)}" aria-pressed="${!!st.act}" title="${st.act?'Activated this turn. Tap to clear':'Tap to mark as activated this turn'}" aria-label="${st.act?'Activated. Clear activation':'Mark activated'}">${st.act?'\u2713':i+1}</button><span class="onm">${esc(u.name)}${TGH(m)}</span>${st.vip?'<span class="ovip">VIP</span>':''}${st.rs?`<span class="ors">Respawns \u00d7${st.rs}</span>`:''}${arv!==''?`<span class="oar${hl?' hl':''}" title="Armour${hl?' (+1 from Hardlight Shield)':''}">AR ${esc(String(hl&&/^\d+$/.test(arv)?+arv+1:arv))}</span>`:''}${u.stats&&u.stats.SV?`<span class="oar" title="Save">SV ${esc(u.stats.SV)}</span>`:''}</span>${bw}
@@ -3365,7 +3380,7 @@ $('#tvGrid').addEventListener('contextmenu',e=>{const c=e.target.closest('.c[dat
 function closeTV(){$('#tv').classList.remove('show');document.body.style.overflow='';try{wake&&wake.release()}catch(e){}wake=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 $('#tvClose').addEventListener('click',closeTV);
 $('#tvFs').addEventListener('click',()=>{const el=$('#tv');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('Full screen is blocked here. Use your browser\'s full-screen key (F11) instead.',false))});
-$('#tv').addEventListener('click',e=>{const ocd=e.target.closest('#tv .ovr [data-ovcard]');if(ocd){e.stopPropagation();showCard(ocd.dataset.ovcard);return}const okw=e.target.closest('[data-ovkw]');if(okw){const k=okw.dataset.ovkw,base=k.replace(/\(.*?\)/,'').trim(),K=Object.keys(D.keywords),key=K.find(x=>x.toLowerCase()===base.toLowerCase())||K.find(x=>x.toLowerCase().startsWith(base.toLowerCase()))||K.find(x=>x.includes('('+base+')'));
+$('#tv').addEventListener('click',e=>{const ocd=e.target.closest('#tv .ovr [data-ovcard]');if(ocd){e.stopPropagation();showCard(ocd.dataset.ovcard);lbUseShow(ocd.dataset.ovuid,(ocd.dataset.ovkeys||'').split(',').filter(Boolean));return}const okw=e.target.closest('[data-ovkw]');if(okw){const k=okw.dataset.ovkw,base=k.replace(/\(.*?\)/,'').trim(),K=Object.keys(D.keywords),key=K.find(x=>x.toLowerCase()===base.toLowerCase())||K.find(x=>x.toLowerCase().startsWith(base.toLowerCase()))||K.find(x=>x.includes('('+base+')'));
  $('#rpIn').innerHTML=`<h3>${esc(k)}</h3><p style="margin:8px 0 12px;line-height:1.45">${esc(key?D.keywords[key]:'No rules text for this keyword in the keywords file.')}</p><div style="display:flex;justify-content:flex-end"><button class="pri" data-rpclose>Close</button></div>`;$('#rp').hidden=false;return}
  const og=e.target.closest('[data-ovgo]');if(og&&!e.target.closest('[data-dmg],[data-respawn],[data-act]')){tvOv=false;tvIdx=+og.dataset.ovgo;renderTV();requestAnimationFrame(mobScroll);return}const dm=e.target.closest('[data-dmg]');if(dm){e.stopPropagation();const[uid,k]=dm.dataset.dmg.split('|');if(!dmgOne(uid,k))toast(k==='sh'?'No shields left to lose.':'No health left to lose.',false);return}
  const tb=e.target.closest('[data-trk]');if(tb){const[uid,k,j]=tb.dataset.trk.split('|');const st=game[uid]=game[uid]||{};const m_=S.units.find(x=>x.uid===uid),kt=m_&&kitOf(m_);
