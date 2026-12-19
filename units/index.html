@@ -306,7 +306,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 // ---------- cost model (fitted offline to data.json, see "How costs are worked out") ----------
 const FIXED_W={'Beam Rifle':16,'M6 Spartan Laser':14};// Josh 2026-12-19: builder prices for the two dearest guns (Beam Rifle from the two Kig-Yar Sniper cards; Laser scaled from it)
 const wv=(name,pts)=>FIXED_W[name]!=null?FIXED_W[name]:M.K*pts;
-const wvTxt=(name,pts)=>FIXED_W[name]!=null?`${name} (builder price)`:`${name} (${pts} pt pick-up × ${M.K})`;
+const wvTxt=(name,pts)=>name==='Jiralhanae Fists'&&FIXED_W[name]!=null?'Jiralhanae Fists (Wrist Blades price − 3)':FIXED_W[name]!=null?`${name} (builder price)`:`${name} (${pts} pt pick-up × ${M.K})`;
 const M={K:0.66,
  wInt:0.94,w:{range:0.57,ap:1.91,'Lethal':1.55,'Weight of Fire':0.71,'Rapid Fire':1.47,'Optics':1.49,'ESD':0.36,'Blast':0.56,'Explosive':-0.31,'Frag':0.39,'Implosion':-0.17,'Sniper Scope':1.13,'Continuous Fire':1.24,'Knockback':0.8,'Long':-1.57,'Sticky':-0.31,'Grenade':0.33,'Concussive':1.59,'Incendiary':0.94,'Lunge':1.64,'Smash':2.23,'EMP':0.16,'Two Use':-0.16},
  c:{RA:2.32,FI:1.19,SV:0.77,SP:3.52,AR:3.06,HP:2.7,ES:2.46,TAC:5.3,EV:3.02},
@@ -384,7 +384,7 @@ function priceBlanks(){const keep=S;
   try{const k=cost();c.value=Math.round((k.raw-wv(W[wid].name,W[wid].pts)+SP2_STEP*(b-a-1)+BLANK_BONUS+(sp.adj||0))*10)/10}/* adj: Josh 2026-12-19 +1 for Human and Kig-Yar */catch(e){c.value=NAKED_BODY}});
  S=keep}
 /* Josh 2026-12-19: Human, Spartan and Sangheili blanks get their species' fists + optional melee upgrade, copied from an official unit */
-function blankCC(b,sp){if(sp.fists){const fp=D.factions.flatMap(x=>x.units).flatMap(x=>x.weapons).find(p=>p.name===sp.fists);if(fp)b={...b,weapons:[{...fp}]}}/* Josh 2026-12-19: species fists by their proper names */
+function blankCC(b,sp){if(sp.fists){const fp=D.factions.flatMap(x=>x.units).flatMap(x=>x.weapons).find(p=>p.name===sp.fists);if(fp)b={...b,weapons:[{...fp}]};if(sp.fists==='Jiralhanae Fists')b={...b,ccUpgrade:{...WB_UP}}}/* Josh 2026-12-19: species fists by their proper names */
  if(!sp.ccRef)return b;const ref=D.factions.flatMap(x=>x.units).find(x=>x.name===sp.ccRef&&x.ccUpgrade&&x.ccUpgrade.replaces);if(!ref)return b;
  const fist=ref.weapons.find(p=>p.range==='CC'&&p.name===ref.ccUpgrade.replaces);if(!fist)return b;return{...b,weapons:[{...fist}],ccUpgrade:{...ref.ccUpgrade}}}
 /* Josh 2026-12-19: Imposing (Jiralhanae) is the only default keyword on a blank; Scout and Horde removed. Energy Shield stays on Spartan/Sangheili as a stat. Imposing can still be removed in Full mode; Energy Shield stays on Spartan/Sangheili */
@@ -495,7 +495,7 @@ function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeap
  // Josh: a keyword price edited away from the default that this unit actually uses also marks the price as designer set
  const kwEd=isFull()?[...tpl().keywords.filter(k=>S.kwDel.includes(kwKey(k))).map(kwKey),...Object.keys(S.kwAdd)].filter(n=>n in KW_DEFAULT&&KWP[n]!==KW_DEFAULT[n]):[];
  const cwUsed=[W[S.wid],w2()].filter(x=>x&&x.cw).map(x=>x.name);const ckUsed=isFull()?[...Object.keys(S.kwAdd||{}).filter(n=>S.kwAdd[n]&&userKw(n)),...wkOn().map(([n])=>n).filter(userKw)]:[];
- return{total,raw,calc,forced,kwEd,cwUsed,ckUsed,designer:forced||kwEd.length>0||cwUsed.length>0||ckUsed.length>0,lines,official:!forced&&!S.legend&&official&&!(tc-ccc)&&!swc&&!(isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length||wkOn().length))&&!(S.wid2==='none'&&sideOf())&&!dualOn(),offUnit:off&&off.u}}
+ return{total,raw,calc,forced,kwEd,cwUsed,ckUsed,designer:forced||kwEd.length>0||cwUsed.length>0||ckUsed.length>0,lines,official:!forced&&!S.legend&&official&&!(ccOf()&&ccOf().house&&ccMode()!=='base')&&!(tc-ccc)&&!swc&&!(isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length||wkOn().length))&&!(S.wid2==='none'&&sideOf())&&!dualOn(),offUnit:off&&off.u}}
 
 // ---------- UI: selectors ----------
 function fillFactions(){$('#fac').innerHTML=D.factions.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')+'<option value="custom">Custom (any unit)</option>';$('#fac').value=S.fid}
@@ -524,11 +524,22 @@ function mergeCustomW(list){const added=[],clash=[];(list||[]).forEach(w=>{if(!w
  if(added.length){LS.set('cub-customw',CW);applyCustomW()}return{added,clash}}
 function renderCw(){$('#cwList').innerHTML=CW.length?'<h3 class="h" style="margin-top:8px">Your weapons</h3>'+CW.map(w=>`<div class="panel" style="padding:8px;margin:6px 0"><b>${esc(w.name)}</b> <span class="tag std">custom weapon</span> · ${w.pts} pt pick-up<br><small>${w.profiles.map(p=>`${esc(p.range)} · ${esc(apStr(p.ap))} · ${esc(kwStr(p.keywords))}`).join('<br>')}</small><div class="btns"><button class="btn" data-cwedit="${esc(w.name)}">Edit</button><button class="btn" data-cwdel="${esc(w.name)}">Delete</button></div></div>`).join(''):''}
 function cwClearForm(){$('#cwName').value='';$('#cwName').disabled=false;$('#cwPts').value='5';document.querySelectorAll('.cwp').forEach((r,i)=>{r.hidden=i>0;r.querySelector('[data-cw=range]').value='R4';r.querySelector('[data-cw=ap]').value='';r.querySelector('[data-cw=kw]').value=''});$('#cwMsg').textContent=''}
+
+/* Josh 2026-12-19: Wrist Blades are an optional +3 melee upgrade (replacing Jiralhanae Fists) for every Jiralhanae; Berserkers can swap their Wrist Blades for Jiralhanae Fists (-3) */
+const WB_UP={name:'Wrist Blades',range:'CC',ap:'AP1',keywords:['Knockback','Smash(1)'],cost:3,replaces:'Jiralhanae Fists',house:true};
+const JFISTS={name:'Jiralhanae Fists',range:'CC',ap:'—',keywords:['Knockback']};
+function patchJiralhanae(d){d.factions.forEach(f=>f.units.forEach(u=>{if(u.tier==='Legend'||!/Jiralhanae/.test(u.name)||u.ccUpgrade)return;
+ const other=u.weapons.filter(p=>p.range==='CC'&&p.name!==u.defaultWeapon);
+ if(other.some(p=>p.name!=='Jiralhanae Fists'))return;
+ if(!other.length)u.weapons=[{...JFISTS},...u.weapons];
+ u.ccUpgrade={...WB_UP}}))}
+function regBerserkerFists(){const wb=W['own:Wrist Blades'];if(!wb)return;W['own:Jiralhanae Fists']={id:'own:Jiralhanae Fists',name:'Jiralhanae Fists',own:true,pts:0,profiles:[{range:'CC',ap:'—',keywords:['Knockback']}]};
+ FIXED_W['Jiralhanae Fists']=Math.round((wv('Wrist Blades',wb.pts)-WB_UP.cost)*100)/100}
 function regOwn(){CH.forEach(c=>c.units.forEach(u=>{const n=u.defaultWeapon;if(WN[n])return;const id='own:'+n;if(W[id])return;const ps=u.weapons.filter(p=>p.name===n);if(!ps.length)return;
  W[id]={id,name:n,own:true,pts:Math.round(estPts(ps)*10)/10,profiles:ps.map(p=>({range:p.range,ap:p.ap,keywords:[...p.keywords]}))}}))}
-const ownFor=c=>[...new Set(c.units.map(u=>u.defaultWeapon))].map(n=>W['own:'+n]).filter(Boolean);
+const ownFor=c=>[...new Set([...c.units.map(u=>u.defaultWeapon),...(c.units.some(u=>u.defaultWeapon==='Wrist Blades')?['Jiralhanae Fists']:[])])].map(n=>W['own:'+n]).filter(Boolean);
 const wDefault=u=>(WN[u.defaultWeapon]||W['own:'+u.defaultWeapon]||D.weapons[0]).id;
-function fixWid(){const w=W[S.wid];if(!w||(w.own&&!ch().units.some(u=>u.defaultWeapon===w.name)))S.wid=wDefault(tpl())}
+function fixWid(){const w=W[S.wid];if(!w||(w.own&&!ownFor(ch()).includes(w)))S.wid=wDefault(tpl())}
 function fillWeapons(){const c=ch(),std=new Set(c.units.map(u=>u.defaultWeapon)),q=$('#wq').value.trim().toLowerCase();
  const ws=[...ownFor(c),...D.weapons,...cwList()].filter(w=>!q||(w.name+' '+w.profiles.map(p=>p.keywords.join(' ')).join(' ')).toLowerCase().includes(q))
   .sort((a,b)=>(std.has(b.name)-std.has(a.name))||a.name.localeCompare(b.name));
@@ -554,7 +565,7 @@ function layout(){const adv=isAdv();$('#grid').classList.add('three');$('#colR')
  const min=adv&&BASEMIN;$('#baseTog').hidden=!adv;$('#baseBody').hidden=min;$('#baseTog').textContent=min?'Show':'Minimise';$('#baseTog').setAttribute('aria-expanded',String(!min));
  const sm=$('#baseSum');sm.hidden=!min;if(min){const c=ch(),u=tpl(),fn=(D.factions.find(f=>f.id===c.fid)||{}).name||'';sm.textContent=`${S.name||u.name} · ${fn}${destOf()!==c.fid?' → '+((D.factions.find(f=>f.id===destOf())||{}).name||''):''}`}}
 const ccOf=()=>{const u=tpl(),w=W[S.wid];return u.ccUpgrade&&!w.profiles.some(p=>p.range==='CC')?u.ccUpgrade:null};
-const ccMode=()=>ccOf()?(dualOn()?'base':(S.cc||'both')):'both';// Josh: Dual Wield forces Fists only
+const ccMode=()=>{const cc=ccOf();if(!cc)return'both';if(dualOn())return'base';if(cc.house)return S.cc==='upgrade'?'upgrade':S.cc==='hboth'?'both':'base';return S.cc||'both'};// Josh: Dual Wield forces Fists only
 const CROSS={unsc:['banished','covenant'],banished:['unsc','covenant'],covenant:['unsc','banished']};
 const crossOpts=()=>{const c=ch();return c.name==="San'Shyuum"?[]:(CROSS[c.fid]||[])};
 function destOf(){if(isCustomFac())return'custom';const c=ch(),o=crossOpts();return S.dest&&o.includes(S.dest)?S.dest:c.fid}
@@ -564,7 +575,7 @@ const c=ch(),o=isCustomFac()?[]:crossOpts();$('#destWrap').hidden=!o.length;if(!
  const nm=id=>esc((D.factions.find(f=>f.id===id)||{}).name||id);
  $('#destSel').innerHTML=`<option value="">${nm(c.fid)} (own faction)</option>`+o.map(id=>`<option value="${id}">${nm(id)} (cross-faction)</option>`).join('');$('#destSel').value=o.includes(S.dest)?S.dest:''}
 function fillCC(){const cc=ccOf();$('#ccWrap').hidden=!cc;if(!cc)return;
- $('#ccSel').innerHTML=`<option value="both">Show both (${esc(cc.replaces)} and ${esc(cc.name)} [+${cc.cost}])</option><option value="base">${esc(cc.replaces)} only</option><option value="upgrade">${esc(cc.name)} only (+${cc.cost} pts)</option>`;$('#ccSel').value=ccMode();$('#ccSel').disabled=dualOn();$('#ccNote').hidden=!dualOn()}
+ $('#ccSel').innerHTML=`<option value="${cc.house?'hboth':'both'}">Show both (${esc(cc.replaces)} and ${esc(cc.name)} [+${cc.cost}])${cc.house?' · marks the card CUSTOM':''}</option>`+`<option value="base">${esc(cc.replaces)} only</option><option value="upgrade">${esc(cc.name)} only (+${cc.cost} pts)</option>`;$('#ccSel').value=cc.house&&ccMode()==='both'?'hboth':ccMode();$('#ccSel').disabled=dualOn();$('#ccNote').hidden=!dualOn()}
 const FACCOL={unsc:'teal, white and gunmetal',banished:'dark red, black and bronze',covenant:'purple, silver and violet glow'};
 function portraitPrompt(){const c=ch(),u=tpl(),w=W[S.wid],sw=w2(),t=destOf(),r=result(cost().total);
  const fn=(D.factions.find(f=>f.id===c.fid)||{}).name||c.fid;
@@ -989,7 +1000,7 @@ $('#savedList').addEventListener('click',e=>{const b=e.target.closest('button');
  if(b.dataset.del!=null){l.splice(+b.dataset.del,1);LS.set('cub-saved',l);renderSaved()}});
 
 // ---------- boot ----------
-fetch('data.json').then(r=>r.text()).then(t=>new Response(t.replace(/"cards\//g,'"../cards/'),{headers:{'Content-Type':'application/json'}})).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;if(d.keywords&&!d.keywords[DUAL_KW])d.keywords[DUAL_KW]=DUAL_TXT;if(d.keywords&&!d.keywords.Grenadier)d.keywords.Grenadier=GREN_TXT;if(d.keywords&&d.keywords.Evade&&!d.keywords['Evade(Reckless)'])d.keywords['Evade(Reckless)']='Works like Evade, but the model must finish the movement in a cube nearer to the model that performed the Shoot action and triggered it to Evade. (From the official Evade rule.) '+d.keywords.Evade.split('\n')[0];applyCustomKw();d.weapons.forEach(w=>{W[w.id]=w;WN[w.name]=w});buildChassis();regOwn();applyCustomW();renderCw();cwClearForm();
+fetch('data.json').then(r=>r.text()).then(t=>new Response(t.replace(/"cards\//g,'"../cards/'),{headers:{'Content-Type':'application/json'}})).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;if(d.keywords&&!d.keywords[DUAL_KW])d.keywords[DUAL_KW]=DUAL_TXT;if(d.keywords&&!d.keywords.Grenadier)d.keywords.Grenadier=GREN_TXT;if(d.keywords&&d.keywords.Evade&&!d.keywords['Evade(Reckless)'])d.keywords['Evade(Reckless)']='Works like Evade, but the model must finish the movement in a cube nearer to the model that performed the Shoot action and triggered it to Evade. (From the official Evade rule.) '+d.keywords.Evade.split('\n')[0];applyCustomKw();d.weapons.forEach(w=>{W[w.id]=w;WN[w.name]=w});patchJiralhanae(d);buildChassis();regOwn();regBerserkerFists();applyCustomW();renderCw();cwClearForm();
  priceBlanks();
  const s=LS.get('cub-current',null);S=s&&CH.find(c=>c.id===s.cid)&&W[s.wid]?{...defState(),...s,tune:{...blankTune(),...s.tune},kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])]}:defState();
  if(!ch().units.some(u=>u.id===S.tpl))S.tpl=ch().units[0].id;
