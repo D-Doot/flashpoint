@@ -301,6 +301,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <script>
 {
 // ---------- cost model (fitted offline to data.json, see "How costs are worked out") ----------
+const FIXED_W={'Beam Rifle':16,'M6 Spartan Laser':14};// Josh 2026-12-19: builder prices for the two dearest guns (Beam Rifle from the two Kig-Yar Sniper cards; Laser scaled from it)
+const wv=(name,pts)=>FIXED_W[name]!=null?FIXED_W[name]:M.K*pts;
+const wvTxt=(name,pts)=>FIXED_W[name]!=null?`${name} (builder price)`:`${name} (${pts} pt pick-up × ${M.K})`;
 const M={K:0.66,
  wInt:0.94,w:{range:0.57,ap:1.91,'Lethal':1.55,'Weight of Fire':0.71,'Rapid Fire':1.47,'Optics':1.49,'ESD':0.36,'Blast':0.56,'Explosive':-0.31,'Frag':0.39,'Implosion':-0.17,'Sniper Scope':1.13,'Continuous Fire':1.24,'Knockback':0.8,'Long':-1.57,'Sticky':-0.31,'Grenade':0.33,'Concussive':1.59,'Incendiary':0.94,'Lunge':1.64,'Smash':2.23,'EMP':0.16,'Two Use':-0.16},
  c:{RA:2.32,FI:1.19,SV:0.77,SP:3.52,AR:3.06,HP:2.7,ES:2.46,TAC:5.3,EV:3.02},
@@ -333,7 +336,7 @@ function buildChassis(){CH=[];
  D.factions.forEach(f=>{const g=new Map();
   f.units.forEach(u=>{const k=u.name+'|'+u.keywords.join(',')+'|'+[...new Set(u.weapons.filter(p=>p.name!==u.defaultWeapon&&!isFists(p.name)).map(p=>p.name))].join(',');if(!g.has(k))g.set(k,[]);g.get(k).push(u)});
   const names={};g.forEach(us=>{names[us[0].name]=(names[us[0].name]||0)+1});
-  g.forEach((us,k)=>{const u=us[0];if(u.tier==='Legend')return;const vals=us.map(x=>{const p=pickVal(x);return{u:x,pick:p,base:x.pts-M.K*p.pts}});
+  g.forEach((us,k)=>{const u=us[0];if(u.tier==='Legend')return;const vals=us.map(x=>{const p=pickVal(x);return{u:x,pick:p,base:x.pts-wv(x.defaultWeapon,p.pts)}});
    let label=u.name;if(names[u.name]>1){const extra=u.weapons.filter(p=>p.name!==u.defaultWeapon&&!isFists(p.name)).map(p=>p.name);label+=' ('+(extra.join(', ')||u.keywords.join(', '))+')'}
    CH.push({id:f.id+'::'+k,fid:f.id,fname:f.name,name:u.name,label,tier:u.tier,units:us,vals,value:vals.reduce((a,b)=>a+b.base,0)/vals.length,spartan:/spartan|master chief|noble|horvath/i.test(u.name+' '+u.cardType)})})});
  // Josh 2026-12-18: a 'naked' base unit per main faction, priced only by the house rules. Body 8.5 = rules intercept 6.5 + AR1 2
@@ -370,7 +373,7 @@ function priceBlanks(){const keep=S;
   const nk=CH.find(x=>x.id===c.fid+'::naked'),wid=WN[nk.units[0].defaultWeapon].id;
   S={...defState(),mode:'full',fid:c.fid,cid:nk.id,tpl:nk.units[0].id,wid,cc:'both',kwAdd,
    tune:{...blankTune(),RA:base.RA-n(st.RA),FI:base.FI-n(st.FI),SV:base.SV-n(st.SV),SP:a-1,AR:n(st.AR)-1,HP:n(st.HP)-3,ES:km['Energy Shield']||0,TAC:km['Tactician']||0}};
-  try{const k=cost();c.value=Math.round((k.raw-M.K*W[wid].pts+SP2_STEP*(b-a-1)+BLANK_BONUS+(sp.adj||0))*10)/10}/* adj: Josh 2026-12-19 +1 for Human and Kig-Yar */catch(e){c.value=NAKED_BODY}});
+  try{const k=cost();c.value=Math.round((k.raw-wv(W[wid].name,W[wid].pts)+SP2_STEP*(b-a-1)+BLANK_BONUS+(sp.adj||0))*10)/10}/* adj: Josh 2026-12-19 +1 for Human and Kig-Yar */catch(e){c.value=NAKED_BODY}});
  S=keep}
 const NAKED_BODY=8.5,NAKED={unsc:['cards/unsc-unsc-marine-br55-battle-rifle.jpg','M6G Magnum'],covenant:['cards/covenant-unggoy-minor-plasma-pistol.jpg','Plasma Pistol'],banished:['cards/banished-unggoy-conscript-plasma-pistol.jpg','Plasma Pistol']};
 const ch=()=>CH.find(c=>c.id===S.cid);
@@ -455,7 +458,7 @@ const AR_LEVEL=[0,2,3,4];const arCost=lvCost(AR_LEVEL);
 function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeapon===w.name);
  const lines=[];let raw,official=false;
  if(off){raw=off.u.pts;official=true;lines.push([`Official ${c.name} with ${w.name}`,off.u.pts])}
- else{lines.push([c.species?`${c.name} body (house rules)`:c.naked?`Naked body (RA/FI/SV 6+, SP 1/2, AR1, HP3; house rules)`:`${c.name} without its weapon`+(c.vals.some(v=>v.pick.est)?' *':''),c.value]);lines.push([`${w.name} (${w.pts} pt pick-up × ${M.K})`,M.K*w.pts]);raw=c.value+M.K*w.pts}
+ else{lines.push([c.species?`${c.name} body (house rules)`:c.naked?`Naked body (RA/FI/SV 6+, SP 1/2, AR1, HP3; house rules)`:`${c.name} without its weapon`+(c.vals.some(v=>v.pick.est)?' *':''),c.value]);lines.push([wvTxt(w.name,w.pts),wv(w.name,w.pts)]);raw=c.value+wv(w.name,w.pts)}
  let tc=0;const t=effTune();
  let ccc=0;if(ccMode()==='upgrade'){const cc=ccOf();tc+=cc.cost;ccc=cc.cost;lines.push([`${cc.name} instead of ${cc.replaces}`,cc.cost])}
  if(grenGone()){const bg=builtGren();tc-=bg.pts;lines.push([`Remove ${bg.name} (grenade card)`,-bg.pts])}
@@ -770,7 +773,7 @@ function renderModel(){const fx=n=>(Math.round(n*10)/10).toFixed(1);
 <div class="panel"><h2 class="h">Points marked with *</h2><p>A * marks anything that is not from the main rules or the builder's own pricing rules: something the person who made the unit decided themselves. It appears after a <b>player-made weapon</b> or <b>player-made keyword</b>, and after the <b>points</b> (with "* DESIGNER SET PRICE" on the card) when the price was set by hand, uses keyword prices changed from the defaults, or includes a player-made weapon or keyword. Those values are not worked out by the rules below. House additions built into this builder, such as Dual Wield and Grenadier, follow its own rules and get no *.</p></div>
  <div class="panel"><h2 class="h">A weapon swap costs about two-thirds of the difference in pick-up points</h2>
  <p>Every unit with more than one official loadout (${CH.filter(c=>c.vals.length>1).length} of them across all five factions, Legends left out) shows how the designers price a weapon change. Fitting all of them at once gives one factor of 0.68: a unit's points move by about 0.68 × the change in the weapon's pick-up card points. A Spartan Zvezda going from a VK78 Commando (7) to a Cindershot (5) drops by 0.68 × 2 ≈ 1 pt, which matches the cards (39 → 38). The builder uses a house factor of <b>${M.K}</b>, just under the fit (about two-thirds), which matched the most official swaps exactly in testing.</p>
- <p>So every unit splits into two parts: the <b>body</b> (stats, keywords, sidearms, grenades) and the <b>main weapon</b>, worth ${M.K} × its pick-up points. The body value is the average of official points minus the weapon part, across that unit's loadouts. A custom unit is body + ${M.K} × new weapon, rounded.</p>
+ <p>So every unit splits into two parts: the <b>body</b> (stats, keywords, sidearms, grenades) and the <b>main weapon</b>, worth ${M.K} × its pick-up points. Two heavy guns have fixed builder prices instead: Beam Rifle 16 and M6 Spartan Laser 14 (the two Kig-Yar Sniper cards show the Beam Rifle costing 16; the Laser is scaled from it, since only a Legend carries it). The body value is the average of official points minus the weapon part, across that unit's loadouts. A custom unit is body + ${M.K} × new weapon, rounded.</p>
  <p>Extra melee weapons that have no pick-up card (Fists, Sangheili and Jiralhanae Fists, Combat Knives, the Large Shield, the Throne) count as free. Losing one to a sword or hammer gives no refund, and a unit's body is not charged for carrying one.</p>
  <p><b>How well it holds up:</b> hiding one official loadout at a time and predicting it from the unit's other loadouts gets ${L.within1} of ${L.n} within 1 pt (${L.exact} exact), worst miss ${L.max} pts. For Spartans it is ${L.swithin1} of ${L.sn} within 1 pt, worst miss ${L.smax} (the JFO, whose Concussion Rifle loadout costs 6 more than its Target Locator one).</p></div>
  <div class="panel"><h2 class="h">${esc(fn)} body values</h2><p class="note" style="margin-top:0">Points for each unit before its main weapon. Change the faction on the Unit designer tab to see another list. ~ means the weapon had no pick-up card and its value was estimated.</p>
