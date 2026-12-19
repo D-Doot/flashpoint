@@ -414,7 +414,7 @@ const GREN_TXT='Custom keyword. Every grenade this model has becomes 2 use: gren
 const DUAL_TXT='Custom keyword. The model carries a pair of this weapon. When it attacks with it, choose one: fire it twice, as if the model had Fast Transition, but only for this weapon; or fire it once at one target with +1 die and +2 Weight of Fire, but it cannot use Optics if the weapon has it.';
 const canDual=()=>/^(Spartan|Sangheili)\b/.test(ch().name)&&DUAL_W.has(S.wid);
 const dualOn=()=>!!S.dual&&canDual();
-const SEC_K=0.75;// house price for a second weapon: pick-up pts × SEC_K (Josh chose 0.75)
+const SEC_K=0.75;const sv=w=>FIXED_W[w.name]!=null?FIXED_W[w.name]:w.pts*SEC_K;const svTxt=w=>FIXED_W[w.name]!=null?'builder price':`${w.pts} pt pick-up × ${SEC_K}`;// house price for a second weapon: pick-up pts × SEC_K (Josh chose 0.75)
 const SUPPORT_MAX=25;// house rule: a Support base costing more than this loses Support
 const losesSupport=total=>tpl().keywords.includes('Support')&&total>SUPPORT_MAX;
 function result(total){const u=tpl(),t=effTune();const st={...u.stats},ch={};
@@ -465,9 +465,9 @@ function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeap
  const g=S.gren&&D.grenades.find(x=>x.id===S.gren);if(g){tc+=g.pts;lines.push([`${g.name} (grenade card)`,g.pts])}
  if(dualOn()){const w0=W[S.wid],v=DUAL_BASE+DUAL_K*w0.pts;tc+=v;lines.push([`Dual Wield ${w0.name} (${DUAL_BASE} + ${DUAL_K} × ${w0.pts} pt pick-up)`,v])}
  const sw=w2(),sd=sideOf();let swc=0;
- if(sd&&S.wid2==='none'){const v=-sd.pts*SEC_K;tc+=v;swc=1;lines.push([`Drop ${sd.name} (${sd.pts} pt pick-up × ${SEC_K})`,v])}
- else if(sd&&sw){const v=(sw.pts-sd.pts)*SEC_K;tc+=v;swc=1;lines.push([`${sw.name} instead of ${sd.name} ((${sw.pts} − ${sd.pts}) × ${SEC_K})`,v])}
- else if(sw){const v=sw.pts*SEC_K;tc+=v;lines.push([`${sw.name} as second weapon (${sw.pts} pt pick-up × ${SEC_K})`,v])}
+ if(sd&&S.wid2==='none'){const v=-sv(sd);tc+=v;swc=1;lines.push([`Drop ${sd.name} (${svTxt(sd)})`,v])}
+ else if(sd&&sw){const v=sv(sw)-sv(sd);tc+=v;swc=1;lines.push([`${sw.name} instead of ${sd.name} (${svTxt(sw)} − ${svTxt(sd)})`,v])}
+ else if(sw){const v=sv(sw);tc+=v;lines.push([`${sw.name} as second weapon (${svTxt(sw)})`,v])}
  {const u=tpl(),b={},n={};['RA','FI','SV'].forEach(k=>{b[k]=statOf(u.stats[k]);n[k]=b[k]==null?null:b[k]-t[k]});
   if(['RA','FI','SV'].some(k=>t[k])){const v=statPot(n)-statPot(b);tc+=v;lines.push([`RA/FI/SV ${['RA','FI','SV'].map(k=>b[k]==null?'-':b[k]+'+').join('/')} → ${['RA','FI','SV'].map(k=>n[k]==null?'-':n[k]+'+').join('/')}`,v])}}
  TUNE.forEach(([k,lab])=>{if(t[k]&&!['RA','FI','SV'].includes(k)){const v=k==='ES'?esCost(kwMap(tpl().keywords)['Energy Shield']||0,t[k]):k==='AR'?arCost(parseInt(tpl().stats.AR)||0,t[k]):t[k]*M.c[k];tc+=v;lines.push([`${lab} ${t[k]>0?'+':''}${t[k]}`,v])}});
@@ -572,9 +572,9 @@ function fillSec(){if(S.wid2&&S.wid2===S.wid)S.wid2='';const sd=sideOf();if(!sd&
  const ws=[...D.weapons,...cwList()].filter(w=>w.id!==S.wid&&!(sd&&w.id===sd.id)&&(!q||(w.name+' '+w.profiles.map(p=>p.keywords.join(' ')).join(' ')).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
  const fp=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*10)/10)+' pts';
  $('#sNote').textContent=sd?`This unit carries the ${sd.name} as standard. Keep it, drop it, or swap it for another weapon; the price changes by the difference in pick-up points × ${SEC_K}.`:`Optional. Carried as well as the main weapon and shown on the card. Costs its pick-up points × ${SEC_K}.`;
- const head=sd?`<button class="wrow" aria-pressed="${!sideGone()}" data-s=""><span><b>Keep ${esc(sd.name)}</b><span class="tag std">standard</span></span><span class="p"></span></button><button class="wrow" aria-pressed="${S.wid2==='none'}" data-s="none"><span><b>No second weapon</b></span><span class="p">${fp(-sd.pts*SEC_K)}</span></button>`
+ const head=sd?`<button class="wrow" aria-pressed="${!sideGone()}" data-s=""><span><b>Keep ${esc(sd.name)}</b><span class="tag std">standard</span></span><span class="p"></span></button><button class="wrow" aria-pressed="${S.wid2==='none'}" data-s="none"><span><b>No second weapon</b></span><span class="p">${fp(-sv(sd))}</span></button>`
   :`<button class="wrow" aria-pressed="${!w2()}" data-s=""><span><b>No second weapon</b></span><span class="p"></span></button>`;
- $('#slist').innerHTML=head+ws.map(w=>{const has=on.has(w.name);return`<button class="wrow" aria-pressed="${w.id===S.wid2}" data-s="${esc(w.id)}" ${has?'disabled':''}><span><b>${esc(w.name)}</b>${has?'<span class="tag">already carried</span>':''}</span><span class="p">${fp((w.pts-(sd?sd.pts:0))*SEC_K)}</span><small>${w.profiles.map(p=>`${esc(p.range)} · ${esc(apStr(p.ap))} · ${esc(kwStr(p.keywords))}`).join('<br>')}</small></button>`}).join('')}
+ $('#slist').innerHTML=head+ws.map(w=>{const has=on.has(w.name);return`<button class="wrow" aria-pressed="${w.id===S.wid2}" data-s="${esc(w.id)}" ${has?'disabled':''}><span><b>${esc(w.name)}</b>${has?'<span class="tag">already carried</span>':''}</span><span class="p">${fp(sv(w)-(sd?sv(sd):0))}</span><small>${w.profiles.map(p=>`${esc(p.range)} · ${esc(apStr(p.ap))} · ${esc(kwStr(p.keywords))}`).join('<br>')}</small></button>`}).join('')}
 function fillGren(){const fp=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*10)/10)+' pts',on=new Set(tpl().weapons.map(p=>p.name)),bg=builtGren(),gone=grenGone(),full=!!bg&&!gone;
  if(!bg)S.grenOff=false;
  if(S.gren&&(full||!D.grenades.some(g=>g.id===S.gren&&!on.has(g.name))))S.gren='';
