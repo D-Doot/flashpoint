@@ -3087,10 +3087,13 @@ $('#lbUse').addEventListener('click',e=>{e.stopPropagation();const kc=e.target.c
  store.set(GAME,game);renderTV();if(lbU)lbUseShow(lbU.uid,lbU.keys,lbU.full,lbU.qk)});
 // "Keywords on this card" under any zoomed card (Josh): chips that show the keyword's full text
 function kwRule(k){const base=k.replace(/\(.*?\)/,'').trim().toLowerCase(),K=Object.keys(D.keywords||{}),key=K.find(x=>x.toLowerCase()===base)||K.find(x=>x.toLowerCase().replace(/\(.*?\)/,'').trim()===base)||K.find(x=>x.toLowerCase().startsWith(base));return key?D.keywords[key]:''}
+// items have rules text, not keywords; these grant a keyword by name (Josh)
+const ITEM_KW={'active-camouflage':['Active Camouflage']};
 function cardKws(src){if(!src)return [];const out=[],add=a=>(a||[]).forEach(k=>{k=String(k).trim();if(k&&!out.includes(k))out.push(k)}),spl=v=>Array.isArray(v)?v:String(v||'').split(',');
  for(const f of D.factions)for(const u of f.units)if(u.card===src){add(u.keywords);(u.weapons||[]).forEach(w=>add(w.keywords));if(u.ccUpgrade)add(u.ccUpgrade.keywords);return out}
  const w=D.weapons.find(x=>x.card===src);if(w){w.profiles.forEach(p_=>add(p_.keywords));return out}
  const g=D.grenades.find(x=>x.card===src);if(g){add(g.keywords);return out}
+ const it=D.items.find(x=>x.card===src);if(it){add(ITEM_KW[it.id]);return out}
  const o=(D.objectives||[]).find(x=>x.card===src||(x.cards&&Object.values(x.cards).includes(src)));if(o&&o.profile){add(spl(o.profile.keywords));return out}
  return out}
 function lbKwShow(){const el=$('#lbKw'),src=$('#lb img').getAttribute('src'),ks=cardKws(src).filter(k=>kwRule(k));
