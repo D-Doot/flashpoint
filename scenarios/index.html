@@ -221,9 +221,9 @@ function gridSVG(g,edit){
 }
 
 const TER={lv:'L2, L3…: building, the number is the roof level',wk:'Walkway or balcony (half capacity)',hw:'Full-height wall making two half-cubes',br:'Low barrier (cross freely)',ht:'Hatch'};
-function gridLegend(g){const used=new Set();Object.values(g.cells).forEach(c=>{for(const k in TER)if(c[k])used.add(k);if(c.t)used.add('t:'+c.t);if(c.f)used.add('f:'+c.f)});if(Object.keys(g.edges).length)used.add('R');
+function gridLegend(g,noTxt){const used=new Set();Object.values(g.cells).forEach(c=>{for(const k in TER)if(c[k])used.add(k);if(c.t)used.add('t:'+c.t);if(c.f)used.add('f:'+c.f)});if(Object.keys(g.edges).length)used.add('R');
  const F={red:'Red deployment',blue:'Blue deployment',zone:'Zone',blast:'Hazard area',hl:'Highlighted cube'};const out=[];
- used.forEach(u=>{if(u.startsWith('t:'))out.push(u.slice(2).startsWith('MC')?'Man Cannon (arrow shows the direction of travel)':u.slice(2)+': '+TOK[u.slice(2)]);else if(u.startsWith('f:'))out.push(F[u.slice(2)]);else if(u==='R')out.push('R: Respawn marker (enter into the cube next to it, level 1)');else out.push(TER[u])});
+ used.forEach(u=>{if(noTxt&&u==='t:TXT')return;if(u.startsWith('t:'))out.push(u.slice(2).startsWith('MC')?'Man Cannon (arrow shows the direction of travel)':u.slice(2)+': '+TOK[u.slice(2)]);else if(u.startsWith('f:'))out.push(F[u.slice(2)]);else if(u==='R')out.push('R: Respawn marker (enter into the cube next to it, level 1)');else out.push(TER[u])});
  return [...new Set(out)].join(' · ')}
 /* ---------- rollers ---------- */
 function rollerHTML(r,key){const last=S.rollLast[key];
@@ -309,14 +309,14 @@ const rotCache={};
 function rotImg(img,r,src){const key=src+'|'+r;if(rotCache[key]){img.src=rotCache[key];img.style.visibility='';return}
  const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sw=r%2;c.width=sw?im.height:im.width;c.height=sw?im.width:im.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/2);x.drawImage(im,-im.width/2,-im.height/2);
   try{rotCache[key]=c.toDataURL('image/jpeg',.9);if(img.dataset.src===src&&+img.dataset.rot===r)img.src=rotCache[key]}catch(e){}img.style.visibility=''};im.src=src}
-S.orig=LS.get('hfp-scenarios-orig-v1',{});
-function mapFigure(s,btn,bare){const r=(S.rot[s.id]||0)%4;const both=!!(s.redrawn&&s.map&&s.map.img);const useImg=s.map&&s.map.img&&(!s.grid||s.useImg||(both&&S.orig[s.id]));
- const b=btn&&(useImg||s.grid)?`<div class="row noprint" style="justify-content:flex-end;margin-bottom:6px"><span class="small mute">${r?['','Turned 90°','Turned 180°','Turned 270°'][r]:''}</span>${both?`<button class="btn sm" data-orig="${esc(s.id)}">${useImg?'Show redrawn map':'Show original map'}</button>`:''}<button class="btn sm" data-rot="${esc(s.id)}" aria-label="Rotate map 90 degrees clockwise">Rotate map ↻</button></div>`:'';
+const MAPNOTE={'capture-the-flag':'CAP marks a flag capture cube: carry the enemy Flag there to score.','capture-the-flag-op':'CAP marks a flag capture cube: carry the enemy Flag there to score.','generator-raid':'GEN marks a Generator. SHLD marks a UNSC Defence Shield.','total-control':'The labels show every possible Control Zone position: the D8 roll picks which A, B and C cubes are used.','extraction':'Each ES cube is an extraction site, labelled with the D8 roll that selects it.','land-grab':'Each 2x2 zone is labelled with the D8 roll that activates it.','big-team-extraction':'The numbered 2x2 zones are the extraction sites.','big-team-mac-round-incoming':'The orange area is the MAC Round blast zone.','king-of-the-hill':'A to E are the possible Hills.','dominion':'A to E are the zones to secure and fortify.','strongholds-op':'Each VP marker shows what that Stronghold is worth.'};
+function mapFigure(s,btn,bare){const r=(S.rot[s.id]||0)%4;const useImg=s.map&&s.map.img&&(!s.grid||s.useImg);
+ const b=btn&&(useImg||s.grid)?`<div class="row noprint" style="justify-content:flex-end;margin-bottom:6px"><span class="small mute">${r?['','Turned 90°','Turned 180°','Turned 270°'][r]:''}</span><button class="btn sm" data-rot="${esc(s.id)}" aria-label="Rotate map 90 degrees clockwise">Rotate map ↻</button></div>`:'';
  if(useImg){const im=`<img src="${esc(s.map.img)}" data-src="${esc(s.map.img)}" data-rot="${r}" alt="${esc(s.map.alt)}${r?' (turned '+r*90+' degrees clockwise)':''}" style="width:100%;border-radius:6px${r?';visibility:hidden':''}">`;
   return bare?b+im:`<figure class="map" style="margin:0">${b}${im}${s.map.caption?`<figcaption>${esc(s.map.caption)}</figcaption>`:''}</figure>`}
- if(s.grid){const g=rotatedGrid(s.grid,r);return bare?b+gridSVG(g):`<figure class="map" style="margin:0">${b}${gridSVG(g)}<figcaption>${esc(s.mapCaption||'')}${s.mapCaption?'<br>':''}${esc(gridLegend(s.grid))}${both?'<br>Redrawn from the original map on a blank board. Terrain is not drawn: set it up as shown on the original map. CAP marks a flag capture cube and SHLD a UNSC Defence Shield.':''}</figcaption></figure>`}
+ if(s.grid){const g=rotatedGrid(s.grid,r);return bare?b+gridSVG(g):`<figure class="map" style="margin:0">${b}${gridSVG(g)}<figcaption>${esc(s.mapCaption||'')}${s.mapCaption?'<br>':''}${esc(gridLegend(s.grid,s.redrawn))}</figcaption></figure>`}
  return bare?'':'<div class="panel empty">No map</div>'}
-function bindRot(R){R.querySelectorAll('button[data-orig]').forEach(b=>b.onclick=()=>{const id=b.dataset.orig;S.orig[id]=!S.orig[id];LS.set('hfp-scenarios-orig-v1',S.orig);render()});
+function bindRot(R){
  R.querySelectorAll('img[data-rot]').forEach(img=>{const r=+img.dataset.rot;if(r)rotImg(img,r,img.dataset.src)});
  R.querySelectorAll('[data-rot]').forEach(b=>{if(b.tagName!=='BUTTON')return;b.onclick=()=>{const id=b.dataset.rot;S.rot[id]=((S.rot[id]||0)+1)%4;LS.set('hfp-scenarios-rot-v1',S.rot);render()}})}
 function bindDetail(s,root){if(!s)return;const R=$(root);bindRot(R);
@@ -592,7 +592,7 @@ function render(){document.querySelectorAll('#nav button').forEach(b=>b.setAttri
 function go(t){S.tab=t;if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);render();scrollTo(0,0)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['browse','play','builder','rules'].includes(h)&&h!==S.tab){S.tab=h;render()}});
-Promise.all([fetch('scenarios.json').then(r=>r.json()),fetch('rules.json').then(r=>r.json()),fetch('achievements.json').then(r=>r.json()).catch(()=>null),fetch('grids.json').then(r=>r.json()).catch(()=>({}))]).then(([a,b,c,gr])=>{BUILT=a;RULES=b;ACH=c;BUILT.forEach(x=>{if(gr[x.id]){x.grid=gr[x.id];x.useImg=false;x.redrawn=true}});
+Promise.all([fetch('scenarios.json').then(r=>r.json()),fetch('rules.json').then(r=>r.json()),fetch('achievements.json').then(r=>r.json()).catch(()=>null),fetch('grids.json').then(r=>r.json()).catch(()=>({}))]).then(([a,b,c,gr])=>{BUILT=a;RULES=b;ACH=c;BUILT.forEach(x=>{if(gr[x.id]){x.grid=gr[x.id];x.useImg=false;x.redrawn=true;x.map=null;x.mapCaption=MAPNOTE[x.id]||''}});
  const h=location.hash.slice(1);S.tab=['browse','play','builder','rules'].includes(h)?h:'browse';render()}).catch(e=>{$('#main').innerHTML='<div class="panel empty">Could not load the scenario data. '+esc(e.message)+'</div>'});
 }
 </script>
