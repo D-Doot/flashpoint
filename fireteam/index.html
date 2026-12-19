@@ -363,6 +363,8 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 #pv .pvbar button{min-height:40px;padding:4px 14px;border:1px solid #888;border-radius:5px;background:#f2f2f2;color:#000;font:inherit;font-weight:600}
 #pv .pvbar span{color:#555;font-size:13px}
 #pvDoc{max-width:800px;margin:0 auto}
+#pvDoc .pvsimple{white-space:pre-wrap;font:15px/1.45 ui-monospace,Consolas,monospace;margin:0;padding:16px;border:1px solid currentColor;border-radius:8px;color:inherit;background:transparent}
+#pvSimple[aria-pressed=true]{outline:2px solid #d9a441}
 #pvDoc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 #pvDoc h1{font-size:24px;margin:0}#pvDoc .tot{font-size:18px;font-weight:700}
 #pvDoc .box{border:1px solid #ccc;border-radius:8px;padding:14px 14px 4px;margin:14px 0}
@@ -460,7 +462,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 <div class="panel pop" id="pop" role="dialog" aria-live="polite"><button aria-label="Close" id="popX">×</button><h4></h4><p></p></div>
 <div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><button class="nxt" id="tvTurn2" type="button" title="Start the next turn (tap twice)">Next turn</button><b id="tvName"></b><span id="tvMeta"></span><button class="fsx" id="tvFsX" type="button" title="Leave full screen and show the menu again">Exit full screen</button></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
 <div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div><button class="btn pri lbadd" id="lbAddB" type="button" hidden>+ Add to fireteam</button><div id="lbMsg" class="lbmsg" hidden role="status"></div><div id="lbUse" class="lbuse" hidden></div><div id="lbKw" class="lbkw" hidden></div><div id="kwPop" class="kwpop" hidden role="dialog" aria-label="Keyword rule"><div class="kwin"><h4></h4><p></p><button type="button" class="pri" data-kwx>Close</button></div></div></div>
-<div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
+<div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvSimple" aria-pressed="false" title="Plain text list in the short tournament style">Simple mode</button><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
 <div class="dlg" id="shp" role="dialog" aria-label="Share this fireteam" hidden><div class="pkin" id="shpIn"></div></div>
 <div class="dlg" id="pgc" role="dialog" aria-label="List check before the game" hidden><div class="pkin" id="pgcIn"></div></div>
 <div class="toast" id="toast"><span></span><button id="toastUndo">Undo</button></div>
@@ -3037,6 +3039,23 @@ function printDoc(){const f=fac(),t=totals();
   return `<div class="box"><h2>${title}</h2>`+l.map(o=>`<div class="o"><div class="uh"><span>${esc(o.name)}${o.who?` <i class="m">– ${esc(o.who)}</i>`:''}</span><span class="pts">${o.pts} pts</span></div>${o.rules?safe(o.rules):''}</div>`).join('')+'</div>'};
  h+=sec('Special Orders',S.orders,f.specialOrders)+sec('Command Upgrades',S.command,f.commandUpgrades)+sec('Fireteam Upgrades',S.upgrades,f.fireteamUpgrades);
  return h}
+// simple mode for print view (Josh): short plain-text list, tournament style
+function simpleText(){const f=fac(),t=totals(),ok=!warnings().some(w=>w[0]==='bad');const L=[`${S.name||'Unnamed fireteam'} [${t.all} / ${S.limit}]`,ok?'~ List Valid ~':'~ List Not Valid ~',''];
+ S.units.forEach(m=>{const u=unitDef(m.unit);if(!u)return;
+  const names=[];(u.weapons||[]).forEach(w=>{let n=w.name;if(/fists$/i.test(n))return;if(m.cc&&u.ccUpgrade&&u.ccUpgrade.replaces===n)n=u.ccUpgrade.name;if(!names.includes(n))names.push(n)});
+  if(m.cc&&u.ccUpgrade&&!names.includes(u.ccUpgrade.name))names.push(u.ccUpgrade.name);
+  const g=(m.grenades||[]).filter(Boolean).map(G).filter(Boolean);
+  L.push(`${TN(m,u).toUpperCase()}${u.tier==='Legend'?` [${f.name.toUpperCase()} LEGEND]`:''} [+${unitCost(m)-gCost(m)}]`,'');
+  names.forEach((n,k)=>L.push(k?`   * ${n}`:`* ${n}`));g.forEach(x=>L.push(`   * ${x.name} [+${x.pts}]`));L.push('','')});
+ const so=S.orders.map(id=>f.specialOrders.find(x=>x.id===id)).filter(Boolean);
+ if(so.length){so.forEach(o=>L.push(` Special Order: ${o.name}${o.who?` (${o.who})`:''} [+${o.pts}]`));L.push('')}
+ const sec=(lbl,ids,src)=>{const a=ids.map(id=>(src||[]).find(x=>x.id===id)).filter(Boolean);if(a.length){a.forEach(o=>L.push(` ${lbl}: ${o.name} [+${o.pts}]`));L.push('')}};
+ sec('Fireteam Upgrade',S.upgrades,f.fireteamUpgrades);sec('Command Upgrade',S.command,f.commandUpgrades);
+ const grp=k=>{const c=new Map();S.armory.filter(a=>a.k===k).forEach(a=>c.set(a.id,(c.get(a.id)||0)+1));return [...c].map(([id,n])=>{const x=k==='w'?W(id):I(id);return x?` ${k==='w'?'Extra Weapon':'Extra Items'}: ${x.name}${n>1?` x ${n}`:''} [+${x.pts*n}]`:''}).filter(Boolean)};
+ const ew=grp('w'),ei=grp('i');if(ew.length){L.push(...ew,'')}if(ei.length)L.push(...ei);
+ return L.join('\n').replace(/\n{3,}$/,'\n').trimEnd()}
+let pvSimple=false;
+function pvShow(){$('#pvSimple').setAttribute('aria-pressed',String(pvSimple));$('#pvSimple').textContent=pvSimple?'Full view':'Simple mode';$('#pvDoc').innerHTML=pvSimple?`<pre class="pvsimple">${esc(simpleText())}</pre>`:printDoc()}
 function listText(){const f=fac(),t=totals();const L=[`${S.name||'Unnamed fireteam'} – ${f.name}${S.btb?' (Big Team Battle)':''} – ${t.all}/${S.limit} pts`,''];
  S.units.forEach(m=>{const u=unitDef(m.unit);if(!u)return;const extra=[];
   if(m.cc&&u.ccUpgrade)extra.push(u.ccUpgrade.name);if(aW(m))extra.push(W(aW(m))?.name);
@@ -3447,10 +3466,11 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 $('#trayAll').addEventListener('click',()=>{prefs.all=!prefs.all;prefs.hidden=[];selCard=null;setPrefs()});
 $('#resumeYes').addEventListener('click',()=>{const x=lastSession;lastSession=null;$('#resume').style.display='none';commit(()=>{S=migrate(Object.assign(blank(x.faction),x));S.units.forEach(m=>delete m.tray)},'Last fireteam restored.')});
 $('#resumeNo').addEventListener('click',()=>{lastSession=null;$('#resume').style.display='none'});
-$('#printv').addEventListener('click',()=>{$('#pvDoc').innerHTML=printDoc();$('#pvHint').textContent='';$('#pv').classList.add('show');$('#pv').scrollTop=0});
+$('#pvSimple').addEventListener('click',()=>{pvSimple=!pvSimple;pvShow();$('#pvHint').textContent=''});
+$('#printv').addEventListener('click',()=>{pvShow();$('#pvHint').textContent='';$('#pv').classList.add('show');$('#pv').scrollTop=0});
 $('#pvClose').addEventListener('click',()=>$('#pv').classList.remove('show'));
 $('#pvPrint').addEventListener('click',()=>{try{window.print()}catch(e){}$('#pvHint').textContent='If no print dialog opened, press Ctrl+P (Cmd+P on Mac).'});
-$('#pvCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(listText());$('#pvHint').textContent='Copied as text.'}catch(e){$('#pvHint').textContent='Copy was blocked by the browser.'}});
+$('#pvCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pvSimple?simpleText():listText());$('#pvHint').textContent='Copied as text.'}catch(e){$('#pvHint').textContent='Copy was blocked by the browser.'}});
 $('#asearch').addEventListener('input',e=>{aq=e.target.value;renderArmory()});
 $('#atabs').addEventListener('click',e=>{const t=e.target.closest('[data-atab]');if(t){atab=t.dataset.atab;renderArmory()}});
 $('#alist').addEventListener('change',e=>{const ix=e.target.dataset.asg;if(ix!==undefined)commit(()=>S.armory[+ix].to=e.target.value||null)});
