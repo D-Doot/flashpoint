@@ -387,7 +387,7 @@ function priceBlanks(){const keep=S;
 function blankCC(b,sp){if(sp.fists){const fp=D.factions.flatMap(x=>x.units).flatMap(x=>x.weapons).find(p=>p.name===sp.fists);if(fp)b={...b,weapons:[{...fp}]}}/* Josh 2026-12-19: species fists by their proper names */
  if(!sp.ccRef)return b;const ref=D.factions.flatMap(x=>x.units).find(x=>x.name===sp.ccRef&&x.ccUpgrade&&x.ccUpgrade.replaces);if(!ref)return b;
  const fist=ref.weapons.find(p=>p.range==='CC'&&p.name===ref.ccUpgrade.replaces);if(!fist)return b;return{...b,weapons:[{...fist}],ccUpgrade:{...ref.ccUpgrade}}}
-/* Josh 2026-12-19: blanks carry no species keywords (Scout, Horde removed; Imposing kept as a Jiralhanae trait); Energy Shield stays on Spartan/Sangheili */
+/* Josh 2026-12-19: Imposing (Jiralhanae) is the only default keyword on a blank; Scout and Horde removed. Energy Shield stays on Spartan/Sangheili as a stat. Imposing can still be removed in Full mode; Energy Shield stays on Spartan/Sangheili */
 const DET_BLANKS={'odst-corps':['unsc',['human']],'jiralhanae-hunting-party':['banished',['jiralhanae']]};
 const NAKED_BODY=8.5,NAKED={unsc:['cards/unsc-unsc-marine-br55-battle-rifle.jpg','M6G Magnum'],covenant:['cards/covenant-unggoy-minor-plasma-pistol.jpg','Plasma Pistol'],banished:['cards/banished-unggoy-conscript-plasma-pistol.jpg','Plasma Pistol']};
 const ch=()=>CH.find(c=>c.id===S.cid);
