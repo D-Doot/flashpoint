@@ -183,7 +183,7 @@ function matsOf(g){if(g.mats)return g.mats;const a=[];for(let i=0;i*8<g.w;i++)fo
 function gridSVG(g,edit){
  const W=(g.w+2)*U,H=(g.h+2)*U;let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scenario map, ${g.w} by ${g.h} cubes" ${edit?'id="gsvg"':''}>`;
  o+=`<rect x="${U}" y="${U}" width="${g.w*U}" height="${g.h*U}" fill="#6d6a4f"/>`;
- if(g.bg)for(const m of matsOf(g)){const x=U+m.x*U,y=U+m.y*U,c=8*U/2;o+=`<image href="${BGS[g.bg]?BGS[g.bg].img:BGS.grass.img}" x="${x}" y="${y}" width="${8*U}" height="${8*U}" preserveAspectRatio="none" transform="rotate(${(g.bgRot||0)*90} ${x+c} ${y+c})${m.f&&BGS[g.bg]&&BGS[g.bg].mirror?` translate(${x+c} ${y+c}) scale(-1 1) translate(${-(x+c)} ${-(y+c)})`:''}"/>`}
+ if(g.bg)for(const m of matsOf(g)){const x=U+m.x*U,y=U+m.y*U,c=8*U/2;o+=`<image href="${BGS[g.bg]?BGS[g.bg].img:BGS.grass.img}" x="${x}" y="${y}" width="${8*U}" height="${8*U}" preserveAspectRatio="none" transform="rotate(${((g.bgRot||0)+(m.f&&BGS[g.bg]&&!BGS[g.bg].mirror?2:0))*90} ${x+c} ${y+c})${m.f&&BGS[g.bg]&&BGS[g.bg].mirror?` translate(${x+c} ${y+c}) scale(-1 1) translate(${-(x+c)} ${-(y+c)})`:''}"/>`}
  const fills={red:'#c0392b',blue:'#2471b8',zone:'#d8d4c4',blast:'#e07b22',hl:'#e8c33a'};
  const zones={};
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y]||{};const X=U+x*U,Y=U+y*U;
