@@ -3320,7 +3320,7 @@ const tvRO=new ResizeObserver(()=>{if($('#tv').classList.contains('show'))render
 $('#tvOpen').addEventListener('click',()=>pregame(openTV));
 async function openTV(){$('#tv').classList.add('show');document.body.style.overflow='hidden';renderTV();$('#tv').scrollTop=0;requestAnimationFrame(mobScroll);try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
 function mobScroll(){const tv=$('#tv');if(!tv.classList.contains('mob')||!tv.classList.contains('show'))return;const tr=[...document.querySelectorAll('#tvGrid .tray, #tvGrid .tvu')].find(e=>e.offsetParent);if(!tr)return;const nav=$('#tvNav');const nh=nav?nav.getBoundingClientRect().height:0;tv.scrollTop=Math.max(0,tr.getBoundingClientRect().top-tv.getBoundingClientRect().top+tv.scrollTop-nh-8)}
-document.addEventListener('fullscreenchange',()=>{$('#tv').classList.toggle('fs',document.fullscreenElement===$('#tv'));setTimeout(mobScroll,150)});
+document.addEventListener('fullscreenchange',()=>{$('#tv').classList.toggle('fs',document.fullscreenElement===$('#tv'));{/* only the full-screen element is drawn, so move the overlays inside it while it's full screen (Josh) */const host=document.fullscreenElement===$('#tv')?$('#tv'):document.body;['#lb','#pop','#pgc','#shp','#toast'].forEach(q=>{const el=$(q);if(el&&el.parentNode!==host)host.appendChild(el)})}setTimeout(mobScroll,150)});
 $('#tvFsX').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
 $('#tvTeam').addEventListener('click',()=>{prefs.team=TEAM()==='red'?'blue':'red';store.set(PREF,prefs);renderTV()});
 $('#tvOne').addEventListener('click',()=>{prefs.tvSingle=!prefs.tvSingle;store.set(PREF,prefs);renderTV();requestAnimationFrame(mobScroll)});
