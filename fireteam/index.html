@@ -256,8 +256,9 @@ tr.extra td{color:var(--acc)}
 .lb .lbadd{flex:none;margin-top:12px;cursor:pointer}
 .lb.hasadd{flex-direction:column}
 .lb.hasuse{flex-direction:column}.lb.hasuse img{max-height:calc(100% - 120px)}
-.lb .lbuse{flex:none;margin-top:10px;padding:12px 18px;border-radius:10px;background:#1b2117f2;border:1px solid #3c4a33;cursor:default;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.lb .lbfull{align-self:stretch;margin-top:2px}
+.lb .lbuse{flex:none;margin-top:10px;max-width:100%;cursor:default;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lb .lbup{padding:12px 18px;border-radius:10px;background:#1b2117f2;border:1px solid #3c4a33;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.lb .lbfull{flex:none;margin-left:auto}
 .lb .lbuh{font-size:12px;color:#a9b0a0}.lb .lbur{display:flex;align-items:center;gap:10px;color:#e4eadc;font-weight:600}
 .lb .lbb{position:static;width:30px;height:30px;border-radius:6px;border:2px solid #d9e0cf;background:#ffffffe0;cursor:pointer;padding:0}.lb .lbb[aria-pressed=true]{background:#c0392b;border-color:#7a1e16}.lb .lbb[aria-pressed=true]::after{content:"\00d7";color:#fff;font-weight:800;font-size:20px;line-height:26px}.lb.hasadd img{max-height:calc(100% - 60px)}
 .lb .lbadd[hidden],.lb .lbmsg[hidden]{display:none}
@@ -3070,7 +3071,8 @@ function lbUseShow(uid,keys,full){const el=$('#lbUse');const hasF=full!=null&&fu
  const rows=keys.map(k=>{const t=tr.find(x=>x[0]===k);if(!t)return '';const n=t[2],fr=FREE(k),ms=fr?mset(st,k):null,v=st[k]||0;
   return `<div class="lbur"><span>${esc(t[1])}</span>${Array.from({length:n},(_,j)=>{const on=fr?ms.has(j):j<v;return `<button type="button" class="lbb" data-lbu="${esc(uid)}|${esc(k)}|${j}" aria-pressed="${on}" aria-label="${esc(t[1])} use ${j+1}${on?', used':''}"></button>`}).join('')}</div>`}).join('');
  const fb=hasF?`<button type="button" class="pri lbfull" data-lbfull="${esc(String(full))}">Full entry \u2192</button>`:'';
- el.innerHTML=(rows?`<div class="lbuh">Tap to mark used</div>${rows}`:'')+fb;el.hidden=!(rows||fb);$('#lb').classList.toggle('hasuse',!!(rows||fb))}
+ el.innerHTML=(rows?`<div class="lbup"><div class="lbuh">Tap to mark used</div>${rows}</div>`:'<span></span>')+fb;el.hidden=!(rows||fb);$('#lb').classList.toggle('hasuse',!!(rows||fb));
+ if(!el.hidden){const im=$('#lb img'),fit=()=>{const w=im.getBoundingClientRect().width;if(w)el.style.width=w+'px'};el.style.width='';fit();im.addEventListener('load',fit,{once:true})}}
 $('#lbUse').addEventListener('click',e=>{e.stopPropagation();const fl=e.target.closest('[data-lbfull]');if(fl){const j=+fl.dataset.lbfull;lbClose();lbUseShow(null,[]);tvOv=false;tvIdx=Math.max(0,Math.min(S.units.length-1,j));renderTV();requestAnimationFrame(mobScroll);return}const b=e.target.closest('[data-lbu]');if(!b)return;const[uid,k,j]=b.dataset.lbu.split('|');const st=game[uid]=game[uid]||{};
  if(FREE(k)){const ms=mset(st,k);ms.has(+j)?ms.delete(+j):ms.add(+j);st[k]=[...ms].sort((a,b_)=>a-b_)}else{const v=st[k]||0;st[k]=(+j<v)?+j:+j+1}
  store.set(GAME,game);renderTV();if(lbU)lbUseShow(lbU.uid,lbU.keys,lbU.full)});
