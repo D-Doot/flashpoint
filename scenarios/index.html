@@ -178,13 +178,15 @@ function md(src){
 const U=40;
 const TOK={W:'Weapon Drop marker',B:'Bomb',F:'Flag',O:'Objective (Oddball or VP objective)',S:'Power Seed',PS:'Power Seed Station',ES:'Extraction site',X:'Zone to secure',GEN:'Generator',VP:'Victory Point marker (value from Token text)',MCR:'Man Cannon',MCL:'Man Cannon',MCU:'Man Cannon',MCD:'Man Cannon',MCUR:'Man Cannon',MCDR:'Man Cannon',MCDL:'Man Cannon',MCUL:'Man Cannon',TXT:'Custom text label (from Token text)'};
 function blankGrid(w,h){return{w,h,cells:{},edges:{}}}
+function matsOf(g){if(g.mats)return g.mats;const a=[];for(let i=0;i*8<g.w;i++)for(let j=0;j*8<g.h;j++)a.push({x:8*i,y:8*j});return a}
 function gridSVG(g,edit){
  const W=(g.w+2)*U,H=(g.h+2)*U;let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scenario map, ${g.w} by ${g.h} cubes" ${edit?'id="gsvg"':''}>`;
  o+=`<rect x="${U}" y="${U}" width="${g.w*U}" height="${g.h*U}" fill="#6d6a4f"/>`;
+ if(g.bg)for(const m of matsOf(g)){const x=U+m.x*U,y=U+m.y*U,c=8*U/2;o+=`<image href="maps/board-grass.jpg" x="${x}" y="${y}" width="${8*U}" height="${8*U}" preserveAspectRatio="none" transform="rotate(${(g.bgRot||0)*90} ${x+c} ${y+c})"/>`}
  const fills={red:'#c0392b',blue:'#2471b8',zone:'#d8d4c4',blast:'#e07b22',hl:'#e8c33a'};
  const zones={};
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y]||{};const X=U+x*U,Y=U+y*U;
-  if(c.f)o+=`<rect x="${X}" y="${Y}" width="${U}" height="${U}" fill="${fills[c.f]}" fill-opacity="${c.f==='zone'?.75:.8}"/>`;
+  if(c.f)o+=`<rect x="${X}" y="${Y}" width="${U}" height="${U}" fill="${fills[c.f]}" fill-opacity="${g.bg?(c.f==='zone'?.6:.55):(c.f==='zone'?.75:.8)}"/>`;
   if(c.f==='zone'&&c.z){(zones[c.z]=zones[c.z]||[]).push([X,Y])}}
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y];if(!c)continue;const X=U+x*U,Y=U+y*U;
   if(c.lv)o+=`<rect x="${X+2}" y="${Y+2}" width="${U-4}" height="${U-4}" fill="#1d1f17" fill-opacity="${Math.min(.75,.2+.15*c.lv)}" stroke="#d8d4c4" stroke-opacity=".6"/><text x="${X+5}" y="${Y+12}" font-size="10" font-weight="700" fill="#fff">L${c.lv+1}</text>`;
@@ -295,6 +297,7 @@ function renderBrowse(){
 S.rot=LS.get('hfp-scenarios-rot-v1',{});
 const MCROT={MCR:'MCD',MCD:'MCL',MCL:'MCU',MCU:'MCR',MCUR:'MCDR',MCDR:'MCDL',MCDL:'MCUL',MCUL:'MCUR'};
 function rotGrid(g){const W=g.w,H=g.h,n={w:H,h:W,cells:{},edges:{}};
+ if(g.bg){n.bg=g.bg;n.bgRot=((g.bgRot||0)+1)%4;n.mats=matsOf(g).map(m=>({x:H-8-m.y,y:m.x}))}
  for(const k in g.cells){const [x,y]=k.split(',').map(Number),c={...g.cells[k]};if(c.t&&MCROT[c.t])c.t=MCROT[c.t];n.cells[(H-1-y)+','+x]=c}
  for(const k in g.edges){const [sd,i0]=k.split(':'),i=+i0;const m={top:'right:'+i,right:'bottom:'+(H-1-i),bottom:'left:'+i,left:'top:'+(H-1-i)}[sd];n.edges[m]=g.edges[k]}
  return n}
@@ -447,6 +450,7 @@ function renderBuilder(){
   <div class="panel pad editor">
   ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
   ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
+  <label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-bg" ${g.bg?'checked':''}> Grass and plates board background</label>
   <div class="pal" role="toolbar" aria-label="Map tools">${tools.map(t=>`<button data-tool="${t[0]}" aria-pressed="${S.tool===t[0]}" title="${esc(t[0].startsWith('t:')?TOK[t[0].slice(2)]:t[1])}">${esc(t[1])}</button>`).join('')}</div>
   <details style="margin:0 0 8px" open><summary>Token key</summary><div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px">${Object.keys(TOK).filter(k=>!k.startsWith('MC')).map(k=>`<div><b>${esc(k)}</b> ${esc(TOK[k])}</div>`).join('')}<div><b>R</b> Respawn marker (board edge)</div><div><b>L2, L3…</b> Building roof level</div></div></details>
   <div id="mcPick" class="row small" style="margin:0 0 8px;${S.tool==='mc'?'':'display:none'}"><span>Man Cannon direction:</span>
@@ -503,8 +507,9 @@ function bindBuilder(){const d=S.draft,g=d.grid;
   const lost=!wide&&(Object.keys(g.cells).some(k=>+k.split(',')[0]>=8)||Object.keys(g.edges).some(k=>/^(top|bottom):(\d+)$/.test(k)&&+k.split(':')[1]>=8));
   const apply=()=>{d.board=b;d.btb=wide;
   const ng=blankGrid(w,h);for(const k in g.cells){const [x,y]=k.split(',').map(Number);if(x<w&&y<h)ng.cells[k]=g.cells[k]}for(const k in g.edges){const [sd,i]=k.split(':');if(+i<((sd==='top'||sd==='bottom')?w:h))ng.edges[k]=g.edges[k]}
-  d.grid=ng;upd(true)};
+  if(g.bg)ng.bg=g.bg;d.grid=ng;upd(true)};
   if(lost){e.target.checked=true;confirmDlg('Switch back to 8x8? Everything on the right-hand mat will be removed (Respawn markers on the right edge stay on the right edge).',()=>apply())}else apply()};
+ const bgc=$('#f-bg');if(bgc)bgc.onchange=e=>{if(e.target.checked)g.bg='grass';else delete g.bg;delete g.bgRot;delete g.mats;upd(true)};
  const im=$('#f-img');if(im)im.onchange=e=>{d.useImg=e.target.checked;upd(true)};
  const cap=$('#f-cap');if(cap)cap.oninput=e=>{d.mapCaption=e.target.value;upd()};
  on('[data-tool]','onclick',function(){S.tool=this.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b===this));const mp=$('#mcPick');if(mp)mp.style.display=S.tool==='mc'?'':'none'});
@@ -512,7 +517,7 @@ function bindBuilder(){const d=S.draft,g=d.grid;
  const tc=$('#tcol');if(tc)tc.onchange=e=>S.tokCol=e.target.value;
  const zl=$('#zlab');if(zl)zl.oninput=e=>S.zoneLabel=e.target.value;
  const tt=$('#ttxt');if(tt)tt.oninput=e=>S.tokText=e.target.value;
- const gc=$('#gClear');if(gc)gc.onclick=()=>confirmDlg('Clear the whole map?',()=>{d.grid=blankGrid(g.w,g.h);upd(true)});
+ const gc=$('#gClear');if(gc)gc.onclick=()=>confirmDlg('Clear the whole map?',()=>{d.grid=blankGrid(g.w,g.h);if(g.bg)d.grid.bg=g.bg;upd(true)});
  const gb=$('#gbox');
  if(gb){let painting=false;
   const apply=(el,first)=>{if(!el||!el.dataset)return;const t=S.tool;
