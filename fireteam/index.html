@@ -256,7 +256,9 @@ tr.extra td{color:var(--acc)}
 .lb .lbn[hidden]{display:none}
 .lb .lbadd{flex:none;margin-top:12px;cursor:pointer}
 .lb.hasadd{flex-direction:column}
-.lb.hasuse{flex-direction:column}.lb.hasuse img{max-height:calc(100% - 120px)}
+.lb.hasuse{flex-direction:column}
+.lb.haskw{flex-direction:column;justify-content:flex-start;overflow-y:auto}.lb.haskw img{max-height:62vh;flex:none}.lb.haskw::before{content:"";flex:1 0 0;max-height:12vh}
+.lb .lbkw{flex:none;margin-top:10px;max-width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:#1b2117f2;border:1px solid #3c4a33;cursor:default;display:flex;flex-direction:column;gap:6px}.lb .lbkws{display:flex;flex-wrap:wrap;gap:6px}.lb .lbkw .lbkr{background:#141a12}.lb.hasuse img{max-height:calc(100% - 120px)}
 .lb .lbuse{flex:none;margin-top:10px;max-width:100%;cursor:default;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .lb .lbup{padding:12px 18px;border-radius:10px;background:#1b2117f2;border:1px solid #3c4a33;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .lb .lbbtns{flex:none;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.lb .lbfull{flex:none}
@@ -454,7 +456,7 @@ footer summary{cursor:pointer;display:inline-block;padding:4px 0;font-size:13px}
 
 <div class="panel pop" id="pop" role="dialog" aria-live="polite"><button aria-label="Close" id="popX">×</button><h4></h4><p></p></div>
 <div id="tv" role="dialog" aria-label="Play mode: card images and trackers for play"><div class="tvbar"><div class="tvt"><span class="turn" id="tvTurnN"></span><span class="turn rsT" id="tvRsN" title="Respawns this game, whole fireteam"></span><button class="nxt" id="tvTurn2" type="button" title="Start the next turn (tap twice)">Next turn</button><b id="tvName"></b><span id="tvMeta"></span><button class="fsx" id="tvFsX" type="button" title="Leave full screen and show the menu again">Exit full screen</button></div><div class="tvb"><span>Card size</span><button data-tvs="s">S</button><button data-tvs="m">M</button><button data-tvs="l">L</button><button id="tvTurn">New turn</button><button id="tvReset">New game</button><button id="tvTeam" title="Your team colour: sets the VIP token; your units carry the other team's Flag">Team: Blue</button><button id="tvOne" aria-pressed="false" title="Show one unit at a time, with quick-select buttons">One unit</button><button id="tvFs">Full screen</button><button id="tvClose">Close</button></div></div><div id="tvOpts"></div><div id="rp" role="dialog" aria-label="Rules" hidden><div class="pkin" id="rpIn"></div></div><div id="pk" role="dialog" aria-label="Pick up or drop gear" hidden><div class="pkin" id="pkIn"></div></div><div id="tvNav"></div><div id="tvGrid"></div></div>
-<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div><button class="btn pri lbadd" id="lbAddB" type="button" hidden>+ Add to fireteam</button><div id="lbMsg" class="lbmsg" hidden role="status"></div><div id="lbUse" class="lbuse" hidden></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="Card image"><img alt=""><div id="lbN" class="lbn" hidden></div><button class="btn pri lbadd" id="lbAddB" type="button" hidden>+ Add to fireteam</button><div id="lbMsg" class="lbmsg" hidden role="status"></div><div id="lbUse" class="lbuse" hidden></div><div id="lbKw" class="lbkw" hidden></div></div>
 <div id="pv" role="dialog" aria-label="Printer friendly list"><div class="pvbar"><button id="pvPrint">Print</button><button id="pvCopy">Copy text</button><button id="pvClose">Close</button><span id="pvHint"></span></div><div id="pvDoc"></div></div>
 <div class="dlg" id="shp" role="dialog" aria-label="Share this fireteam" hidden><div class="pkin" id="shpIn"></div></div>
 <div class="dlg" id="pgc" role="dialog" aria-label="List check before the game" hidden><div class="pkin" id="pgcIn"></div></div>
@@ -3083,7 +3085,20 @@ function lbUseShow(uid,keys,full,qk){const el=$('#lbUse');const hasF=full!=null&
 $('#lbUse').addEventListener('click',e=>{e.stopPropagation();const kc=e.target.closest('[data-lbkw]');if(kc){const k=kc.dataset.lbkw,base=k.replace(/\(.*?\)/,'').trim(),K=Object.keys(D.keywords),key=K.find(x=>x.toLowerCase()===base.toLowerCase())||K.find(x=>x.toLowerCase().startsWith(base.toLowerCase()));const box=$('#lbUse .lbkr'),same=!box.hidden&&box.dataset.k===k;box.dataset.k=k;box.hidden=same;box.innerHTML=`<b>${esc(k)}</b> ${esc(key?D.keywords[key]:'No rules text for this keyword in the keywords file.')}`;$('#lbUse').querySelectorAll('[data-lbkw]').forEach(b=>b.setAttribute('aria-pressed',String(!same&&b===kc)));return}const qb=e.target.closest('[data-lbqs]');if(qb&&lbU){const uid=lbU.uid,k=qb.dataset.lbqs;lbClose();lbUseShow(null,[]);qsOpen(uid,k);return}const fl=e.target.closest('[data-lbfull]');if(fl){const j=+fl.dataset.lbfull;lbClose();lbUseShow(null,[]);tvOv=false;tvIdx=Math.max(0,Math.min(S.units.length-1,j));renderTV();requestAnimationFrame(mobScroll);return}const b=e.target.closest('[data-lbu]');if(!b)return;const[uid,k,j]=b.dataset.lbu.split('|');const st=game[uid]=game[uid]||{};
  if(FREE(k)){const ms=mset(st,k);ms.has(+j)?ms.delete(+j):ms.add(+j);st[k]=[...ms].sort((a,b_)=>a-b_)}else{const v=st[k]||0;st[k]=(+j<v)?+j:+j+1}
  store.set(GAME,game);renderTV();if(lbU)lbUseShow(lbU.uid,lbU.keys,lbU.full,lbU.qk)});
-function lbNav(){const n=$('#lbN'),ab=$('#lbAddB'),id=lbId(),touch=matchMedia('(hover:none)').matches;
+// "Keywords on this card" under any zoomed card (Josh): chips that show the keyword's full text
+function kwRule(k){const base=k.replace(/\(.*?\)/,'').trim().toLowerCase(),K=Object.keys(D.keywords||{}),key=K.find(x=>x.toLowerCase()===base)||K.find(x=>x.toLowerCase().replace(/\(.*?\)/,'').trim()===base)||K.find(x=>x.toLowerCase().startsWith(base));return key?D.keywords[key]:''}
+function cardKws(src){if(!src)return [];const out=[],add=a=>(a||[]).forEach(k=>{k=String(k).trim();if(k&&!out.includes(k))out.push(k)}),spl=v=>Array.isArray(v)?v:String(v||'').split(',');
+ for(const f of D.factions)for(const u of f.units)if(u.card===src){add(u.keywords);(u.weapons||[]).forEach(w=>add(w.keywords));if(u.ccUpgrade)add(u.ccUpgrade.keywords);return out}
+ const w=D.weapons.find(x=>x.card===src);if(w){w.profiles.forEach(p_=>add(p_.keywords));return out}
+ const g=D.grenades.find(x=>x.card===src);if(g){add(g.keywords);return out}
+ const o=(D.objectives||[]).find(x=>x.card===src||(x.cards&&Object.values(x.cards).includes(src)));if(o&&o.profile){add(spl(o.profile.keywords));return out}
+ return out}
+function lbKwShow(){const el=$('#lbKw'),src=$('#lb img').getAttribute('src'),ks=cardKws(src).filter(k=>kwRule(k));
+ if(!ks.length){el.hidden=true;el.innerHTML='';$('#lb').classList.remove('haskw');return}
+ el.innerHTML=`<div class="lbuh">Keywords on this card</div><div class="lbkws">${ks.map(k=>`<button type="button" class="lbkc" data-kwc="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('')}</div><div class="lbkr" hidden></div>`;el.hidden=false;$('#lb').classList.add('haskw');
+ const im=$('#lb img'),fit=()=>{const w=im.getBoundingClientRect().width;if(w)el.style.width=w+'px'};el.style.width='';fit();im.addEventListener('load',fit,{once:true})}
+$('#lbKw').addEventListener('click',e=>{e.stopPropagation();const c=e.target.closest('[data-kwc]');if(!c)return;const k=c.dataset.kwc,box=$('#lbKw .lbkr'),same=!box.hidden&&box.dataset.k===k;box.dataset.k=k;box.hidden=same;box.innerHTML=`<b>${esc(k)}</b> ${esc(kwRule(k))}`;$('#lbKw').querySelectorAll('[data-kwc]').forEach(b=>b.setAttribute('aria-pressed',String(!same&&b===c)))});
+function lbNav(){lbKwShow();const n=$('#lbN'),ab=$('#lbAddB'),id=lbId(),touch=matchMedia('(hover:none)').matches;
  ab.hidden=!id||touch;$('#lb').classList.toggle('hasadd',!ab.hidden);if(id){const b=$('#paneU').querySelector(`[data-add="${CSS.escape(id)}"]`),u=unitDef(id);ab.disabled=!b||b.disabled;ab.textContent=ab.disabled?(u&&u.tier==='Legend'?'Already in fireteam':'Limit reached'):'+ Add to fireteam'}
  const parts=[];if(lbList.length)parts.push(`${lbAt+1} / ${lbList.length}`,touch?'swipe up or down':'scroll or use the arrow keys');if(id&&touch)parts.push('swipe right to add');
  n.hidden=!parts.length;n.textContent=parts.join(' · ')}
