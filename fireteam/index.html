@@ -172,6 +172,10 @@ section>h2 span{font-family:Saira;font-size:14px;font-weight:500;color:var(--mut
 .unit{padding:14px;margin-bottom:12px}
 .unit header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .unit h3{font-size:24px;font-weight:700}
+.utg{color:#d9a441;font-weight:600}
+.utagl{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted,#9fb6c9)}
+.utag{width:11em;padding:3px 6px;font:inherit;font-size:14px}
+#tvNav .qs .q .qtg{font-style:normal;color:#d9a441;font-weight:700}
 .unit .sub{color:var(--mute);font-size:14px}
 .asgd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .ach{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px}.ach small{color:var(--mute)}
@@ -2885,7 +2889,7 @@ function renderTeam0(){
   if(m.cc&&u.ccUpgrade)rows+=profRows(u.ccUpgrade.name,[u.ccUpgrade],'extra');
   if(aW(m)&&W(aW(m)))rows+=profRows(W(aW(m)).name,W(aW(m)).profiles,'extra');
   m.grenades.forEach(g=>{const x=G(g);if(x)rows+=profRows(x.name,[x],'extra')});
-  return `<article class="panel unit" data-ui="${i}"><header><div><h3>${esc(u.name)}</h3><div class="sub">${esc(u.cardType)} · base ${u.pts} pts</div></div><div style="text-align:right"><div class="cost">${unitCost(m)-gCost(m)} pts${kitCost(m)?`<span class="kit"> +${kitCost(m)} pts</span>`:''}</div>${kitCost(m)?`<div class="sub">${unitCost(m)-gCost(m)+kitCost(m)} pts with grenades and assigned equipment</div>`:''}<div class="uact"><button data-mv="${i}:-1" ${i===0?'disabled':''} aria-label="Move ${esc(u.name)} up" title="Move up">\u2191</button><button data-mv="${i}:1" ${i===S.units.length-1?'disabled':''} aria-label="Move ${esc(u.name)} down" title="Move down">\u2193</button>${atLimit(u)?'':`<button data-dup="${i}">Copy</button>`}<button data-rm="${i}">Remove</button></div></div></header>
+  return `<article class="panel unit" data-ui="${i}"><header><div><h3>${esc(u.name)}${TGH(m)}</h3><div class="sub">${esc(u.cardType)} · base ${u.pts} pts</div><label class="utagl">Identifier <input class="utag" data-tag="${i}" value="${esc(TAG(m))}" maxlength="20" placeholder="e.g. Red, Blue, A or 1" autocomplete="off"></label></div><div style="text-align:right"><div class="cost">${unitCost(m)-gCost(m)} pts${kitCost(m)?`<span class="kit"> +${kitCost(m)} pts</span>`:''}</div>${kitCost(m)?`<div class="sub">${unitCost(m)-gCost(m)+kitCost(m)} pts with grenades and assigned equipment</div>`:''}<div class="uact"><button data-mv="${i}:-1" ${i===0?'disabled':''} aria-label="Move ${esc(u.name)} up" title="Move up">\u2191</button><button data-mv="${i}:1" ${i===S.units.length-1?'disabled':''} aria-label="Move ${esc(u.name)} down" title="Move down">\u2193</button>${atLimit(u)?'':`<button data-dup="${i}">Copy</button>`}<button data-rm="${i}">Remove</button></div></div></header>
   ${tray(u,m,i)}
   <div class="ucard" style="grid-template-columns:minmax(0,1fr)"><div>
   <div class="stats">${[['RA','Ranged'],['FI','Fight'],['SV','Survive'],['SP','Speed'],['AR','Armour'],['HP','Health']].map(([k,l])=>`<div title="${l}"><b>${esc(st[k])}</b><span>${k}</span></div>`).join('')}</div>
@@ -2912,7 +2916,7 @@ function renderArmory(){const cap=itemCap();
  if(atab==='i'){const l=D.items.filter(i=>!qq||(i.name+' '+i.type).toLowerCase().includes(qq));
   $('#alist').innerHTML=l.length?l.map(i=>{const c=itemCount(i.id),full=c>=cap;return `<div class="urow">${thumb(i.card,i.name)}<div><b>${esc(i.name)}</b><small>${esc(i.type||'')}${c?` · ${c}/${cap} bought`:''}</small></div><span class="p">${i.pts}</span><button class="add" data-buy="i:${esc(i.id)}" ${full?'disabled':''} aria-label="Buy ${esc(i.name)}">+</button></div>`}).join(''):'<div class="empty">No items match.</div>';return}
  if(!n){$('#alist').innerHTML='<div class="empty">Nothing bought yet. Buy weapons and items from the other tabs, then assign them to units here before each game.</div>';return}
- const label=(m,k)=>{const u=unitDef(m.unit);return `${k+1}. ${u?u.name+' ('+u.defaultWeapon+')':m.unit}`};
+ const label=(m,k)=>{const u=unitDef(m.unit);return `${k+1}. ${u?TN(m,u)+' ('+u.defaultWeapon+')':m.unit}`};
  $('#alist').innerHTML=S.armory.map((a,ix)=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return '';
   const opt=S.units.map((m,k)=>{let why='';
    if(m.uid!==a.to){if(HULK(m))why='Hulking';else if(a.k==='w'&&aW(m))why='has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='2 items';}}
@@ -2999,7 +3003,7 @@ function printDoc(){const f=fac(),t=totals();
   const w=aW(m)&&W(aW(m));if(w)w.profiles.forEach(p=>wl+=wblk(w.name,p));
   m.grenades.map(G).filter(Boolean).forEach(g=>wl+=wblk(g.name,g,'grenade'));
   const its=aI(m).map(I).filter(Boolean);
-  h+=`<div class="u"><div class="uh"><span>${esc(u.name)} (${esc(u.defaultWeapon)})</span><span class="pts">${unitCost(m)-gCost(m)} pts${kitCost(m)?` +${kitCost(m)} pts`:''}</span></div>
+  h+=`<div class="u"><div class="uh"><span>${esc(TN(m,u))} (${esc(u.defaultWeapon)})</span><span class="pts">${unitCost(m)-gCost(m)} pts${kitCost(m)?` +${kitCost(m)} pts`:''}</span></div>
   <div class="kw">Keywords: ${esc(kws(u.keywords))}</div>
   ${its.length?`<div class="chips">${its.map(i=>`<span>Utility Item: ${esc(i.name)}</span>`).join('')}</div>`:''}
   <hr><table><thead><tr><th>Shoot</th><th>Fight</th><th>Survive</th><th>Speed</th><th>Shields</th><th>Armor</th><th>Health</th></tr></thead>
@@ -3007,7 +3011,7 @@ function printDoc(){const f=fac(),t=totals();
   <div class="bl"><b>Base Loadout:</b> ${esc(names.join(', '))}</div>${wl}
   ${its.map(i=>`<div class="wb it"><b>${esc(i.name)}</b> — ${esc(i.type)}<div>${safe(i.rules)}</div></div>`).join('')}</div>`});
  h+='</div>';
- const who=a=>{const n=S.units.findIndex(m=>m.uid===a.to);const u=n>=0&&unitDef(S.units[n].unit);return u?`${n+1}. ${u.name} (${u.defaultWeapon})`:'Unassigned'};
+ const who=a=>{const n=S.units.findIndex(m=>m.uid===a.to);const u=n>=0&&unitDef(S.units[n].unit);return u?`${n+1}. ${TN(S.units[n],u)} (${u.defaultWeapon})`:'Unassigned'};
  if(S.armory.length)h+=`<div class="box"><h2>Armory (assign before each game)</h2>`+S.armory.map(a=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return '';const un=who(a)==='Unassigned';
   const st=!un?'':a.k==='w'?x.profiles.map(p=>wblk(x.name,p)).join(''):`<div class="wb it"><b>${esc(x.name)}</b> — ${esc(x.type||'')}<div>${safe(x.rules||'')}</div></div>`;
   return `<div class="o"><div class="uh"><span>${esc(x.name)} <i class="m">– ${a.k==='w'?'weapon':'item'} · ${esc(who(a))}</i></span><span class="pts">${x.pts} pts</span></div>${st}</div>`}).join('')+'</div>';
@@ -3019,8 +3023,8 @@ function listText(){const f=fac(),t=totals();const L=[`${S.name||'Unnamed firete
  S.units.forEach(m=>{const u=unitDef(m.unit);if(!u)return;const extra=[];
   if(m.cc&&u.ccUpgrade)extra.push(u.ccUpgrade.name);if(aW(m))extra.push(W(aW(m))?.name);
   m.grenades.filter(Boolean).forEach(g=>extra.push(G(g)?.name));aI(m).filter(Boolean).forEach(x=>extra.push(I(x)?.name));
-  L.push(`${u.name} [${u.defaultWeapon}] – ${unitCost(m)} pts`+(extra.length?`\n   + ${extra.join(', ')}`:''))});
- if(S.armory.length){L.push('','Armory (assign before each game)');S.armory.forEach(a=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return;const n=S.units.findIndex(m=>m.uid===a.to);const u=n>=0&&unitDef(S.units[n].unit);L.push(`- ${x.name} (${x.pts}) – ${u?`${n+1}. ${u.name}`:'unassigned'}`)})}
+  L.push(`${TN(m,u)} [${u.defaultWeapon}] – ${unitCost(m)} pts`+(extra.length?`\n   + ${extra.join(', ')}`:''))});
+ if(S.armory.length){L.push('','Armory (assign before each game)');S.armory.forEach(a=>{const x=a.k==='w'?W(a.id):I(a.id);if(!x)return;const n=S.units.findIndex(m=>m.uid===a.to);const u=n>=0&&unitDef(S.units[n].unit);L.push(`- ${x.name} (${x.pts}) – ${u?`${n+1}. ${TN(S.units[n],u)}`:'unassigned'}`)})}
  const sec=(h,arr,src)=>{if(arr.length){L.push('',h);arr.forEach(id=>{const o=src.find(x=>x.id===id);if(o)L.push(`- ${o.name} (${o.pts})`)})}};
  sec('Special Orders',S.orders,f.specialOrders);sec('Command Upgrades',S.command,f.commandUpgrades);sec('Fireteam Upgrades',S.upgrades,f.fireteamUpgrades);
  return L.join('\n')}
@@ -3087,7 +3091,7 @@ $('#team').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.mv){const[i,d]=b.dataset.mv.split(':').map(Number);const j=i+d;if(j<0||j>=S.units.length)return;selCard=null;
   prefs.hidden=prefs.hidden.map(x=>x===i?j:x===j?i:x);store.set(PREF,prefs);
   commit(()=>{const t=S.units[i];S.units[i]=S.units[j];S.units[j]=t});requestAnimationFrame(()=>{const el=document.querySelector(`[data-ui="${j}"] [data-mv="${j}:${d}"]`)||document.querySelector(`[data-ui="${j}"] [data-mv]`);if(el){el.focus();el.scrollIntoView({block:'nearest'})}});return}
- if(b.dataset.dup){const i=+b.dataset.dup;if(atLimit(unitDef(S.units[i].unit)))return;commit(()=>{const c=JSON.parse(JSON.stringify(S.units[i]));c.uid=newUid();delete c.lay;S.units.splice(i+1,0,c)},'Copied unit. Armory kit is not copied.')}});
+ if(b.dataset.dup){const i=+b.dataset.dup;if(atLimit(unitDef(S.units[i].unit)))return;commit(()=>{const c=JSON.parse(JSON.stringify(S.units[i]));c.uid=newUid();delete c.lay;delete c.tag;S.units.splice(i+1,0,c)},'Copied unit. Armory kit is not copied. Give each copy an identifier to tell them apart.')}});
 // drag handling for tray cards
 let drag=null;
 $('#team').addEventListener('pointerdown',e=>{const c=e.target.closest('[data-tc]');if(!c||e.button>0)return;
@@ -3108,7 +3112,7 @@ function endDrag(e){if(!drag)return;const d=drag;drag=null;d.c.classList.remove(
  commit(()=>{m.lay=Object.assign({},m.lay||{});trayCards(u,m).forEach(([k])=>{if(!m.lay[k])m.lay[k]=[...defPos(k,m)]});m.lay[d.k]=[+(d.nl/ppi).toFixed(2),+(d.nt/ppi).toFixed(2),z]})}
 $('#team').addEventListener('pointerup',endDrag);$('#team').addEventListener('pointercancel',endDrag);
 
-$('#team').addEventListener('change',e=>{const d=e.target.dataset;
+$('#team').addEventListener('change',e=>{const d=e.target.dataset;if(d.tag!==undefined){const v=e.target.value.trim().slice(0,20),m=S.units[+d.tag];if(m&&v!==TAG(m))commit(()=>{if(v)m.tag=v;else delete m.tag});return}
  if(d.cc){commit(()=>S.units[+d.cc].cc=e.target.checked)}
  if(d.g){const[i,k]=d.g.split('_').map(Number);commit(()=>{const m=S.units[i];const a=[m.grenades[0]||null,m.grenades[1]||null];a[k]=e.target.value||null;const c=a.filter(Boolean);m.grenades=[c[0]||null,c[1]||null]})}
  });
@@ -3162,7 +3166,7 @@ function renderPK(){const m=S.units.find(x=>x.uid===pkU);if(!m){$('#pk').hidden=
  kit.g.forEach((g,k)=>{if(g&&G(g))car+=row('Grenade',G(g),'g'+k,kit.f['g'+k])});kit.i.forEach((g,k)=>{if(g&&I(g))car+=row('Item',I(g),'i'+k,kit.f['i'+k])});
  const ob=kit.o&&OB(kit.o);if(ob)car+=`<div class="pkr"><span>Objective: <b>${esc(ob.name)}</b><small style="color:#d9a441">${ob.slot?'uses the '+ob.slot+' slot':'objective'}</small></span><button data-dropobj>Drop</button></div>`;
  const isV=!!(game[m.uid]||{}).vip;car+=`<div class="pkr"><span>VIP marker${isV?' <small style="color:#d9a441">this unit is the VIP (+2 Health)</small>':''}</span><button data-vip>${isV?'Remove VIP':'Make VIP'}</button></div>`;
- let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">${esc(u.name)}</h3><button class="pri" data-pkclose>Done</button></div><div class="sub">Gear found in battle is free. Carry limit: 1 extra weapon, 2 grenades, 2 items. Respawn resets to the bought loadout.</div><h4>Carrying</h4>${car||'<div class="sub">Nothing extra.</div>'}`;
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">${esc(TN(m,u))}</h3><button class="pri" data-pkclose>Done</button></div><div class="sub">Gear found in battle is free. Carry limit: 1 extra weapon, 2 grenades, 2 items. Respawn resets to the bought loadout.</div><h4>Carrying</h4>${car||'<div class="sub">Nothing extra.</div>'}`;
  if(pkPend){const[cat,id]=pkPend;const x=cat==='o'?OB(id):cat==='w'?W(id):cat==='g'?G(id):I(id);const slots=cat==='o'?['i0','i1']:cat==='w'?['weapon']:cat==='g'?['g0','g1']:['i0','i1'];
   const nm=sl=>{const v=sl==='weapon'?kit.w:sl[0]==='g'?kit.g[+sl[1]]:kit.i[+sl[1]];const o=sl==='weapon'?W(v):sl[0]==='g'?G(v):I(v);return o?o.name:''};
   h+=`<div class="pkwarn">No free ${cat==='w'?'weapon slot':cat==='g'?'grenade slot':'item slot'} for <b>${esc(x.name)}</b>. Drop one to pick it up${cat==='w'?' (a dropped weapon is gone until respawn)':''}:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${slots.map(sl=>`<button class="pri" data-swap="${sl}">Drop ${esc(nm(sl))}</button>`).join('')}<button data-swap="">Cancel</button></div></div>`}
@@ -3180,7 +3184,7 @@ function pkPut(m,cat,id,slot){const kit=JSON.parse(JSON.stringify(kitOf(m)));kit
  if(id)kit.f[slot]=true;else delete kit.f[slot];kitSet(m,kit)}
 $('#rp').addEventListener('click',e=>{if(e.target===$('#rp')||e.target.closest('[data-rpclose]'))$('#rp').hidden=true;
  const b=e.target.closest('[data-uato]');if(b&&!b.disabled){const[ix,uid]=b.dataset.uato.split('|');const a=S.armory[+ix];const m=S.units.find(x=>x.uid===uid);if(!a||!m)return;if(HULK(m))return toast('Hulking models cannot be given weapons or items.',false);
-  const x=a.k==='w'?W(a.id):I(a.id),u=unitDef(m.unit);commit(()=>{a.to=uid},`${x.name} assigned to ${u?u.name:'unit'}.`);
+  const x=a.k==='w'?W(a.id):I(a.id),u=unitDef(m.unit);commit(()=>{a.to=uid},`${x.name} assigned to ${TN(m,u)}.`);
   const g=game[uid];if(g&&g.kit){const kit=g.kit;if(a.k==='w'){if(!kit.w)kit.w=a.id}else if(!kit.i.includes(a.id)){const j=kit.i.findIndex(v=>!v);if(j>=0)kit.i[j]=a.id}store.set(GAME,game)}
   $('#rp').hidden=true;renderTV()}});
 $('#pk').addEventListener('click',e=>{const m=S.units.find(x=>x.uid===pkU);if(!m)return;
@@ -3203,10 +3207,12 @@ const SHARE_BASE=location.origin+location.pathname;const B32='abcdefghijklmnopqr
 function b32e(u8){let o='',b=0,v=0;for(const x of u8){v=(v<<8)|x;b+=8;while(b>=5){o+=B32[(v>>>(b-5))&31];b-=5}}if(b)o+=B32[(v<<(5-b))&31];return o}
 function b32d(s_){const o=[];let b=0,v=0;for(const ch of s_){const i=B32.indexOf(ch);if(i<0)throw new Error('bad code');v=(v<<5)|i;b+=5;if(b>=8){o.push((v>>>(b-8))&255);b-=8}}return new Uint8Array(o)}
 async function zip_(u8,dir){const cs=dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
-function packList(){const ix=new Map(S.units.map((m,i)=>[m.uid,i]));return [1,S.faction,S.name||'',S.limit,S.btb?1:0,S.units.map(m=>[m.unit,m.cc?1:0,m.grenades[0]||0,m.grenades[1]||0]),S.orders,S.command,S.upgrades,S.armory.map(a=>[a.k,a.id,ix.has(a.to)?ix.get(a.to):-1])]}
+// player's own identifier for a unit, e.g. Red/Blue or A/B (Josh)
+const TAG=m=>m&&m.tag?String(m.tag):'';const TN=(m,u)=>(u?u.name:(m&&m.unit)||'Unit')+(TAG(m)?' ('+TAG(m)+')':'');const TGH=m=>TAG(m)?` <span class="utg">(${esc(TAG(m))})</span>`:'';
+function packList(){const ix=new Map(S.units.map((m,i)=>[m.uid,i]));return [1,S.faction,S.name||'',S.limit,S.btb?1:0,S.units.map(m=>[m.unit,m.cc?1:0,m.grenades[0]||0,m.grenades[1]||0,TAG(m)]),S.orders,S.command,S.upgrades,S.armory.map(a=>[a.k,a.id,ix.has(a.to)?ix.get(a.to):-1])]}
 function unpackList(a){if(!Array.isArray(a)||a[0]!==1)throw new Error('unknown version');const st=s_=>typeof s_==='string'?s_:'';const ar=x=>Array.isArray(x)?x:[];
  const x=blank(st(a[1]));x.name=st(a[2]).slice(0,80);x.limit=+a[3]||x.limit;x.btb=!!a[4];
- x.units=ar(a[5]).map(u=>({uid:newUid(),unit:st(u[0]),cc:!!u[1],grenades:[st(u[2])||null,st(u[3])||null]}));
+ x.units=ar(a[5]).map(u=>{const r={uid:newUid(),unit:st(u[0]),cc:!!u[1],grenades:[st(u[2])||null,st(u[3])||null]};const t=st(u[4]).trim().slice(0,20);if(t)r.tag=t;return r});
  x.orders=ar(a[6]).map(st).filter(Boolean);x.command=ar(a[7]).map(st).filter(Boolean);x.upgrades=ar(a[8]).map(st).filter(Boolean);
  x.armory=ar(a[9]).map(r=>({k:r[0]==='i'?'i':'w',id:st(r[1]),to:x.units[+r[2]]?x.units[+r[2]].uid:null})).filter(r=>r.id);return x}
 async function shareCode(){return 'fp-'+b32e(await zip_(new TextEncoder().encode(JSON.stringify(packList())),true))}
@@ -3283,9 +3289,9 @@ else if(k==='hp'||k==='vh'){const hn=parseInt(u.stats.HP)||0,N=hn+(st.vip?2:0),c
    if(rA>=0)pts.push(`<div class="ccon" aria-hidden="true" data-box="${(ux+0.28).toFixed(3)},${(cyf(rA)-0.04).toFixed(3)},0.08,0.08" style="z-index:${zz}"></div>`)}
   if(has('unit')){const[ux,uy]=SLOT.unit;const on=!!st.act;pts.push(`<button class="tb por" data-box="${(ux+0.21).toFixed(3)},${(uy+0.7).toFixed(3)},1.66,1.3" style="z-index:${(ZC.unit||100)+4}" data-act="${esc(m.uid)}" aria-pressed="${on}" title="Mark as activated this turn" aria-label="${esc(u.name)} ${on?'activated this turn':'not activated yet'}"></button>`)}
   const body=cs.length?`<div class="tray" data-h="${H.toFixed(3)}" data-w="${Wd.toFixed(3)}" data-ppi="${mob?Math.max(30,Math.min(170,Math.floor(Math.min((innerWidth-32)/Math.max(Wd,refW),one?(innerHeight-260)/Math.max(H,3.6):1e9)*{s:.6,m:.8,l:1}[sz]))):ppi}">${cs.map(([k,ty,src,name])=>{const p=SLOT[k];return `<button class="c${kit.f&&kit.f[k]?' fld':''}" data-k="${k}" data-uid="${esc(m.uid)}" data-card="${esc(src)}" title="${esc(name)}" aria-label="${esc(name)} card, tap for full size${k==='unit'?'':', press and hold to swap or discard'}" data-box="${p[0].toFixed(3)},${p[1].toFixed(3)},${SZ[ty][0]},${SZ[ty][1]}" style="z-index:${ZC[k]}"><img src="${esc(src)}" alt="" draggable="false"></button>`}).join('')}${pts.join('')}</div>`:`<div class="tvnone">No card image for this unit.</div>`;
-  return `<div class="tvu"><h3><span class="tn">${i+1}. ${esc(u.name)}</span><button class="rsp" data-pk="${esc(m.uid)}" title="Pick up or drop weapons, grenades and items found in battle">Pick up / drop</button><button class="rsp" data-respawn="${esc(m.uid)}" title="Restore health and shields and reset one-use kit">Respawn${st.rs?` <b class=\"rsn\">\u00d7${st.rs}</b>`:''}</button><button class="rsp dmg sh" data-dmg="${esc(m.uid)}|sh" title="Mark one shield lost (tap a box to undo)">\u22121 Shield</button><button class="rsp dmg hp" data-dmg="${esc(m.uid)}|hp" title="Mark one health lost (tap a box to undo)">\u22121 Health</button><span>${unitCost(m)+kitCost(m)-gCost(m)} pts</span></h3>${body}${left.length?trkHtml(u,m,left):''}</div>`}).join('')||'<div class="tvnone">No units in the fireteam yet.</div>';
+  return `<div class="tvu"><h3><span class="tn">${i+1}. ${esc(u.name)}${TGH(m)}</span><button class="rsp" data-pk="${esc(m.uid)}" title="Pick up or drop weapons, grenades and items found in battle">Pick up / drop</button><button class="rsp" data-respawn="${esc(m.uid)}" title="Restore health and shields and reset one-use kit">Respawn${st.rs?` <b class=\"rsn\">\u00d7${st.rs}</b>`:''}</button><button class="rsp dmg sh" data-dmg="${esc(m.uid)}|sh" title="Mark one shield lost (tap a box to undo)">\u22121 Shield</button><button class="rsp dmg hp" data-dmg="${esc(m.uid)}|hp" title="Mark one health lost (tap a box to undo)">\u22121 Health</button><span>${unitCost(m)+kitCost(m)-gCost(m)} pts</span></h3>${body}${left.length?trkHtml(u,m,left):''}</div>`}).join('')||'<div class="tvnone">No units in the fireteam yet.</div>';
  if(!mob)tvOv=false;if(mob&&tvOv&&S.units.length)$('#tvGrid').innerHTML=ovHtml();
- if(mob&&S.units.length){const n=S.units.length,u=unitDef(S.units[tvIdx].unit);$('#tvNav').innerHTML=`<button data-tvgo="-1" aria-label="Previous unit" ${tvIdx?'':'disabled'}>\u2039</button><div class="nm">${tvOv?`Overview \u00b7 ${n} units`:`${tvIdx+1} / ${n} \u00b7 ${esc(u?u.name:'')}`}</div><button data-tvgo="1" aria-label="Next unit" ${tvIdx<n-1?'':'disabled'}>\u203a</button><div class="qs" role="tablist" aria-label="Jump to unit"><button class="q ovb${tvOv?' on':''}" data-tvov aria-pressed="${tvOv}"><i>\u2630</i><span>Overview</span></button>${S.units.map((m,j)=>{const x=unitDef(m.unit),a_=!!(game[m.uid]||{}).act;return `<button role="tab" class="q${!tvOv&&j===tvIdx?' on':''}${a_?' act':''}" data-tvjump="${j}" aria-selected="${j===tvIdx}" aria-label="${j+1}. ${esc(x?x.name:'Unit')}${a_?', activated this turn':''}"><i>${j+1}</i><span>${esc(x?x.name.split(/ - |-[A-Z]?\d/)[0]:'Unit')}</span>${a_?'<b class="ck" aria-hidden="true">\u2713</b>':''}</button>`}).join('')}</div>`;setTimeout(()=>{const c=$('#tvNav .q.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'})},0)}else $('#tvNav').innerHTML='';
+ if(mob&&S.units.length){const n=S.units.length,u=unitDef(S.units[tvIdx].unit);$('#tvNav').innerHTML=`<button data-tvgo="-1" aria-label="Previous unit" ${tvIdx?'':'disabled'}>\u2039</button><div class="nm">${tvOv?`Overview \u00b7 ${n} units`:`${tvIdx+1} / ${n} \u00b7 ${esc(u?TN(S.units[tvIdx],u):'')}`}</div><button data-tvgo="1" aria-label="Next unit" ${tvIdx<n-1?'':'disabled'}>\u203a</button><div class="qs" role="tablist" aria-label="Jump to unit"><button class="q ovb${tvOv?' on':''}" data-tvov aria-pressed="${tvOv}"><i>\u2630</i><span>Overview</span></button>${S.units.map((m,j)=>{const x=unitDef(m.unit),a_=!!(game[m.uid]||{}).act;return `<button role="tab" class="q${!tvOv&&j===tvIdx?' on':''}${a_?' act':''}" data-tvjump="${j}" aria-selected="${j===tvIdx}" aria-label="${j+1}. ${esc(TN(m,x))}${a_?', activated this turn':''}"><i>${j+1}</i><span>${esc(x?x.name.split(/ - |-[A-Z]?\d/)[0]:'Unit')}${TAG(m)?` <em class="qtg">${esc(TAG(m))}</em>`:''}</span>${a_?'<b class="ck" aria-hidden="true">\u2713</b>':''}</button>`}).join('')}</div>`;setTimeout(()=>{const c=$('#tvNav .q.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'})},0)}else $('#tvNav').innerHTML='';
  layoutTrays()}
 let tvOv=false;
 // -1 Shield / -1 Health: Overshield first, then shields; VIP health first, then health (marks Hardlight used like a tap on a health box)
@@ -3306,7 +3312,7 @@ function ovHtml(){return `<div class="ov">${S.units.map((m,i)=>{const u=unitDef(
  const uses=tr.filter(t=>t[3]==='use'&&!(kit.w&&t[0]==='w:'+kit.w)).map(([k,l,n])=>{const v=cnt(st,k);return `<span class="oc${v>=n?' gone':''}"${oca(ocs(k))}>${esc(l)}${n>1?` ${n-v}/${n}`:''}</span>`});
  const dead=hp&&hpL<=0;
  const hl=kit.i.includes('hardlight-shield')&&!st['i:hardlight-shield'],arv=u.stats&&u.stats.AR!=null?u.stats.AR:'';
- return `<div role="button" tabindex="0" class="ovr${st.act?' act':''}${dead?' dead':''}" data-ovgo="${i}" aria-label="Unit ${i+1}, ${esc(u.name)}: health ${hpL}${hp?' of '+(hp[2]+(vh?2:0)):''}${sh?', shields '+shL:''}${st.act?', activated':''}. Open this unit."><span class="ot"><b class="on">${st.act?'\u2713':i+1}</b><span class="onm">${esc(u.name)}</span>${st.vip?'<span class="ovip">VIP</span>':''}${st.rs?`<span class="ors">Respawns \u00d7${st.rs}</span>`:''}${arv!==''?`<span class="oar${hl?' hl':''}" title="Armour${hl?' (+1 from Hardlight Shield)':''}">AR ${esc(String(hl&&/^\d+$/.test(arv)?+arv+1:arv))}</span>`:''}${u.stats&&u.stats.SV?`<span class="oar" title="Save">SV ${esc(u.stats.SV)}</span>`:''}</span>${bw}
+ return `<div role="button" tabindex="0" class="ovr${st.act?' act':''}${dead?' dead':''}" data-ovgo="${i}" aria-label="Unit ${i+1}, ${esc(TN(m,u))}: health ${hpL}${hp?' of '+(hp[2]+(vh?2:0)):''}${sh?', shields '+shL:''}${st.act?', activated':''}. Open this unit."><span class="ot"><b class="on">${st.act?'\u2713':i+1}</b><span class="onm">${esc(u.name)}${TGH(m)}</span>${st.vip?'<span class="ovip">VIP</span>':''}${st.rs?`<span class="ors">Respawns \u00d7${st.rs}</span>`:''}${arv!==''?`<span class="oar${hl?' hl':''}" title="Armour${hl?' (+1 from Hardlight Shield)':''}">AR ${esc(String(hl&&/^\d+$/.test(arv)?+arv+1:arv))}</span>`:''}${u.stats&&u.stats.SV?`<span class="oar" title="Save">SV ${esc(u.stats.SV)}</span>`:''}</span>${bw}
  ${(()=>{const a=tr.find(t=>t[0]==='ab');return a?`<span class="ol"><span class="olb">AB ${a[2]-cnt(st,'ab')}/${a[2]}</span>${pips('ab',a[2],'a')}</span>`:''})()}${hp?`<span class="ol"><span class="olb">HP ${hpL}/${hp[2]+(vh?2:0)}</span>${vh?pips('vh',2,'v'):''}${pips('hp',hp[2],'h')}</span>`:''}${sh?`<span class="ol"><span class="olb">SH ${shL}/${sh[2]+(os?1:0)}</span>${os?`<i class="pp s o${st['i:overshield']?' x':''}"></i>`:''}${pips('sh',sh[2],'s')}</span>`:''}
  ${wpn}${obl}${uses.length?`<span class="ocs">${uses.join('')}</span>`:''}${(()=>{const kw=(u.keywords||[]).filter(k=>!/^Energy Shield/i.test(k));return kw.length?`<span class="okw">${kw.map(k=>`<button class="okc" data-ovkw="${esc(k)}" title="Show the rule">${esc(k)}</button>`).join('')}</span>`:''})()}${hp||sh?`<span class="odm">${sh?`<button class="rsp dmg sh" data-dmg="${esc(m.uid)}|sh">\u22121 Shield</button>`:''}${hp?`<button class="rsp dmg hp" data-dmg="${esc(m.uid)}|hp">\u22121 Health</button>`:''}</span>`:''}</div>`}).join('')}</div>`}
 document.addEventListener('keydown',e=>{const oc=e.target.closest&&e.target.closest('#tv .ovr [data-ovcard]');if(oc&&(e.key==='Enter'||e.key===' ')&&e.target===oc){e.preventDefault();oc.click();return}const o=e.target.closest&&e.target.closest('#tv .ovr[data-ovgo]');if(o&&(e.key==='Enter'||e.key===' ')&&e.target===o){e.preventDefault();o.click()}});
@@ -3335,7 +3341,7 @@ function qsRender(){const m=S.units.find(x=>x.uid===qsS.uid);if(!m){$('#rp').hid
  const bought=!(kit.f&&kit.f[k])&&k!=='obj';const list=cat==='w'?D.weapons:cat==='g'?D.grenades:cat==='i'?D.items:(D.objectives||[]).filter(o=>!o.marker);
  const held=x=>cat==='w'?kit.w===x.id:cat==='g'?kit.g.includes(x.id):cat==='i'?kit.i.includes(x.id):kit.o===x.id;const q=qsQ.toLowerCase();
  const u=unitDef(m.unit),label={w:'weapon',g:'grenade',i:'item',o:'objective'}[cat];
- $('#rpIn').innerHTML=`<h3>${esc(cur.name)}</h3><div class="sub">${esc(u?u.name:'')} \u00b7 ${bought?'bought':'picked up'} ${label}${bought&&cat!=='g'?'. A dropped bought '+label+' is gone until respawn.':''}</div>
+ $('#rpIn').innerHTML=`<h3>${esc(cur.name)}</h3><div class="sub">${esc(u?TN(m,u):'')} \u00b7 ${bought?'bought':'picked up'} ${label}${bought&&cat!=='g'?'. A dropped bought '+label+' is gone until respawn.':''}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="pri" data-qdrop>Discard ${esc(cur.name)}</button><button data-qview>View card</button><button data-rpclose>Cancel</button></div>
  <h4 style="margin:10px 0 6px">Swap for a ${label} found in battle</h4><input id="qsQ" type="search" placeholder="Search" value="${esc(qsQ)}" autocomplete="off" style="width:100%;margin-bottom:8px">
  <div class="pkl">${list.filter(x=>!held(x)&&(!q||x.name.toLowerCase().includes(q))).map(x=>`<div class="pkr"><span>${esc(x.name)}${cat==='o'?`<small style="color:#a9b0a0">${esc(x.scenarios)}</small>`:''}</span><button data-qsw="${esc(x.id)}">Swap</button></div>`).join('')||'<div class="sub">Nothing else to swap to.</div>'}</div>
@@ -3367,7 +3373,7 @@ $('#tv').addEventListener('click',e=>{const ocd=e.target.closest('#tv .ovr [data
  if(FREE(k)){const ms=mset(st,k);ms.has(+j)?ms.delete(+j):ms.add(+j);st[k]=[...ms].sort((a,b)=>a-b)}else{const v=st[k]||0;st[k]=(+j<v)?+j:+j+1}store.set(GAME,game);return renderTV()}
  const ua=e.target.closest('[data-ua]');if(ua){const ix=+ua.dataset.ua,a=S.armory[ix];const x=a&&(a.k==='w'?W(a.id):I(a.id));if(!x)return;
   const rows=S.units.map((m,k)=>{const u=unitDef(m.unit);let why='';if(HULK(m))why='Hulking: no weapons or items';else if(a.k==='w'&&aW(m))why='already has a weapon';else if(a.k==='i'){const l=aI(m).filter(Boolean);if(l.includes(a.id))why='already has one';else if(l.length>=D.rules.itemsPerUnit)why='already has 2 items'}
-   return `<div class="pkr"><span>${k+1}. ${esc(u?u.name:m.unit)}${why?`<small>${why}</small>`:''}</span><button class="pri" data-uato="${ix}|${esc(m.uid)}" ${why?'disabled':''}>Assign</button></div>`}).join('');
+   return `<div class="pkr"><span>${k+1}. ${esc(TN(m,u))}${why?`<small>${why}</small>`:''}</span><button class="pri" data-uato="${ix}|${esc(m.uid)}" ${why?'disabled':''}>Assign</button></div>`}).join('');
   $('#rpIn').innerHTML=`<h3>Assign ${esc(x.name)}</h3><div class="sub">${a.k==='w'?'Weapon':'Item'} \u00b7 ${x.pts} pts, bought for the fireteam. Pick the unit that carries it.</div>${rows||'<div class="sub">No units in the fireteam.</div>'}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button data-rpclose>Cancel</button></div>`;$('#rp').hidden=false;return}
  const ru=e.target.closest('[data-rule]');if(ru){const[l,id]=ru.dataset.rule.split('|');const f=fac();const list=l==='Order'?f.specialOrders:l==='Command'?f.commandUpgrades:f.fireteamUpgrades;const o=list.find(x=>x.id===id);if(o){$('#rpIn').innerHTML=`<h3>${esc(o.name)}</h3><div class="sub">${{Order:'Special Order',Command:'Command Upgrade',Upgrade:'Fireteam Upgrade'}[l]} \u00b7 ${o.pts} pts${o.who?' \u00b7 '+esc(o.who):''}</div><div class="rl">${o.rules?safe(o.rules):'No rules text in the data file.'}</div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="pri" data-rpclose>Close</button></div>`;$('#rp').hidden=false}return}
  const cu=e.target.closest('[data-cu]');if(cu){const[id,n]=cu.dataset.cu.split('|');const c=game._cmd=game._cmd||{};c[id]=((c[id]||0)+1)%(+n+1);store.set(GAME,game);return renderTV()}
