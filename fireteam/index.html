@@ -3301,6 +3301,7 @@ async function openShare(){let code;try{code=await shareCode()}catch(e){return t
  <div class="qrbox">${svg}</div><input type="text" id="shUrl" readonly value="${esc(url)}" aria-label="Share link">
  ${cu?`<div class="sub" style="margin-top:8px">${cu} custom unit${cu>1?'s':''} in this list. The other player also needs the custom unit export file, or those units show as missing.</div>`:''}
  <div class="row"><button class="btn" data-shclose>Close</button><button class="btn pri" id="shCopy">Copy link</button></div>
+ <div class="sub" style="margin-top:10px">For Discord or a forum post, share the list as plain text:</div><div class="row"><button class="btn" id="shSimpleView">Simple text view</button><button class="btn" id="shSimpleCopy">Copy simple text</button></div>
  <details style="margin-top:12px"><summary>Open a list someone shared with you</summary><div class="sub" style="margin-top:6px">Paste their link or code (useful in the Windows or Android app).</div><textarea id="shIn" rows="3" placeholder="https://.../fireteam/#fp-..."></textarea><div class="row"><button class="btn" id="shOpen">Open list</button></div></details>`;
  $('#shp').hidden=false}
 let pendingShare=null;
@@ -3315,6 +3316,8 @@ $('#sharebtn').addEventListener('click',openShare);
 function syncLock(){const b=$('#lockLay'),on=!!prefs.lockLay;b.setAttribute('aria-pressed',on);b.textContent=on?'\u{1F512} Locked':'Lock layout';b.title=on?'Click to allow dragging cards again':'Stop cards in the fireteam trays from being dragged'}
 $('#lockLay').addEventListener('click',()=>{prefs.lockLay=!prefs.lockLay;store.set(PREF,prefs);syncLock();selCard=null;renderTeam();toast(prefs.lockLay?'Layout locked. Cards can no longer be dragged.':'Layout unlocked.',false)});syncLock();
 $('#shp').addEventListener('click',async e=>{if(e.target===$('#shp')||e.target.closest('[data-shclose]')){$('#shp').hidden=true;pendingShare=null;return}
+ if(e.target.closest('#shSimpleCopy')){try{await navigator.clipboard.writeText(simpleText());toast('Simple text copied. Paste it into Discord or anywhere else.',false)}catch(err){toast('Copy was blocked. Use Simple text view and copy it from there.',false)}return}
+ if(e.target.closest('#shSimpleView')){$('#shp').hidden=true;pvSimple=true;pvShow();$('#pvHint').textContent='';$('#pv').classList.add('show');$('#pv').scrollTop=0;return}
  if(e.target.closest('#shCopy')){const v=$('#shUrl').value;try{await navigator.clipboard.writeText(v);toast('Link copied.',false)}catch(err){$('#shUrl').select();toast('Copy was blocked. The link is selected, so copy it by hand.',false)}return}
  if(e.target.closest('#shOpen')){try{offerShared(await readCode($('#shIn').value))}catch(err){toast('That is not a valid share link or code.',false)}return}
  if(e.target.closest('#shLoad')&&pendingShare){const x=pendingShare;pendingShare=null;$('#shp').hidden=true;lastSession=null;$('#resume').style.display='none';commit(()=>{S=migrate(x)},'Shared fireteam opened.')}});
