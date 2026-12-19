@@ -618,6 +618,7 @@ function officialProfs(){if(OFFICIAL_PROFS)return OFFICIAL_PROFS;OFFICIAL_PROFS=
 const spKey=n=>{n=String(n);for(const [a,b] of [['Spartan','spartan'],['ODST','human'],['Marine','human'],['Sangheili','sangheili'],['Unggoy','unggoy'],['Kig-Yar','kigyar'],['Jiralhanae','jiralhanae'],["San'Shyuum",'sanshyuum'],['Mgalekgolo','mgalekgolo'],['Hunter','mgalekgolo']])if(n.includes(a))return b;return 'human'};
 function fillClosest(k){const el=$('#closest');try{if(k.official){el.hidden=true;const bx=$('#cmpBox');if(bx)bx.hidden=true;return}
  const r=result(k.total),c=ch(),w=W[S.wid];let wval=wv(w.name,w.pts);const sw=S.wid2&&S.wid2!=='none'?W[S.wid2]:null;if(sw)wval+=sv(sw);
+ if(c.naked&&JSON.stringify(S.tune||{})===JSON.stringify(blankTune())&&!S.ev&&!Object.keys(S.kwAdd||{}).length&&!(S.kwDel||[]).length&&w.name===tpl().defaultWeapon&&!sw&&!S.gren&&!S.grenOff&&!S.forcePts&&!S.dual&&!Object.keys(S.wkAdd||{}).length&&!S.legend){el.hidden=true;const bx=$('#cmpBox');if(bx)bx.hidden=true;return}/* Josh 2026-12-19: hide until a blank has been edited */
  const me=profOf(r.stats,r.kws,wval),msp=c.species?c.species.k:spKey(c.name);let best=null;
  officialProfs().forEach(o=>{const d=profDist(me,o.p,o.sp===msp);if(!best||d<best.d||(d===best.d&&o.u.pts<best.o.u.pts))best={d,o}});
  if(!best){el.hidden=true;return}const u=best.o.u,diff=Math.round((k.total-u.pts)*10)/10;
