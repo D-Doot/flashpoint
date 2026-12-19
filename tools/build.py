@@ -18,7 +18,7 @@ APPS = {
     # site folder: (source folder, extra files/dirs to copy)
     'fireteam': ('fireteam-builder', ['data.json']),
     'units': ('unit-builder', ['data.json']),
-    'scenarios': ('scenario-builder', ['scenarios.json', 'rules.json', 'achievements.json', 'maps']),
+    'scenarios': ('scenario-builder', ['scenarios.json', 'rules.json', 'achievements.json', 'grids.json', 'maps']),
 }
 
 HEAD_INJECT = '''<script>document.documentElement.dataset.theme='dark'</script>

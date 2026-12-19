@@ -205,7 +205,9 @@ function gridSVG(g,edit){
   else if(c.t.startsWith('MC')){const r={MCR:0,MCDR:45,MCD:90,MCDL:135,MCL:180,MCUL:225,MCU:270,MCUR:315}[c.t];o+=`<rect x="${cx-U*.42}" y="${cy-U*.42}" width="${U*.84}" height="${U*.84}" rx="4" fill="#f2d21b"/><g transform="rotate(${r} ${cx} ${cy})"><path d="M${cx-10} ${cy-9}l9 9-9 9M${cx} ${cy-9}l9 9-9 9" fill="none" stroke="#222" stroke-width="4"/></g>`}
   else if(c.t==='GEN')o+=`<circle cx="${cx}" cy="${cy}" r="${U*.4}" fill="#9aa3a8" stroke="${fc}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${U*.16}" fill="#4dd0ff"/>`;
   else if(c.t==='TXT')o+=`<rect x="${cx-U*.45}" y="${cy-U*.3}" width="${U*.9}" height="${U*.6}" rx="4" fill="${fc}"/>`+tx((c.v||'?').slice(0,4),U*.34);
-  else{const lab=c.t==='VP'?(c.v||'?')+'VP':c.t;o+=`<circle cx="${cx}" cy="${cy}" r="${U*.4}" fill="${fc}" stroke="#fff" stroke-width="2"/>`+tx(lab,lab.length>2?U*.28:U*.42)}
+  else{const lab=c.t==='VP'?(c.v||'?')+'VP':c.t;o+=`<circle cx="${cx}" cy="${cy}" r="${U*.4}" fill="${fc}" stroke="#fff" stroke-width="2"/>`;
+   if(c.v&&c.t!=='VP')o+=`<text x="${cx}" y="${cy-U*.1}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${U*.3}" fill="#fff">${esc(lab)}</text><text x="${cx}" y="${cy+U*.18}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${U*.22}" fill="#fff">${esc(String(c.v).slice(0,5))}</text>`;
+   else o+=tx(lab,lab.length>2?U*.28:U*.42)}
  }
  // edges: respawn markers
  const sides={top:[g.w,(i)=>[U+i*U+U/2,U*.5,180]],bottom:[g.w,(i)=>[U+i*U+U/2,U*(g.h+1.5),0]],left:[g.h,(i)=>[U*.5,U+i*U+U/2,90]],right:[g.h,(i)=>[U*(g.w+1.5),U+i*U+U/2,270]]};
@@ -307,13 +309,15 @@ const rotCache={};
 function rotImg(img,r,src){const key=src+'|'+r;if(rotCache[key]){img.src=rotCache[key];img.style.visibility='';return}
  const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sw=r%2;c.width=sw?im.height:im.width;c.height=sw?im.width:im.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/2);x.drawImage(im,-im.width/2,-im.height/2);
   try{rotCache[key]=c.toDataURL('image/jpeg',.9);if(img.dataset.src===src&&+img.dataset.rot===r)img.src=rotCache[key]}catch(e){}img.style.visibility=''};im.src=src}
-function mapFigure(s,btn,bare){const r=(S.rot[s.id]||0)%4;const useImg=s.map&&s.map.img&&!(s.grid&&!s.useImg);
- const b=btn&&(useImg||s.grid)?`<div class="row noprint" style="justify-content:flex-end;margin-bottom:6px"><span class="small mute">${r?['','Turned 90°','Turned 180°','Turned 270°'][r]:''}</span><button class="btn sm" data-rot="${esc(s.id)}" aria-label="Rotate map 90 degrees clockwise">Rotate map ↻</button></div>`:'';
+S.orig=LS.get('hfp-scenarios-orig-v1',{});
+function mapFigure(s,btn,bare){const r=(S.rot[s.id]||0)%4;const both=!!(s.redrawn&&s.map&&s.map.img);const useImg=s.map&&s.map.img&&(!s.grid||s.useImg||(both&&S.orig[s.id]));
+ const b=btn&&(useImg||s.grid)?`<div class="row noprint" style="justify-content:flex-end;margin-bottom:6px"><span class="small mute">${r?['','Turned 90°','Turned 180°','Turned 270°'][r]:''}</span>${both?`<button class="btn sm" data-orig="${esc(s.id)}">${useImg?'Show redrawn map':'Show original map'}</button>`:''}<button class="btn sm" data-rot="${esc(s.id)}" aria-label="Rotate map 90 degrees clockwise">Rotate map ↻</button></div>`:'';
  if(useImg){const im=`<img src="${esc(s.map.img)}" data-src="${esc(s.map.img)}" data-rot="${r}" alt="${esc(s.map.alt)}${r?' (turned '+r*90+' degrees clockwise)':''}" style="width:100%;border-radius:6px${r?';visibility:hidden':''}">`;
   return bare?b+im:`<figure class="map" style="margin:0">${b}${im}${s.map.caption?`<figcaption>${esc(s.map.caption)}</figcaption>`:''}</figure>`}
- if(s.grid){const g=rotatedGrid(s.grid,r);return bare?b+gridSVG(g):`<figure class="map" style="margin:0">${b}${gridSVG(g)}<figcaption>${esc(s.mapCaption||'')}${s.mapCaption?'<br>':''}${esc(gridLegend(s.grid))}</figcaption></figure>`}
+ if(s.grid){const g=rotatedGrid(s.grid,r);return bare?b+gridSVG(g):`<figure class="map" style="margin:0">${b}${gridSVG(g)}<figcaption>${esc(s.mapCaption||'')}${s.mapCaption?'<br>':''}${esc(gridLegend(s.grid))}${both?'<br>Redrawn from the original map on a blank board. Terrain is not drawn: set it up as shown on the original map. CAP marks a flag capture cube and SHLD a UNSC Defence Shield.':''}</figcaption></figure>`}
  return bare?'':'<div class="panel empty">No map</div>'}
-function bindRot(R){R.querySelectorAll('img[data-rot]').forEach(img=>{const r=+img.dataset.rot;if(r)rotImg(img,r,img.dataset.src)});
+function bindRot(R){R.querySelectorAll('button[data-orig]').forEach(b=>b.onclick=()=>{const id=b.dataset.orig;S.orig[id]=!S.orig[id];LS.set('hfp-scenarios-orig-v1',S.orig);render()});
+ R.querySelectorAll('img[data-rot]').forEach(img=>{const r=+img.dataset.rot;if(r)rotImg(img,r,img.dataset.src)});
  R.querySelectorAll('[data-rot]').forEach(b=>{if(b.tagName!=='BUTTON')return;b.onclick=()=>{const id=b.dataset.rot;S.rot[id]=((S.rot[id]||0)+1)%4;LS.set('hfp-scenarios-rot-v1',S.rot);render()}})}
 function bindDetail(s,root){if(!s)return;const R=$(root);bindRot(R);
  R.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>{const i=+b.dataset.roll.split(':').pop();doRoll(s.rollers[i],b.dataset.roll);if(S.tab==='play'){logG(s.rollers[i].label+': '+S.rollLast[b.dataset.roll].text);if(S.rollLast[b.dataset.roll].sum&&s.score&&s.score.targetFromPick){S.game.target=S.rollLast[b.dataset.roll].sum*2;saveGame()}}render()});
@@ -424,7 +428,7 @@ const uid=()=>'c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 function template(){return{id:uid(),custom:true,name:'New scenario',set:'Custom',board:'8x8',flavour:'',intro:'',
  sections:[{h:'Scenario Setup',md:'- Place Weapon Drop Markers in cubes marked W.\n- Place Respawn Markers in the locations marked R.\n- The starting player may choose the red or blue deployment zone (and the matching Respawn Markers).'},{h:'Scenario Rules',md:''},{h:'Victory Conditions',md:'This game will last up to 8 rounds, or until one player reaches 35 Victory Points.\n\n- Score VPs as appropriate for each Achievement you accomplish'}],
  rounds:8,score:{label:'Victory Points',target:35},roundNotes:{},counters:[],rollers:[],grid:{...blankGrid(8,8),bg:'moss'},useImg:false,tokens:[],mapCaption:''}}
-function openDraft(s){let d=JSON.parse(JSON.stringify(s));if(!d.custom){d.id=uid();d.custom=true;d.name=s.name+' (custom)';d.set='Custom';d.useImg=!!(s.map&&s.map.img);d.basedOn=s.id}
+function openDraft(s){let d=JSON.parse(JSON.stringify(s));if(!d.custom){d.id=uid();d.custom=true;d.name=s.name+' (custom)';d.set='Custom';d.useImg=!!(s.map&&s.map.img)&&!s.grid;delete d.redrawn;d.basedOn=s.id}
  const [w,h]=(d.board||'8x8').split('x').map(Number);if(!d.grid)d.grid={...blankGrid(w,h),bg:'moss'};d.counters=d.counters||[];d.rollers=d.rollers||[];d.roundNotes=d.roundNotes||{};d.sections=d.sections||[];
  S.draft=d;saveDraft()}
 function renderBuilder(){
@@ -588,7 +592,7 @@ function render(){document.querySelectorAll('#nav button').forEach(b=>b.setAttri
 function go(t){S.tab=t;if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);render();scrollTo(0,0)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['browse','play','builder','rules'].includes(h)&&h!==S.tab){S.tab=h;render()}});
-Promise.all([fetch('scenarios.json').then(r=>r.json()),fetch('rules.json').then(r=>r.json()),fetch('achievements.json').then(r=>r.json()).catch(()=>null)]).then(([a,b,c])=>{BUILT=a;RULES=b;ACH=c;
+Promise.all([fetch('scenarios.json').then(r=>r.json()),fetch('rules.json').then(r=>r.json()),fetch('achievements.json').then(r=>r.json()).catch(()=>null),fetch('grids.json').then(r=>r.json()).catch(()=>({}))]).then(([a,b,c,gr])=>{BUILT=a;RULES=b;ACH=c;BUILT.forEach(x=>{if(gr[x.id]){x.grid=gr[x.id];x.useImg=false;x.redrawn=true}});
  const h=location.hash.slice(1);S.tab=['browse','play','builder','rules'].includes(h)?h:'browse';render()}).catch(e=>{$('#main').innerHTML='<div class="panel empty">Could not load the scenario data. '+esc(e.message)+'</div>'});
 }
 </script>
