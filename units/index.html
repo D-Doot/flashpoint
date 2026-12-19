@@ -370,7 +370,7 @@ const SPECIES=[
  {k:'sangheili',n:'Sangheili',ccRef:'Sangheili Minor',f:['covenant','banished'],st:{RA:'5+',FI:'5+',SV:'5+',SP:'2/3',AR:'1',HP:'3'},kw:['Energy Shield(2)'],w:'Plasma Pistol',adj:-3},
  {k:'unggoy',n:'Unggoy',fists:'Unggoy Fists',f:['covenant','banished'],st:{RA:'6+',FI:'6+',SV:'6+',SP:'1/2',AR:'1',HP:'3'},kw:[],w:'Plasma Pistol',adj:1},
  {k:'kigyar',n:'Kig-Yar',fists:'Kig-Yar Fists',f:['covenant','banished'],st:{RA:'5+',FI:'6+',SV:'5+',SP:'1/3',AR:'—',HP:'3'},kw:[],w:'Plasma Pistol',adj:1.5},
- {k:'jiralhanae',n:'Jiralhanae',fists:'Jiralhanae Fists',f:['banished'],st:{RA:'6+',FI:'4+',SV:'6+',SP:'1/2',AR:'1',HP:'6'},kw:[],w:'Mangler',adj:-1.5}];
+ {k:'jiralhanae',n:'Jiralhanae',fists:'Jiralhanae Fists',f:['banished'],st:{RA:'6+',FI:'4+',SV:'6+',SP:'1/2',AR:'1',HP:'6'},kw:['Imposing'],w:'Mangler',adj:-1.5}];
 const BLANK_BONUS=0;// Josh 2026-12-19 tried +4, then chose 0: rules-only blanks rebuild official units within 0.2 pts on average
 const SP2_STEP=1.76;// no rule prices the second Move value; a step is priced at half a first-value step (3.52)
 // price each species blank with the house rules, as if a naked unit had been tuned to it
@@ -387,7 +387,7 @@ function priceBlanks(){const keep=S;
 function blankCC(b,sp){if(sp.fists){const fp=D.factions.flatMap(x=>x.units).flatMap(x=>x.weapons).find(p=>p.name===sp.fists);if(fp)b={...b,weapons:[{...fp}]}}/* Josh 2026-12-19: species fists by their proper names */
  if(!sp.ccRef)return b;const ref=D.factions.flatMap(x=>x.units).find(x=>x.name===sp.ccRef&&x.ccUpgrade&&x.ccUpgrade.replaces);if(!ref)return b;
  const fist=ref.weapons.find(p=>p.range==='CC'&&p.name===ref.ccUpgrade.replaces);if(!fist)return b;return{...b,weapons:[{...fist}],ccUpgrade:{...ref.ccUpgrade}}}
-/* Josh 2026-12-19: blanks carry no species keywords (Scout, Horde, Imposing removed); Energy Shield stays on Spartan/Sangheili */
+/* Josh 2026-12-19: blanks carry no species keywords (Scout, Horde removed; Imposing kept as a Jiralhanae trait); Energy Shield stays on Spartan/Sangheili */
 const DET_BLANKS={'odst-corps':['unsc',['human']],'jiralhanae-hunting-party':['banished',['jiralhanae']]};
 const NAKED_BODY=8.5,NAKED={unsc:['cards/unsc-unsc-marine-br55-battle-rifle.jpg','M6G Magnum'],covenant:['cards/covenant-unggoy-minor-plasma-pistol.jpg','Plasma Pistol'],banished:['cards/banished-unggoy-conscript-plasma-pistol.jpg','Plasma Pistol']};
 const ch=()=>CH.find(c=>c.id===S.cid);
