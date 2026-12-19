@@ -3102,7 +3102,7 @@ function cardKws(src){if(!src)return [];const out=[],add=a=>(a||[]).forEach(k=>{
  const it=D.items.find(x=>x.card===src);if(it){add(ITEM_KW[it.id]);return out}
  const o=(D.objectives||[]).find(x=>x.card===src||(x.cards&&Object.values(x.cards).includes(src)));if(o&&o.profile){add(spl(o.profile.keywords));return out}
  return out}
-function lbKwShow(){$('#kwPop').hidden=true;const el=$('#lbKw'),src=$('#lb img').getAttribute('src'),ks=cardKws(src).filter(k=>kwRule(k));
+function lbKwShow(){$('#kwPop').hidden=true;const el=$('#lbKw'),src=$('#lb img').getAttribute('src'),ks=cardKws(src).filter(k=>kwRule(k)&&!/^(Energy Shield\b|One[- ]Use\b|Two[- ]Uses?\b)/i.test(k));/* Josh: these are tracked on the card already */
  const u_=$('#lbUse');u_.querySelectorAll('.lbkin').forEach(x=>x.remove());
  const chips=`<div class="lbkws">${ks.map(k=>`<button type="button" class="lbkc" data-kwc="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
  /* Josh: on unit/item cards opened from the Overview the chips share the mark-used row; weapons and grenades keep them below */
