@@ -255,7 +255,7 @@ function scoreFacts(s){const f=[];
  f.push([s.board||'8x8','board']);return f}
 function detailHTML(s,preview){
  if(!s)return '<div class="panel empty">Pick a scenario.</div>';
- const mapH=s.map&&s.map.img&&!(s.grid&&!s.useImg)?`<figure class="map" style="margin:0"><img src="${esc(s.map.img)}" alt="${esc(s.map.alt)}">${s.map.caption?`<figcaption>${esc(s.map.caption)}</figcaption>`:''}</figure>`:s.grid?`<figure class="map" style="margin:0">${gridSVG(s.grid)}<figcaption>${esc(s.mapCaption||'')}${s.mapCaption?'<br>':''}${esc(gridLegend(s.grid))}</figcaption></figure>`:'<div class="panel empty">No map</div>';
+ const mapH=mapFigure(s,!preview);
  const rl=(s.rollers||[]).map((r,i)=>rollerHTML(r,s.id+':'+i)).join('');
  return `<article class="det">
  <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>${esc(s.name||'Untitled scenario')}</h2><div style="margin-top:6px">${tags(s)}</div></div>
@@ -291,7 +291,27 @@ function renderBrowse(){
  $('#rAny').onclick=()=>{if(!list.length)return;const s=list[Math.floor(Math.random()*list.length)];S.sel=s.id;renderBrowse();$('#rOut').textContent='Picked '+s.name};
  bindDetail(byId(S.sel),'#det');
 }
-function bindDetail(s,root){if(!s)return;const R=$(root);
+/* ---------- map rotation (viewer only; 90° clockwise per press) ---------- */
+S.rot=LS.get('hfp-scenarios-rot-v1',{});
+const MCROT={MCR:'MCD',MCD:'MCL',MCL:'MCU',MCU:'MCR',MCUR:'MCDR',MCDR:'MCDL',MCDL:'MCUL',MCUL:'MCUR'};
+function rotGrid(g){const W=g.w,H=g.h,n={w:H,h:W,cells:{},edges:{}};
+ for(const k in g.cells){const [x,y]=k.split(',').map(Number),c={...g.cells[k]};if(c.t&&MCROT[c.t])c.t=MCROT[c.t];n.cells[(H-1-y)+','+x]=c}
+ for(const k in g.edges){const [sd,i0]=k.split(':'),i=+i0;const m={top:'right:'+i,right:'bottom:'+(H-1-i),bottom:'left:'+i,left:'top:'+(H-1-i)}[sd];n.edges[m]=g.edges[k]}
+ return n}
+function rotatedGrid(g,r){let o=g;for(let i=0;i<r;i++)o=rotGrid(o);return o}
+const rotCache={};
+function rotImg(img,r,src){const key=src+'|'+r;if(rotCache[key]){img.src=rotCache[key];img.style.visibility='';return}
+ const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sw=r%2;c.width=sw?im.height:im.width;c.height=sw?im.width:im.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/2);x.drawImage(im,-im.width/2,-im.height/2);
+  try{rotCache[key]=c.toDataURL('image/jpeg',.9);if(img.dataset.src===src&&+img.dataset.rot===r)img.src=rotCache[key]}catch(e){}img.style.visibility=''};im.src=src}
+function mapFigure(s,btn,bare){const r=(S.rot[s.id]||0)%4;const useImg=s.map&&s.map.img&&!(s.grid&&!s.useImg);
+ const b=btn&&(useImg||s.grid)?`<div class="row noprint" style="justify-content:flex-end;margin-bottom:6px"><span class="small mute">${r?['','Turned 90°','Turned 180°','Turned 270°'][r]:''}</span><button class="btn sm" data-rot="${esc(s.id)}" aria-label="Rotate map 90 degrees clockwise">Rotate map ↻</button></div>`:'';
+ if(useImg){const im=`<img src="${esc(s.map.img)}" data-src="${esc(s.map.img)}" data-rot="${r}" alt="${esc(s.map.alt)}${r?' (turned '+r*90+' degrees clockwise)':''}" style="width:100%;border-radius:6px${r?';visibility:hidden':''}">`;
+  return bare?b+im:`<figure class="map" style="margin:0">${b}${im}${s.map.caption?`<figcaption>${esc(s.map.caption)}</figcaption>`:''}</figure>`}
+ if(s.grid){const g=rotatedGrid(s.grid,r);return bare?b+gridSVG(g):`<figure class="map" style="margin:0">${b}${gridSVG(g)}<figcaption>${esc(s.mapCaption||'')}${s.mapCaption?'<br>':''}${esc(gridLegend(s.grid))}</figcaption></figure>`}
+ return bare?'':'<div class="panel empty">No map</div>'}
+function bindRot(R){R.querySelectorAll('img[data-rot]').forEach(img=>{const r=+img.dataset.rot;if(r)rotImg(img,r,img.dataset.src)});
+ R.querySelectorAll('[data-rot]').forEach(b=>{if(b.tagName!=='BUTTON')return;b.onclick=()=>{const id=b.dataset.rot;S.rot[id]=((S.rot[id]||0)+1)%4;LS.set('hfp-scenarios-rot-v1',S.rot);render()}})}
+function bindDetail(s,root){if(!s)return;const R=$(root);bindRot(R);
  R.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>{const i=+b.dataset.roll.split(':').pop();doRoll(s.rollers[i],b.dataset.roll);if(S.tab==='play'){logG(s.rollers[i].label+': '+S.rollLast[b.dataset.roll].text);if(S.rollLast[b.dataset.roll].sum&&s.score&&s.score.targetFromPick){S.game.target=S.rollLast[b.dataset.roll].sum*2;saveGame()}}render()});
  R.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
   if(a==='play'){newGame(s.id);go('play')}
@@ -348,7 +368,7 @@ function renderPlay(){
  </div>
  <div class="play">${team('red')}${team('blue')}
 ${achPanel(s,g)}
- <div class="panel pad" style="grid-column:1/3;grid-row:${ACH&&usesAch(s)&&sc?3:2}">${s.map&&s.map.img&&!(s.grid&&!s.useImg)?`<img src="${esc(s.map.img)}" alt="${esc(s.map.alt)}" style="width:100%;border-radius:6px">`:s.grid?gridSVG(s.grid):''}
+ <div class="panel pad" style="grid-column:1/3;grid-row:${ACH&&usesAch(s)&&sc?3:2}">${mapFigure(s,true,true)}
   <div class="md">${(s.sections||[]).filter(x=>/victory|rules/i.test(x.h)).map(x=>'<h3>'+esc(x.h)+'</h3>'+md(x.md)).join('')}</div></div>
  <aside style="grid-row:1/${ACH&&usesAch(s)&&sc?4:3}" class="side3 panel pad">
   <h3 style="font-size:22px">Start of round ${g.round}</h3><div class="notes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>
