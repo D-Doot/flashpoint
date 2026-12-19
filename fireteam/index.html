@@ -3042,17 +3042,19 @@ function printDoc(){const f=fac(),t=totals();
 // simple mode for print view (Josh): short plain-text list, tournament style
 function simpleText(){const f=fac(),t=totals(),ok=!warnings().some(w=>w[0]==='bad');const L=[`${S.name||'Unnamed fireteam'} [${t.all} / ${S.limit}]`,ok?'~ List Valid ~':'~ List Not Valid ~',''];
  S.units.forEach(m=>{const u=unitDef(m.unit);if(!u)return;
-  const names=[];(u.weapons||[]).forEach(w=>{let n=w.name;if(/fists$/i.test(n))return;if(m.cc&&u.ccUpgrade&&u.ccUpgrade.replaces===n)n=u.ccUpgrade.name;if(!names.includes(n))names.push(n)});
+  const names=[];(u.weapons||[]).forEach(w=>{let n=w.name;if(m.cc&&u.ccUpgrade&&u.ccUpgrade.replaces===n)n=u.ccUpgrade.name;if(!names.includes(n))names.push(n)});
   if(m.cc&&u.ccUpgrade&&!names.includes(u.ccUpgrade.name))names.push(u.ccUpgrade.name);
   const g=(m.grenades||[]).filter(Boolean).map(G).filter(Boolean);
-  L.push(`${TN(m,u).toUpperCase()}${u.tier==='Legend'?` [${f.name.toUpperCase()} LEGEND]`:''} [+${unitCost(m)-gCost(m)}]`,'');
-  names.forEach((n,k)=>L.push(k?`   * ${n}`:`* ${n}`));g.forEach(x=>L.push(`   * ${x.name} [+${x.pts}]`));L.push('','')});
+  L.push(`${TN(m,u).toUpperCase()}${u.tier==='Legend'?` [${String(u.cardType||(f.name+' Legend')).split(',').pop().trim().toUpperCase()}]`:''} [+${unitCost(m)-gCost(m)}]`,'');
+  names.forEach((n,k)=>L.push(k?`   * ${n}`:`* ${n}`));L.push('','')});
  const so=S.orders.map(id=>f.specialOrders.find(x=>x.id===id)).filter(Boolean);
  if(so.length){so.forEach(o=>L.push(` Special Order: ${o.name}${o.who?` (${o.who})`:''} [+${o.pts}]`));L.push('')}
  const sec=(lbl,ids,src)=>{const a=ids.map(id=>(src||[]).find(x=>x.id===id)).filter(Boolean);if(a.length){a.forEach(o=>L.push(` ${lbl}: ${o.name} [+${o.pts}]`));L.push('')}};
  sec('Fireteam Upgrade',S.upgrades,f.fireteamUpgrades);sec('Command Upgrade',S.command,f.commandUpgrades);
- const grp=k=>{const c=new Map();S.armory.filter(a=>a.k===k).forEach(a=>c.set(a.id,(c.get(a.id)||0)+1));return [...c].map(([id,n])=>{const x=k==='w'?W(id):I(id);return x?` ${k==='w'?'Extra Weapon':'Extra Items'}: ${x.name}${n>1?` x ${n}`:''} [+${x.pts*n}]`:''}).filter(Boolean)};
- const ew=grp('w'),ei=grp('i');if(ew.length){L.push(...ew,'')}if(ei.length)L.push(...ei);
+ /* grenades are bought per unit here but go into the same pool as items on the table (Josh) */
+ const cnt_=arr=>{const c=new Map();arr.forEach(id=>c.set(id,(c.get(id)||0)+1));return [...c]};
+ const ew=cnt_(S.armory.filter(a=>a.k==='w').map(a=>a.id)).map(([id,n])=>{const x=W(id);return x?` Extra Weapon: ${x.name}${n>1?` x ${n}`:''} [+${x.pts*n}]`:''}).filter(Boolean);
+ const ei=[...cnt_(S.units.flatMap(m=>(m.grenades||[]).filter(Boolean))).map(([id,n])=>[G(id),n]),...cnt_(S.armory.filter(a=>a.k==='i').map(a=>a.id)).map(([id,n])=>[I(id),n])].filter(([x])=>x).map(([x,n])=>` Extra Items: ${x.name} x ${n} [+${x.pts*n}]`);if(ew.length){L.push(...ew,'')}if(ei.length)L.push(...ei);
  return L.join('\n').replace(/\n{3,}$/,'\n').trimEnd()}
 let pvSimple=false;
 function pvShow(){$('#pvSimple').setAttribute('aria-pressed',String(pvSimple));$('#pvSimple').textContent=pvSimple?'Full view':'Simple mode';$('#pvDoc').innerHTML=pvSimple?`<pre class="pvsimple">${esc(simpleText())}</pre>`:printDoc()}
