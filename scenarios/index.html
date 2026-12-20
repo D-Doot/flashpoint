@@ -455,7 +455,7 @@ function renderBuilder(){
   <div class="panel pad editor">
   ${hasImg?`<label class="row" style="margin-bottom:6px"><input type="checkbox" id="f-img" ${d.useImg?'checked':''}> Use the original map picture (untick to draw your own)</label>`:''}
   ${hasImg&&d.useImg?`<img src="${esc(d.map.img)}" alt="${esc(d.map.alt)}" style="width:100%;border-radius:6px">`:`
-  <label class="row" style="margin-bottom:6px">Board background <select id="f-bg" style="width:auto;min-height:36px"><option value="">Plain</option>${Object.keys(BGS).map(k=>`<option value="${k}" ${g.bg===k?'selected':''}>${esc(BGS[k].name)}</option>`).join('')}</select></label>
+  <label class="row" style="margin-bottom:6px">Board background <select id="f-bg" style="width:auto;min-height:36px"><option value="">Plain</option>${Object.keys(BGS).map(k=>`<option value="${k}" ${g.bg===k?'selected':''}>${esc(BGS[k].name)}</option>`).join('')}</select></label>${g.w===8&&g.h===8?' <button class="btn sm" id="f-rot" aria-label="Rotate the map 90 degrees clockwise">Rotate map ↻</button>':''}
   <div class="pal" role="toolbar" aria-label="Map tools">${tools.map(t=>`<button data-tool="${t[0]}" aria-pressed="${S.tool===t[0]}" title="${esc(t[0].startsWith('t:')?TOK[t[0].slice(2)]:t[1])}">${esc(t[1])}</button>`).join('')}</div>
   <details style="margin:0 0 8px" open><summary>Token key</summary><div class="small" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px">${Object.keys(TOK).filter(k=>!k.startsWith('MC')).map(k=>`<div><b>${esc(k)}</b> ${esc(TOK[k])}</div>`).join('')}<div><b>R</b> Respawn marker (board edge)</div><div><b>L2, L3…</b> Building roof level</div></div></details>
   <div id="mcPick" class="row small" style="margin:0 0 8px;${S.tool==='mc'?'':'display:none'}"><span>Man Cannon direction:</span>
@@ -515,6 +515,7 @@ function bindBuilder(){const d=S.draft,g=d.grid;
   if(g.bg)ng.bg=g.bg;d.grid=ng;upd(true)};
   if(lost){e.target.checked=true;confirmDlg('Switch back to 8x8? Everything on the right-hand mat will be removed (Respawn markers on the right edge stay on the right edge).',()=>apply())}else apply()};
  const bgc=$('#f-bg');if(bgc)bgc.onchange=e=>{if(e.target.value)g.bg=e.target.value;else delete g.bg;delete g.bgRot;delete g.mats;upd(true)};
+ const fr=$('#f-rot');if(fr)fr.onclick=()=>{d.grid=rotGrid(g);upd(true)};
  const im=$('#f-img');if(im)im.onchange=e=>{d.useImg=e.target.checked;upd(true)};
  const cap=$('#f-cap');if(cap)cap.oninput=e=>{d.mapCaption=e.target.value;upd()};
  on('[data-tool]','onclick',function(){S.tool=this.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b===this));const mp=$('#mcPick');if(mp)mp.style.display=S.tool==='mc'?'':'none'});
