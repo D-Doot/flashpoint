@@ -377,6 +377,51 @@ function bindDetail(s,root){if(!s)return;const R=$(root);bindRot(R);
 
 /* ---------- play ---------- */
 const WD=['1-2','3-4','5-6','7-8'];
+const WPN_H="BR55 Battle Rifle|BR75 Battle Rifle|CQS48 Bulldog|H-165 Target Locator|M319 Grenade Launcher|M392 DMR|M41 SPNKr|M45 Shotgun|M6 Spartan Laser|M6C/SOCOM|M6G Magnum|M7057 Flamethrower|M7S SMG|M90 Shotgun|MA40 Assault Rifle|MA5K 'Avenger' Carbine|MLRS-2 Hydra|S7 Sniper Rifle|VK78 Commando".split('|'),WPN_A="Beam Rifle|Brute Shot|Cindershot|Concussion Rifle|Covenant Carbine|Disruptor|Energy Sword|Focus Rifle|Fuel Rod Gun|Gravity Hammer|Heatwave|Mangler|Mauler|Needle Rifle|Needler|Plasma Caster|Plasma Launcher|Plasma Pistol|Plasma Repeater|Plasma Rifle|Pulse Carbine|Ravager|Sentinel Beam|Shock Rifle|Skewer|Spike Rifle|Stalker Rifle|Storm Rifle".split('|'),WPN=[...WPN_H,...WPN_A].sort();
+const allOf=(list,n)=>Object.fromEntries(list.map(w=>[w,n]));
+const POOLS_STD=[
+ {id:'all1',name:'All weapons, one of each',items:allOf(WPN,1)},
+ {id:'all2',name:'All weapons, two of each',items:allOf(WPN,2)},
+ {id:'allinf',name:'All weapons, unlimited',items:allOf(WPN,1),inf:true},
+ {id:'alien',name:'Alien weapons only (unlimited)',items:allOf(WPN_A,1),inf:true},
+ {id:'human',name:'Human weapons only (unlimited)',items:allOf(WPN_H,1),inf:true},
+ {id:'melee',name:'Melee weapons only (unlimited)',items:allOf(['Energy Sword','Gravity Hammer'],1),inf:true},
+ {id:'griff',name:'Griffball (Gravity Hammers only)',items:{'Gravity Hammer':1},inf:true},
+ {id:'swords',name:'Swords only (Energy Swords only)',items:{'Energy Sword':1},inf:true}];
+S.pools=LS.get('hfp-scenarios-pools-v1',[]);const savePools=()=>LS.set('hfp-scenarios-pools-v1',S.pools);
+const allPools=()=>[...POOLS_STD,...S.pools];
+const poolById=id=>allPools().find(p=>p.id===id)||POOLS_STD[0];
+function poolDeck(p){return Object.assign({},p.items)}
+function poolLeft(g){const p=poolById(g.pool);if(p.inf)return null;return Object.values(g.deck||{}).reduce((a,b)=>a+b,0)}
+function drawWeapon(g){const p=poolById(g.pool);const src=p.inf?p.items:(g.deck=g.deck||poolDeck(p));const bag=[];for(const w in src)for(let i=0;i<(src[w]||0);i++)bag.push(w);
+ if(!bag.length)return null;const w=bag[Math.floor(Math.random()*bag.length)];if(!p.inf)src[w]--;return w}
+function poolDlg(){const dlg=$('#dlg');const list=()=>`<div class="pad"><h3 style="font-size:24px">Weapon pools</h3>
+ <p class="small mute">Standard pools can't be changed, but you can copy one and edit the copy. A limited pool removes each weapon as it drops; an unlimited one gives every weapon the same chance each time.</p>
+ ${allPools().map(p=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span><b>${esc(p.name)}</b> <span class="small mute">${(n=>n+(n===1?' weapon':' weapons'))(Object.values(p.items).filter(Boolean).length)}${p.inf?', unlimited':', '+Object.values(p.items).reduce((a,b)=>a+b,0)+' in the pool'}</span></span>
+  <span class="row">${p.std===false||S.pools.includes(p)?`<button class="btn sm" data-pe="${p.id}">Edit</button><button class="btn sm red" data-pd="${p.id}">Delete</button>`:''}<button class="btn sm" data-pc="${p.id}">Copy</button></span></div>`).join('')}
+ <div class="row" style="margin-top:10px"><button class="btn pri" id="wp_pNew">New pool</button><button class="btn" id="wp_pX">Close</button></div></div>`;
+ const edit=p=>{dlg.innerHTML=`<div class="pad"><h3 style="font-size:24px">Edit weapon pool</h3>
+  <div class="fld"><label for="pn">Name</label><input type="text" id="wp_pn" value="${esc(p.name)}" maxlength="40"></div>
+  <label class="row" style="margin:6px 0"><input type="checkbox" id="wp_pinf" ${p.inf?'checked':''} style="width:22px;height:22px"> Unlimited (a weapon that drops stays in the pool)</label>
+  <div class="small mute">Set how many of each weapon are in the pool. 0 leaves it out. In an unlimited pool, a higher number makes that weapon more likely.</div>
+  <div class="row" style="margin:6px 0"><button class="btn sm" data-pa="1">All 1</button><button class="btn sm" data-pa="0">All 0</button><button class="btn sm" data-ph="1">Human 1</button><button class="btn sm" data-pl="1">Alien 1</button></div>
+  ${[['Human',WPN_H],['Alien',WPN_A]].map(([h,l])=>`<h4 style="margin:8px 0 4px">${h}</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px">${l.map(w=>`<label class="row" style="justify-content:space-between;gap:6px"><span class="small">${esc(w)}</span><input type="number" min="0" max="20" data-pw="${esc(w)}" value="${p.items[w]||0}" style="width:64px;min-height:34px;padding:2px 6px"></label>`).join('')}</div>`).join('')}
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="wp_pS">Save pool</button><button class="btn" id="wp_pB">Back</button></div></div>`;
+  const setAll=(l,n)=>dlg.querySelectorAll('[data-pw]').forEach(i=>{if(l.includes(i.dataset.pw))i.value=n});
+  dlg.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>setAll(WPN,b.dataset.pa));
+  dlg.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>setAll(WPN_H,1));dlg.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>setAll(WPN_A,1));
+  $('#wp_pB').onclick=show;$('#wp_pS').onclick=()=>{const items={};dlg.querySelectorAll('[data-pw]').forEach(i=>{const n=Math.max(0,Math.min(20,parseInt(i.value)||0));if(n)items[i.dataset.pw]=n});
+   if(!Object.keys(items).length){toast('Put at least one weapon in the pool');return}
+   p.name=$('#wp_pn').value.trim()||'My weapon pool';p.inf=$('#wp_pinf').checked;p.items=items;if(!S.pools.includes(p))S.pools.push(p);savePools();
+   if(S.game&&S.game.pool===p.id){S.game.deck=null;saveGame()}toast('Pool saved');show()}};
+ const show=()=>{dlg.innerHTML=list();
+  dlg.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>edit(S.pools.find(x=>x.id===b.dataset.pe)));
+  dlg.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const o=poolById(b.dataset.pc);edit({id:'c'+Date.now().toString(36),name:o.name+' (copy)',items:Object.assign({},o.items),inf:!!o.inf})});
+  dlg.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{S.pools=S.pools.filter(x=>x.id!==b.dataset.pd);savePools();if(S.game&&S.game.pool===b.dataset.pd){S.game.pool='all1';S.game.deck=null;saveGame()}show()});
+  $('#wp_pNew').onclick=()=>edit({id:'c'+Date.now().toString(36),name:'My weapon pool',items:allOf(WPN,1),inf:false});
+  $('#wp_pX').onclick=()=>{dlg.close();if(S.tab==='play')renderPlay()}};
+ show();if(!dlg.open)dlg.showModal()}
+
 function itemSpot(s,setup){const w=(s.board||'8x8')==='16x8'?16:8,g2=s.grid&&!s.useImg?s.grid:null;let c,r,n=0;
  do{c=1+Math.floor(Math.random()*w);r=d8();n++}while(setup&&g2&&n<200&&['red','blue'].includes((g2.cells[(c-1)+','+(r-1)]||{}).f));
  return `col ${c}, row ${r}${w===16?(c<=8?' (left mat)':' (right mat)'):''}`}
@@ -387,7 +432,7 @@ function endPhase(s,g){const dlg=$('#dlg');const win=g.target&&['red','blue'].fi
  <div class="row"><button class="btn pri" data-nf="red">${esc(g.names.red)} first</button><button class="btn pri" data-nf="blue">${esc(g.names.blue)} first</button><button class="btn" data-nf="">Skip</button><button class="btn" id="epX">Cancel</button></div></div>`;
  dlg.showModal();$('#epX').onclick=()=>dlg.close();
  dlg.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{dlg.close();g.round++;if(b.dataset.nf)g.first=b.dataset.nf;logG('Round '+g.round+' begins'+(g.first?', '+g.names[g.first]+' takes the first Turn':''));S.rollLast.W=S.rollLast.I='';renderPlay()})}
-function newGame(id){const s=byId(id);const g={sid:id,round:1,names:{red:'Red',blue:'Blue'},score:{red:0,blue:0},target:s.score&&s.score.target||null,counters:{},respawn:'normal',first:null,wd:{},log:[],at:Date.now()};
+function newGame(id){const s=byId(id);const g={sid:id,round:1,names:{red:'Red',blue:'Blue'},score:{red:0,blue:0},target:s.score&&s.score.target||null,counters:{},respawn:'normal',first:null,wd:{},pool:(S.game&&S.game.pool&&allPools().some(p=>p.id===S.game.pool))?S.game.pool:'all1',log:[],at:Date.now()};
  (s.counters||[]).forEach((c,i)=>{g.counters[i]=c.perSide?{red:c.start||0,blue:c.start||0}:{v:c.start||0}});
  S.game=g;S.rollLast={};logG('Game started: '+s.name);saveGame()}
 function logG(t){if(!S.game)return;S.game.log.unshift({r:S.game.round,t});S.game.log=S.game.log.slice(0,200);saveGame()}
@@ -432,7 +477,9 @@ ${achPanel(s,g)}
   ${att?`<details style="margin-top:8px"><summary>Respawn allowance calculator</summary><div class="two"><div class="fld"><label for="am-r">Red models</label><input type="number" id="am-r" min="0" value="${g.am?.red||''}"></div><div class="fld"><label for="am-b">Blue models</label><input type="number" id="am-b" min="0" value="${g.am?.blue||''}"></div></div><div class="row"><button class="btn sm" data-am="1">Short ×1</button><button class="btn sm" data-am="1.5">Medium ×1.5</button><button class="btn sm" data-am="2">Long ×2</button></div></details>`:''}
   <h3 style="font-size:22px;margin-top:14px">Dice</h3>
   ${s.btb?'':`<div class="roller"><div class="row" style="justify-content:space-between"><b>Weapon Drop</b><button class="btn sm" id="dW">Roll D8</button></div>
-   <div class="row small" style="margin-top:4px">${WD.map(m=>`<label class="row" style="gap:4px"><input type="checkbox" data-wd="${m}" ${g.wd[m]?'checked':''}>${m}</label>`).join('')}</div><div class="small mute">Ticked markers hold a weapon. Untick when one is picked up.</div>
+   <div class="row small" style="margin-top:4px;gap:6px"><label for="wpool">Weapon pool</label><select id="wpool" style="width:auto;min-height:34px;flex:1">${allPools().map(p=>`<option value="${p.id}" ${(g.pool||'all1')===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="btn sm" id="wpm">Pools…</button></div>
+   ${poolLeft(g)!==null&&g.deck?`<div class="small mute">${poolLeft(g)} weapons left in the pool</div>`:''}
+   <div class="row small" style="margin-top:4px">${WD.map(m=>`<label class="row" style="gap:4px"><input type="checkbox" data-wd="${m}" ${g.wd[m]?'checked':''}>${m}${g.wd[m]&&g.wdw&&g.wdw[m]?`: <b>${esc(g.wdw[m])}</b>`:''}</label>`).join('')}</div><div class="small mute">Ticked markers hold a weapon. Untick when one is picked up.</div>
    ${S.rollLast.W?`<div class="res">${esc(S.rollLast.W)}</div>`:''}</div>`}
   <div class="roller"><div class="row" style="justify-content:space-between"><b>Items</b><span class="row">${g.round===1?'<button class="btn sm" id="dI8">Place 8</button>':''}${s.btb&&g.round>1?'':`<button class="btn sm" id="dI">${g.round===1?'One':'Replenish'}</button>`}</span></div>
    ${s.grid&&!s.useImg?'':`<div class="small mute">${g.round===1?'Set-up Items: reroll any that land in a deployment zone.':'Replenished Items can land anywhere.'}</div>`}
@@ -451,13 +498,17 @@ ${achPanel(s,g)}
  document.querySelectorAll('[data-ach]').forEach(c=>c.onchange=()=>{const k=c.dataset.ach,n=c.dataset.an,a=ACH.list.find(x=>x.name===n);if(c.checked){g.ach[k][n]=1;g.score[k]+=a.vp}else{delete g.ach[k][n];g.score[k]=Math.max(0,g.score[k]-a.vp)}logG(`${g.names[k]} ${c.checked?'scored':'removed'} ${n} (${a.vp} VP) → ${g.score[k]}`);renderPlay();const d=document.querySelector('details.panel');if(d)d.open=true});
  $('#rNext').onclick=()=>endPhase(s,g);
  $('#first').onchange=e=>{g.first=e.target.value||null;if(g.first)logG(g.names[g.first]+' takes the first Turn');renderPlay()};
- document.querySelectorAll('[data-wd]').forEach(c=>c.onchange=()=>{g.wd[c.dataset.wd]=c.checked;saveGame()});
+ document.querySelectorAll('[data-wd]').forEach(c=>c.onchange=()=>{g.wd[c.dataset.wd]=c.checked;if(!c.checked&&g.wdw)delete g.wdw[c.dataset.wd];saveGame();renderPlay()});
  $('#rPrev').onclick=()=>{g.round=Math.max(1,g.round-1);saveGame();renderPlay()};
  const t=$('#tgt');if(t)t.onchange=e=>{g.target=+e.target.value||null;saveGame();renderPlay()};
  const rs=$('#rsp');if(rs)rs.onchange=e=>{g.respawn=e.target.value;saveGame();renderPlay()};
  document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{const m=+b.dataset.am,r=+$('#am-r').value||0,bl=+$('#am-b').value||0;g.am={red:r,blue:bl};const i=s.counters.findIndex(c=>c.calc==='attrition');g.counters[i]={red:Math.floor(r*m),blue:Math.floor(bl*m)};logG(`Respawns set: ${g.names.red} ${g.counters[i].red}, ${g.names.blue} ${g.counters[i].blue}`);renderPlay()});
  const dw=$('#dW');if(dw)dw.onclick=()=>{const full=WD.every(m=>g.wd[m]);let v,m,tries=[];do{v=d8();m=WD[Math.ceil(v/2)-1];tries.push(v)}while(!full&&g.wd[m]&&tries.length<50);
-  S.rollLast.W=`${tries.join(', ')} → marker ${m}${full?' (all full: replace that weapon)':''}`;g.wd[m]=true;logG('Weapon Drop '+S.rollLast.W);renderPlay()};
+  g.pool=g.pool||'all1';g.wdw=g.wdw||{};const old=full?g.wdw[m]:null;const p=poolById(g.pool);if(old&&!p.inf&&g.deck&&p.items[old])g.deck[old]=(g.deck[old]||0)+1;
+  const w=drawWeapon(g);if(w)g.wdw[m]=w;
+  S.rollLast.W=`${tries.join(', ')} → marker ${m}: ${w?w:'the weapon pool is empty'}${full&&w?' (all full: it replaces '+(old||'the weapon there')+')':''}`;if(w)g.wd[m]=true;logG('Weapon Drop '+S.rollLast.W);saveGame();renderPlay()};
+ const wp=$('#wpool');if(wp)wp.onchange=e=>{g.pool=e.target.value;g.deck=null;saveGame();toast('Weapon pool: '+poolById(g.pool).name);renderPlay()};
+ const wpm=$('#wpm');if(wpm)wpm.onclick=poolDlg;
  const di=$('#dI');if(di)di.onclick=()=>{S.rollLast.I=itemSpot(s,g.round===1);logG('Item at '+S.rollLast.I);renderPlay()};
  const di8=$('#dI8');if(di8)di8.onclick=()=>{const a=[];for(let i=0;i<8;i++)a.push(itemSpot(s,true));S.rollLast.I=a.join(' · ');logG('8 set-up Items: '+S.rollLast.I);renderPlay()};
  $('#dS').onclick=()=>{S.rollLast.S=d8();logG('Scatter: '+S.rollLast.S);renderPlay()};
