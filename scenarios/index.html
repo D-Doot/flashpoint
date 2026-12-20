@@ -377,14 +377,15 @@ function bindDetail(s,root){if(!s)return;const R=$(root);bindRot(R);
 
 /* ---------- play ---------- */
 const WD=['1-2','3-4','5-6','7-8'];
-const WPN_H="BR55 Battle Rifle|BR75 Battle Rifle|CQS48 Bulldog|H-165 Target Locator|M319 Grenade Launcher|M392 DMR|M41 SPNKr|M45 Shotgun|M6 Spartan Laser|M6C/SOCOM|M6G Magnum|M7057 Flamethrower|M7S SMG|M90 Shotgun|MA40 Assault Rifle|MA5K 'Avenger' Carbine|MLRS-2 Hydra|S7 Sniper Rifle|VK78 Commando".split('|'),WPN_A="Beam Rifle|Brute Shot|Cindershot|Concussion Rifle|Covenant Carbine|Disruptor|Energy Sword|Focus Rifle|Fuel Rod Gun|Gravity Hammer|Heatwave|Mangler|Mauler|Needle Rifle|Needler|Plasma Caster|Plasma Launcher|Plasma Pistol|Plasma Repeater|Plasma Rifle|Pulse Carbine|Ravager|Sentinel Beam|Shock Rifle|Skewer|Spike Rifle|Stalker Rifle|Storm Rifle".split('|'),WPN=[...WPN_H,...WPN_A].sort();
+const WPN_H="BR55 Battle Rifle|BR75 Battle Rifle|CQS48 Bulldog|H-165 Target Locator|M319 Grenade Launcher|M392 DMR|M41 SPNKr|M45 Shotgun|M6 Spartan Laser|M6C/SOCOM|M6G Magnum|M7057 Flamethrower|M7S SMG|M90 Shotgun|MA40 Assault Rifle|MA5K 'Avenger' Carbine|MLRS-2 Hydra|S7 Sniper Rifle|VK78 Commando".split('|'),WPN_A="Beam Rifle|Brute Shot|Cindershot|Concussion Rifle|Covenant Carbine|Disruptor|Energy Sword|Focus Rifle|Fuel Rod Gun|Gravity Hammer|Heatwave|Mangler|Mauler|Needle Rifle|Needler|Plasma Caster|Plasma Launcher|Plasma Pistol|Plasma Repeater|Plasma Rifle|Pulse Carbine|Ravager|Sentinel Beam|Shock Rifle|Skewer|Spike Rifle|Stalker Rifle|Storm Rifle".split('|'),WPN_DROP="Covenant Carbine|M41 SPNKr|Shock Rifle|Heatwave|Fuel Rod Gun|MLRS-2 Hydra|Stalker Rifle|Plasma Repeater|M7057 Flamethrower|M6 Spartan Laser|Needle Rifle|M6G Magnum|Brute Shot|Skewer|Mauler|BR75 Battle Rifle|Energy Sword|Focus Rifle|S7 Sniper Rifle|Gravity Hammer".split('|');
+const isHuman=w=>/[A-Z]+-?\d/.test(w);const WPN=WPN_DROP.slice().sort(),WPN_DH=WPN.filter(isHuman),WPN_DA=WPN.filter(w=>!isHuman(w));
 const allOf=(list,n)=>Object.fromEntries(list.map(w=>[w,n]));
 const POOLS_STD=[
  {id:'all1',name:'All weapons, one of each',items:allOf(WPN,1)},
  {id:'all2',name:'All weapons, two of each',items:allOf(WPN,2)},
  {id:'allinf',name:'All weapons, unlimited',items:allOf(WPN,1),inf:true},
- {id:'alien',name:'Alien weapons only (unlimited)',items:allOf(WPN_A,1),inf:true},
- {id:'human',name:'Human weapons only (unlimited)',items:allOf(WPN_H,1),inf:true},
+ {id:'alien',name:'Alien weapons only (unlimited)',items:allOf(WPN_DA,1),inf:true},
+ {id:'human',name:'Human weapons only (unlimited)',items:allOf(WPN_DH,1),inf:true},
  {id:'melee',name:'Melee weapons only (unlimited)',items:allOf(['Energy Sword','Gravity Hammer'],1),inf:true},
  {id:'griff',name:'Griffball (Gravity Hammers only)',items:{'Gravity Hammer':1},inf:true},
  {id:'swords',name:'Swords only (Energy Swords only)',items:{'Energy Sword':1},inf:true}];
@@ -405,11 +406,11 @@ function poolDlg(){const dlg=$('#dlg');const list=()=>`<div class="pad"><h3 styl
   <label class="row" style="margin:6px 0"><input type="checkbox" id="wp_pinf" ${p.inf?'checked':''} style="width:22px;height:22px"> Unlimited (a weapon that drops stays in the pool)</label>
   <div class="small mute">Set how many of each weapon are in the pool. 0 leaves it out. In an unlimited pool, a higher number makes that weapon more likely.</div>
   <div class="row" style="margin:6px 0"><button class="btn sm" data-pa="1">All 1</button><button class="btn sm" data-pa="0">All 0</button><button class="btn sm" data-ph="1">Human 1</button><button class="btn sm" data-pl="1">Alien 1</button></div>
-  ${[['Human',WPN_H],['Alien',WPN_A]].map(([h,l])=>`<h4 style="margin:8px 0 4px">${h}</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px">${l.map(w=>`<label class="row" style="justify-content:space-between;gap:6px"><span class="small">${esc(w)}</span><input type="number" min="0" max="20" data-pw="${esc(w)}" value="${p.items[w]||0}" style="width:64px;min-height:34px;padding:2px 6px"></label>`).join('')}</div>`).join('')}
+  ${[['Human',WPN_DH],['Alien',WPN_DA]].map(([h,l])=>`<h4 style="margin:8px 0 4px">${h}</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px">${l.map(w=>`<label class="row" style="justify-content:space-between;gap:6px"><span class="small">${esc(w)}</span><input type="number" min="0" max="20" data-pw="${esc(w)}" value="${p.items[w]||0}" style="width:64px;min-height:34px;padding:2px 6px"></label>`).join('')}</div>`).join('')}
   <div class="row" style="margin-top:10px"><button class="btn pri" id="wp_pS">Save pool</button><button class="btn" id="wp_pB">Back</button></div></div>`;
   const setAll=(l,n)=>dlg.querySelectorAll('[data-pw]').forEach(i=>{if(l.includes(i.dataset.pw))i.value=n});
   dlg.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>setAll(WPN,b.dataset.pa));
-  dlg.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>setAll(WPN_H,1));dlg.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>setAll(WPN_A,1));
+  dlg.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>setAll(WPN_DH,1));dlg.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>setAll(WPN_DA,1));
   $('#wp_pB').onclick=show;$('#wp_pS').onclick=()=>{const items={};dlg.querySelectorAll('[data-pw]').forEach(i=>{const n=Math.max(0,Math.min(20,parseInt(i.value)||0));if(n)items[i.dataset.pw]=n});
    if(!Object.keys(items).length){toast('Put at least one weapon in the pool');return}
    p.name=$('#wp_pn').value.trim()||'My weapon pool';p.inf=$('#wp_pinf').checked;p.items=items;if(!S.pools.includes(p))S.pools.push(p);savePools();
