@@ -123,6 +123,22 @@ dialog::backdrop{background:#0008}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 @media print{.hdr,.list,.noprint{display:none!important}.browse,.dgrid{display:block}body{background:#fff;color:#000}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#pv{position:fixed;inset:0;z-index:50;background:#e9ebe4;overflow:auto;color:#111}
+#pv .pvbar{position:sticky;top:0;background:#26301f;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
+#pv .pvbar .btn{background:#3a4630;color:#fff;border-color:#5a6a4a}
+#pv .pvbar .btn.pri{background:#c8d64a;color:#111}
+#pv .page{background:#fff;color:#111;max-width:800px;margin:16px auto;padding:28px 34px;box-shadow:0 2px 10px #0003;font-family:Saira,sans-serif;font-size:14px;line-height:1.45}
+#pv h1{font-family:"Saira Condensed",sans-serif;font-size:34px;margin:0}
+#pv h3{font-family:"Saira Condensed",sans-serif;font-size:21px;margin:14px 0 4px;break-after:avoid}
+#pv .sub{color:#444;font-size:13px;margin:2px 0 8px}
+#pv .pfacts{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:2px solid #111;border-bottom:1px solid #999;padding:6px 0;margin:8px 0 12px}
+#pv .pfacts b{font-family:"Saira Condensed",sans-serif;font-size:19px;margin-right:4px}
+#pv .pmap{break-inside:avoid;margin:0 auto 10px;max-width:600px}#pv .pmap svg,#pv .pmap img{width:100%;height:auto;display:block}
+#pv .pmap figcaption{font-size:12px;color:#333;margin-top:4px}
+#pv .roller{border:1px solid #999;border-radius:4px;padding:6px 8px;margin:6px 0;background:#fff;color:#111}#pv .roller .btn,#pv .roller .res{display:none}#pv .small.mute{color:#333}
+#pv table{border-collapse:collapse;width:100%;margin:6px 0 10px}#pv th,#pv td{border:1px solid #888;padding:3px 6px;text-align:left}
+#pv p{margin:0 0 8px}#pv ul,#pv ol{margin:0 0 8px;padding-left:22px}
+@media print{body.pvon>*:not(#pv){display:none!important}body.pvon #pv{position:static;overflow:visible;background:#fff}body.pvon #pv .pvbar{display:none}body.pvon #pv .page{box-shadow:none;margin:0;max-width:none;padding:0}@page{margin:14mm}}
 </style>
 </head>
 <body>
@@ -268,7 +284,7 @@ function detailHTML(s,preview){
   <button class="btn pri" data-act="play">Play this</button>
   <button class="btn" data-act="clone">${s.custom?'Edit':'Copy to builder'}</button>
   ${s.custom?'<button class="btn" data-act="export1">Export</button><button class="btn red" data-act="del">Delete</button>':''}
-  ${window.top===window?'<button class="btn" data-act="print">Print</button>':''}</div>`}</div>
+  <button class="btn" data-act="pview">Printer friendly</button></div>`}</div>
  ${s.flavour?`<p class="flav">${esc(s.flavour)}</p>`:''}
  <div class="facts">${scoreFacts(s).map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
  <div class="dgrid"><div>${mapH}
@@ -319,12 +335,43 @@ function mapFigure(s,btn,bare){const r=(S.rot[s.id]||0)%4;const useImg=s.map&&s.
 function bindRot(R){
  R.querySelectorAll('img[data-rot]').forEach(img=>{const r=+img.dataset.rot;if(r)rotImg(img,r,img.dataset.src)});
  R.querySelectorAll('[data-rot]').forEach(b=>{if(b.tagName!=='BUTTON')return;b.onclick=()=>{const id=b.dataset.rot;S.rot[id]=((S.rot[id]||0)+1)%4;LS.set('hfp-scenarios-rot-v1',S.rot);render()}})}
+S.pvBg=LS.get('hfp-scenarios-pvbg-v1',true);
+function printHTML(s){const r=(S.rot[s.id]||0)%4;let map='';
+ if(s.grid&&!s.useImg){let g=JSON.parse(JSON.stringify(rotatedGrid(s.grid,r)));if(!S.pvBg){delete g.bg;delete g.mats;delete g.bgRot}
+  const note=[s.mapCaption||'',gridLegend(s.grid,s.redrawn)].filter(Boolean).join(' ');let sv=gridSVG(g);if(!S.pvBg)sv=sv.replace('fill="#6d6a4f"','fill="#ffffff"').replace(/stroke="#fff"/g,'stroke="#666"').split('fill="#fff">W</text>').join('fill="#111">W</text>');
+  map=`<figure class="pmap">${sv}<figcaption>${esc(note)}</figcaption></figure>`}
+ else if(s.map&&s.map.img)map=`<figure class="pmap"><img src="${esc(s.map.img)}" alt="${esc(s.map.alt||'')}"${r?` style="transform:rotate(${r*90}deg)"`:''}>${s.map.caption?`<figcaption>${esc(s.map.caption)}</figcaption>`:''}</figure>`;
+ const rl=(s.rollers||[]).map((x,i)=>rollerHTML(x,'pv:'+i)).join('');
+ const sub=[s.custom?'Custom scenario':(s.set||''),s.tag&&s.tag!==s.set?s.tag:'',s.btb?'16x8 board':'8x8 board'].filter((v,i,a)=>v&&a.findIndex(x=>x.toLowerCase()===v.toLowerCase())===i).join(' · ');
+ return `<h1>${esc(s.name||'Untitled scenario')}</h1><div class="sub">${esc(sub)}</div>${s.flavour?`<p><i>${esc(s.flavour)}</i></p>`:''}
+ <div class="pfacts">${scoreFacts(s).map(f=>`<span><b>${esc(f[0])}</b>${esc(f[1])}</span>`).join('')}</div>${map}
+ ${rl?`<h3>Scenario dice</h3>${rl}`:''}
+ ${s.roundNotes&&Object.keys(s.roundNotes).length?`<h3>Round by round</h3>${Object.entries(s.roundNotes).sort((a,b)=>a[0]-b[0]).map(([k,t])=>`<p><b>Round ${esc(k)}:</b> ${esc(t)}</p>`).join('')}`:''}
+ ${s.intro?md(s.intro):''}${(s.sections||[]).map(x=>'<h3>'+esc(x.h)+'</h3>'+md(x.md)).join('')}`}
+function openPrint(s){let pv=$('#pv');if(!pv){pv=document.createElement('div');pv.id='pv';document.body.appendChild(pv)}
+ const draw=()=>{pv.innerHTML=`<div class="pvbar" role="toolbar"><b style="font-family:'Saira Condensed';font-size:20px;margin-right:auto">Printer friendly</b>
+  ${s.grid&&!s.useImg&&s.grid.bg?`<label class="row" style="gap:6px"><input type="checkbox" id="pvBg" ${S.pvBg?'checked':''} style="width:20px;height:20px"> Board picture (untick to save ink)</label>`:''}
+  <button class="btn pri" id="pvPrint">Print</button><button class="btn" id="pvDl">Download page</button><button class="btn" id="pvX">Close</button></div><div class="page">${printHTML(s)}</div>`;
+  const cb=$('#pvBg');if(cb)cb.onchange=e=>{S.pvBg=e.target.checked;LS.set('hfp-scenarios-pvbg-v1',S.pvBg);draw()};
+  $('#pvX').onclick=closePrint;$('#pvPrint').onclick=()=>{try{window.print()}catch(e){toast('Printing is blocked here: use Download page, then print that file.')}};
+  $('#pvDl').onclick=()=>downloadPrint(s,pv.querySelector('.page').innerHTML)};
+ document.body.classList.add('pvon');draw();pv.scrollTop=0}
+function closePrint(){const pv=$('#pv');if(pv)pv.remove();document.body.classList.remove('pvon')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv'))closePrint()});
+async function downloadPrint(s,html){
+ const urls=[...new Set([...html.matchAll(/(?:href|src)="(maps\/[^"]+)"/g)].map(m=>m[1]))];
+ for(const u of urls){try{const b=await (await fetch(u)).blob();const d=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)});html=html.split('"'+u+'"').join('"'+d+'"')}catch(e){}}
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').match(/#pv [^{}]*\{[^}]*\}/g).join('\n').replace(/#pv /g,'');
+ const doc=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(s.name||'Scenario')}</title><style>body{margin:0;background:#fff}${css}.page{box-shadow:none!important;margin:0 auto!important;max-width:800px!important;padding:28px 34px!important}@media print{.page{padding:0!important;max-width:none!important}@page{margin:14mm}}</style></head><body><div class="page">${html}</div></body></html>`;
+ const name=(s.name||'scenario').replace(/[^\w-]+/g,'_')+'-printable.html',blob=new Blob([doc],{type:'text/html'});
+ try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data:blob});return}}catch(e){if(e&&e.code==='declined')return}
+ const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function bindDetail(s,root){if(!s)return;const R=$(root);bindRot(R);
  R.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>{const i=+b.dataset.roll.split(':').pop();doRoll(s.rollers[i],b.dataset.roll);if(S.tab==='play'){logG(s.rollers[i].label+': '+S.rollLast[b.dataset.roll].text);if(S.rollLast[b.dataset.roll].sum&&s.score&&s.score.targetFromPick){S.game.target=S.rollLast[b.dataset.roll].sum*2;saveGame()}}render()});
  R.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
   if(a==='play'){newGame(s.id);go('play')}
   if(a==='clone'){openDraft(s);go('builder')}
-  if(a==='print'){try{window.print()}catch(e){}}
+  if(a==='pview')openPrint(s);
   if(a==='export1')exportCustom([s]);
   if(a==='del')confirmDlg(`Delete “${s.name}”? This can't be undone unless you exported it.`,()=>{S.custom=S.custom.filter(x=>x.id!==s.id);saveCustom();S.sel=BUILT[0].id;render()})})}
 
