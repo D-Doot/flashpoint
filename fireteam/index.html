@@ -2832,10 +2832,15 @@ function commit(mut,msg){hist.push(JSON.stringify(S));if(hist.length>60)hist.shi
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());store.set(KEY,S);render()}
 
 // does the fireteam satisfy a "needs" list? plain = name/card type, @ = unit keyword, # = weapon name
-function meets(needs){return S.units.some(m=>{const u=unitDef(m.unit);if(!u)return false;
+// custom units may carry custom.unitType (unit builder); kind-based needs then use it instead of the name
+const UKINDS=['Marine','ODST','Spartan','Sangheili','Unggoy','Kig-Yar','Jiralhanae','Mgalekgolo',"San'Shyuum",'Other'];
+const NEED_KIND={'spartan':'Spartan','odst':'ODST','unsc marine':'Marine','marine':'Marine','jiralhanae':'Jiralhanae','sangheili':'Sangheili','unggoy':'Unggoy','kig-yar':'Kig-Yar','mgalekgolo':'Mgalekgolo',"san'shyuum":"San'Shyuum"};
+function uKind(u){const t=u&&u._cust&&u.custom&&u.custom.unitType;return typeof t==='string'&&UKINDS.includes(t)?t:null}
+function meets(needs){return S.units.some(m=>{const u=unitDef(m.unit);if(!u)return false;const kind=uKind(u);
  const ws=[...u.weapons.map(w=>w.name),aW(m)&&W(aW(m))?.name].filter(Boolean);
  return needs.some(n=>n[0]==='@'?u.keywords.some(k=>k.toLowerCase().startsWith(n.slice(1).toLowerCase()))
   :n[0]==='#'?ws.some(w=>w.toLowerCase().includes(n.slice(1).toLowerCase()))
+  :kind&&NEED_KIND[n.toLowerCase()]?NEED_KIND[n.toLowerCase()]===kind
   :(u.name+' '+u.cardType).toLowerCase().includes(n.toLowerCase()))})}
 
 // ---------- rendering ----------
