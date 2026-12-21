@@ -155,13 +155,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <p class="note" id="modeNote"></p>
    </div>
    <div class="panel" id="basePanel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 class="h" style="margin:0">1. Base unit</h2><button class="btn sm" id="baseTog" type="button" aria-expanded="true" aria-controls="baseBody" hidden>Minimise</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 class="h" style="margin:0">1. Base unit</h2><span style="display:flex;gap:6px"><button class="btn sm" id="reset" type="button" title="Undo every change and start again from this base unit">Reset unit</button><button class="btn sm" id="baseTog" type="button" aria-expanded="true" aria-controls="baseBody" hidden>Minimise</button></span></div>
     <p class="note" id="baseSum" hidden style="margin:6px 0 0"></p>
     <div id="baseBody">
     <label class="l" for="fac">Faction</label>
     <select class="f" id="fac"></select>
     <label class="l" for="unit">Unit</label>
     <select class="f" id="unit"></select>
+    <label class="chk" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:14px"><input type="checkbox" id="keepChg" checked> Keep my changes when I change the base unit</label>
     <label class="l" for="utype">Unit type</label>
     <select class="f" id="utype"></select>
     <label class="l" for="tpl">Card art from</label>
@@ -245,7 +246,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
      <button class="btn" id="pasteTgl">Paste unit link</button>
      <button class="btn" id="impBuild">Import unit</button>
      <button class="btn" id="copy">Copy as text</button>
-     <button class="btn" id="reset">Reset</button>
     </div>
     <div id="pasteBox" hidden style="margin-top:8px"><div style="display:flex;gap:6px"><input id="pasteIn" type="text" placeholder="Paste a unit link (…#cu-…)" style="flex:1;min-width:0" aria-label="Unit link"><button class="btn pri" id="pasteGo">Open</button></div><p class="note" id="pasteMsg">Opens a unit someone shared with you. It replaces what is in the builder now, so save that first if you want to keep it.</p></div>
    </div>
@@ -879,7 +879,25 @@ function renderKwDefs(){const q=$('#kwq').value.trim().toLowerCase(),tag=kwKinds
 function setTab(t){['build','saved','weapons','kw','model'].forEach(k=>{$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)});try{$('#t-'+t).scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}if(t==='saved')renderSaved();if(t==='model')renderModel();if(t==='kw')renderKwDefs()}
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('#fac').addEventListener('change',e=>{S.fid=e.target.value;S.dest='';S.portrait='';S.pv='';S.utype='';const fc=facCH(),c=fc.find(c=>c.id===S.cid)||fc.find(c=>c.spartan)||fc[0];S.cid=c.id;S.tpl=c.units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillUnits();fillTpl();fillWeapons();render()});
-$('#unit').addEventListener('change',e=>{S.portrait='';S.pv='';S.utype='';S.cid=e.target.value;S.tpl=ch().units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillTpl();fillWeapons();render()});
+// Josh 2026-12-21: switching the base unit keeps the design (final stats, keywords in Full mode, weapons, name, portrait) unless "Keep my changes" is off
+function rebase(cid){const prevC=ch(),prev=result(),pu=tpl(),pt={...S.tune},keepW=S.wid,ut=S.utype;
+ S.cid=cid;S.tpl=ch().units[0].id;S.ev=false;S.grenOff=false;
+ const u=tpl(),n=v=>statOf(v),lim=(k,v)=>{const[a,b]=tuneLimits(k);return Math.max(a,Math.min(b,v))},t=blankTune();
+ if(isAdv()){['RA','FI','SV'].forEach(k=>{const a=n(prev.stats[k]),b=n(u.stats[k]);if(a!=null&&b!=null)t[k]=lim(k,b-a)});
+  const sp=v=>parseInt(String(v).split('/')[0])||0;t.SP=lim('SP',sp(prev.stats.SP)-sp(u.stats.SP));
+  t.AR=lim('AR',(parseInt(prev.stats.AR)||0)-(parseInt(u.stats.AR)||0));t.HP=lim('HP',(parseInt(prev.stats.HP)||0)-(parseInt(u.stats.HP)||0));
+  const pm=kwMap(prev.kws),bm=kwMap(u.keywords);t.ES=lim('ES',(pm['Energy Shield']||0)-(bm['Energy Shield']||0));t.TAC=lim('TAC',(pm['Tactician']||0)-(bm['Tactician']||0))}
+ S.tune=t;
+ if(isFull()){const skip=k=>/^(Energy Shield|Tactician)\b/.test(k)||k===HVT,want=prev.kws.filter(k=>!skip(k)),base=u.keywords.filter(k=>!skip(k)),wm=kwMap(want),bm=kwMap(base);
+  S.kwAdd={};S.kwDel=[];base.forEach(k=>{const nm=kwKey(k);if(!(nm in wm))S.kwDel.push(nm)});
+  want.forEach(k=>{const nm=kwKey(k);if(!(nm in bm))S.kwAdd[nm]=KW_LEVELLED[nm]?wm[nm]:1;else if(KW_LEVELLED[nm]&&wm[nm]!==bm[nm])S.kwAdd[nm]=wm[nm]})}
+ else{S.kwAdd={};S.kwDel=[]}
+ S.wid=keepW;if(!ccOf())S.cc='both';if(prevC.species!==ch().species)S.pv='';S.utype=ut||'';
+ fixWid();if(!W[S.wid])S.wid=wDefault(u)}
+function freshBase(cid){S.portrait='';S.pv='';S.utype='';S.cid=cid;S.tpl=ch().units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl())}
+const keepChg=()=>$('#keepChg').checked;
+$('#unit').addEventListener('change',e=>{if(keepChg())rebase(e.target.value);else freshBase(e.target.value);fillTpl();fillWeapons();render()});
+$('#keepChg').checked=localStorage.getItem('cub-keepchg')!=='0';$('#keepChg').addEventListener('change',e=>localStorage.setItem('cub-keepchg',e.target.checked?'1':'0'));
 $('#tpl').addEventListener('change',e=>{S.tpl=e.target.value;S.wid=wDefault(tpl());S.grenOff=false;S.gren='';fillTpl();render()});
 $('#wq').addEventListener('input',fillWeapons);
 $('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;S.wid=b.dataset.w;
@@ -949,7 +967,9 @@ $('#pasteTgl').addEventListener('click',()=>{const b=$('#pasteBox');b.hidden=!b.
 $('#pasteGo').addEventListener('click',async()=>{if(await openUnitCode($('#pasteIn').value)){$('#pasteIn').value='';$('#pasteBox').hidden=true}});
 $('#pasteIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pasteGo').click()});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(asText(snapshot()));toast('Copied')}catch(e){toast('Copy was blocked by the browser')}});
-$('#reset').addEventListener('click',()=>{S.tune=blankTune();S.ev=false;S.name='';S.gren='';S.grenOff=false;S.kwAdd={};S.kwDel=[];render()});
+// Josh 2026-12-21: reset needs a second tap to confirm
+$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!b._arm){b._arm=1;b.textContent='Tap again to reset';b.classList.add('pri');clearTimeout(b._t);b._t=setTimeout(()=>{b._arm=0;b.textContent='Reset unit';b.classList.remove('pri')},4000);return}
+ clearTimeout(b._t);b._arm=0;b.textContent='Reset unit';b.classList.remove('pri');const leg=S.legend;freshBase(S.cid);S.name='';S.legend=false;fillTpl();fillWeapons();render();toast(leg?'Unit reset (custom Legend turned off)':'Unit reset to the base unit')});
 $('#mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
  if(m==='full'&&S.mode!=='full'&&S.ev&&!tpl().keywords.some(k=>k.startsWith('Evade'))){S.kwAdd.Evade=1;S.ev=false}
  S.mode=m;render()});
