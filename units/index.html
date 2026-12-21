@@ -162,6 +162,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <select class="f" id="fac"></select>
     <label class="l" for="unit">Unit</label>
     <select class="f" id="unit"></select>
+    <label class="l" for="utype">Unit type</label>
+    <select class="f" id="utype"></select>
     <label class="l" for="tpl">Card art from</label>
     <select class="f" id="tpl"></select>
     <p class="note" id="unitInfo"></p>
@@ -381,6 +383,12 @@ function portOpts(){const c=ch();if(!c||!c.naked)return[];return c.species?(PORT
 function defPortKey(){const o=portOpts();if(!o.length)return'';if(o.some(p=>p[0]===S.pv))return S.pv;const c=ch(),f=c.fid,k=c.species&&c.species.k;
  if(k==='human')return f==='odst-corps'?'odst_m':'marine_m';if(k==='jiralhanae')return f==='jiralhanae-hunting-party'?'jir_jhp':f==='covenant'?'jir_cov':'jir_ban';
  const sfx=f==='banished'?'_ban':'_cov';return(o.find(p=>p[0].endsWith(sfx))||o[0])[0]}
+// Josh 2026-12-21: players pick what kind of unit it is (rules such as Special Orders and Spartan Killer name these)
+const UTYPES=['Marine','ODST','Spartan','Sangheili','Unggoy','Kig-Yar','Jiralhanae','Mgalekgolo',"San'Shyuum",'Other'];
+function inferType(c){if(!c)return'Other';if(c.species){const k=c.species.k;return k==='human'?(c.fid==='odst-corps'?'ODST':'Marine'):c.species.n}
+ const n=c.name;if(/^Spartan|Master Chief|Noble|Horvath/.test(n))return'Spartan';if(/^ODST|Dare|Buck/.test(n))return'ODST';if(/Marine|Johnson/.test(n))return'Marine';
+ for(const t of['Sangheili','Unggoy','Kig-Yar','Jiralhanae','Mgalekgolo',"San'Shyuum"])if(n.startsWith(t))return t;return'Other'}
+const utype=()=>UTYPES.includes(S.utype)?S.utype:inferType(ch());
 const BLANK_BONUS=0;// Josh 2026-12-19 tried +4, then chose 0: rules-only blanks rebuild official units within 0.2 pts on average
 const SP2_STEP=1.76;// no rule prices the second Move value; a step is priced at half a first-value step (3.52)
 // price each species blank with the house rules, as if a naked unit had been tuned to it
@@ -405,7 +413,7 @@ const tpl=()=>{const c=ch();return c.units.find(u=>u.id===S.tpl)||c.units[0]};
 
 // ---------- state ----------
 const blankTune=()=>({RA:0,FI:0,SV:0,SP:0,AR:0,HP:0,ES:0,TAC:0});
-function defState(){const c=CH.find(c=>c.fid==='unsc'&&c.name==='Spartan Zvezda')||CH[0];return{mode:'basic',fid:c.fid,cid:c.id,tpl:c.units[0].id,wid:'s7-sniper-rifle',gren:'',cc:'both',tune:blankTune(),ev:false,kwAdd:{},kwDel:[],name:'',dest:'',wid2:'',portrait:'',pv:'',dual:false,wkAdd:{}}}
+function defState(){const c=CH.find(c=>c.fid==='unsc'&&c.name==='Spartan Zvezda')||CH[0];return{mode:'basic',fid:c.fid,cid:c.id,tpl:c.units[0].id,wid:'s7-sniper-rifle',gren:'',cc:'both',tune:blankTune(),ev:false,kwAdd:{},kwDel:[],name:'',dest:'',wid2:'',portrait:'',pv:'',utype:'',dual:false,wkAdd:{}}}
 // ---------- modes: Basic = weapon + grenade, Advanced = + stat tuning, Full = + any keyword ----------
 const MODES={basic:'Swap the weapon and add a grenade.',advanced:'Basic, plus stat tuning (RA, FI, SV, move, armour, health, shields, Tactician).',full:'Advanced, plus add or remove any unit keyword, including Evade or Evade (Reckless).'};
 const isAdv=()=>S.mode!=='basic',isFull=()=>S.mode==='full';
@@ -436,7 +444,7 @@ const DUAL_W=new Set(['disruptor','m6c-socom','m6g-magnum','m7s-smg','needler','
 const DUAL_BASE=1,DUAL_K=0.5;// Josh chose 1 + 0.5 × pick-up
 const GREN_TXT='Custom keyword. Every grenade this model has becomes 2 use: grenades on its card, grenades assigned to it from supply (bought before a game), and grenades it picks up in battle.';
 const DUAL_TXT='Custom keyword. The model carries a pair of this weapon. When it attacks with it, choose one: fire it twice, as if the model had Fast Transition, but only for this weapon; or fire it once at one target with +1 die and +2 Weight of Fire, but it cannot use Optics if the weapon has it.';
-const canDual=()=>/^(Spartan|Sangheili)\b/.test(ch().name)&&DUAL_W.has(S.wid);
+const canDual=()=>['Spartan','Sangheili'].includes(utype())&&DUAL_W.has(S.wid);
 const dualOn=()=>!!S.dual&&canDual();
 const SEC_K=0.75;const sv=w=>FIXED_W[w.name]!=null?FIXED_W[w.name]:w.pts*SEC_K;const svTxt=w=>FIXED_W[w.name]!=null?'builder price':`${w.pts} pt pick-up × ${SEC_K}`;// house price for a second weapon: pick-up pts × SEC_K (Josh chose 0.75)
 const SUPPORT_MAX=25;// house rule: a Support base costing more than this loses Support
@@ -505,7 +513,7 @@ function cost(){const c=ch(),w=W[S.wid];const off=c.vals.find(v=>v.u.defaultWeap
  // Josh: a keyword price edited away from the default that this unit actually uses also marks the price as designer set
  const kwEd=isFull()?[...tpl().keywords.filter(k=>S.kwDel.includes(kwKey(k))).map(kwKey),...Object.keys(S.kwAdd)].filter(n=>n in KW_DEFAULT&&KWP[n]!==KW_DEFAULT[n]):[];
  const cwUsed=[W[S.wid],w2()].filter(x=>x&&x.cw).map(x=>x.name);const ckUsed=isFull()?[...Object.keys(S.kwAdd||{}).filter(n=>S.kwAdd[n]&&userKw(n)),...wkOn().map(([n])=>n).filter(userKw)]:[];
- return{total,raw,calc,forced,kwEd,cwUsed,ckUsed,designer:forced||kwEd.length>0||cwUsed.length>0||ckUsed.length>0,lines,official:!forced&&!S.legend&&official&&!(ccOf()&&ccOf().house&&ccMode()!=='base')&&!(tc-ccc)&&!swc&&!(isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length||wkOn().length))&&!(S.wid2==='none'&&sideOf())&&!dualOn(),offUnit:off&&off.u}}
+ return{total,raw,calc,forced,kwEd,cwUsed,ckUsed,designer:forced||kwEd.length>0||cwUsed.length>0||ckUsed.length>0,lines,official:!forced&&!S.legend&&official&&!(ccOf()&&ccOf().house&&ccMode()!=='base')&&!(tc-ccc)&&!swc&&!(isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length||wkOn().length))&&!(S.wid2==='none'&&sideOf())&&!dualOn()&&utype()===inferType(ch()),offUnit:off&&off.u}}
 
 // ---------- UI: selectors ----------
 function fillFactions(){$('#fac').innerHTML=D.factions.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')+'<option value="custom">Custom (any unit)</option>';$('#fac').value=S.fid}
@@ -602,6 +610,7 @@ const builtGren=()=>{const n=new Set(tpl().weapons.map(p=>p.name));return D.gren
 const grenGone=()=>!!S.grenOff&&!!builtGren();
 const sideGone=()=>{const sd=sideOf();return !!sd&&(S.wid2==='none'||!!w2())};
 function fillDual(){const ok=canDual();$('#dualWrap').hidden=!ok;if(!ok)return;$('#dual').checked=!!S.dual;$('#dualLab').textContent=`Dual wield: carry a pair of ${W[S.wid].name}s`;$('#dualK').textContent=`${DUAL_BASE} + ${DUAL_K} × pick-up pts (+${Math.round((DUAL_BASE+DUAL_K*W[S.wid].pts)*10)/10} for this weapon)`}
+function fillUtype(){const it=inferType(ch()),v=utype();$('#utype').innerHTML=UTYPES.map(t=>`<option value="${t}"${t===v?' selected':''}>${t}${t===it?' (default)':''}</option>`).join('')}
 function fillPortrait(){const po=portOpts(),pk=defPortKey();$('#pVarWrap').hidden=po.length<2;$('#pVar').innerHTML=po.map(p=>`<option value="${p[0]}"${p[0]===pk?' selected':''}>${p[1]}</option>`).join('');$('#pPrompt').value=portraitPrompt();$('#pState').textContent=S.portrait?'(in use)':'';$('#pDel').hidden=!S.portrait}
 function fillSec(){if(S.wid2&&S.wid2===S.wid)S.wid2='';const sd=sideOf();if(!sd&&S.wid2==='none')S.wid2='';const q=$('#sq').value.trim().toLowerCase(),on=new Set(tpl().weapons.filter(p=>p.name!==tpl().defaultWeapon&&!(sd&&p.name===sd.name)).map(p=>p.name));
  const ws=[...D.weapons,...cwList()].filter(w=>w.id!==S.wid&&!(sd&&w.id===sd.id)&&(!q||(w.name+' '+w.profiles.map(p=>p.keywords.join(' ')).join(' ')).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
@@ -656,7 +665,7 @@ function fillClosest(k){const el=$('#closest');try{if(k.official){el.hidden=true
  if(!best){el.hidden=true;return}const u=best.o.u,diff=Math.round((k.total-u.pts)*10)/10;
  el.textContent=`Closest official: ${u.name} (${u.defaultWeapon}) ${u.pts} pts · yours ${k.total}${k.designer?'*':''} (${diff>0?'+':''}${diff})`;
  el.classList.toggle('far',Math.abs(diff)>=5);el.title='Tap to see that official card';el.dataset.card=u.card||'';el.dataset.name=u.name+' ('+u.defaultWeapon+')';el.hidden=false;const box=$('#cmpBox');if(box&&!box.hidden&&box.dataset.card!==el.dataset.card){box.dataset.card=el.dataset.card;$('#cmpImg').src=el.dataset.card;$('#cmpName').textContent=el.dataset.name}}catch(e){el.hidden=true}}
-function render(){fixWid();fillTune();fillDest();fillPortrait();fillDual();const c=ch(),w=W[S.wid],k=cost();
+function render(){fixWid();fillTune();fillDest();fillUtype();fillPortrait();fillDual();const c=ch(),w=W[S.wid],k=cost();
  $('#tot').innerHTML=`${k.total}${k.designer?'*':''}<small> pts</small>`;fillClosest(k);
  $('#totNote').textContent=k.forced?`* Designer set price: the standard rules give ${k.calc} pts.`:k.kwEd.length?`* Designer set price: uses your edited keyword price for ${k.kwEd.join(', ')}, not the standard rules.`:k.cwUsed.length?`* Designer set price: carries custom weapon ${k.cwUsed.join(', ')}, priced by its designer, not the standard rules.`:k.ckUsed.length?`* Designer set price: uses player-made keyword ${k.ckUsed.join(', ')}, priced by its designer, not the standard rules.`:k.official?'Official points, this is a standard loadout':(Object.values(effTune()).some(Boolean)||evOn()||isFull()&&(S.kwDel.length||Object.keys(S.kwAdd).length)?'Estimate. Weapon swap is usually within 1 pt; stat tuning is rougher':'Estimate, usually within 1 pt of how the designers price swaps');
  $('#bd').innerHTML=k.lines.map(([a,b])=>`<span>${esc(a)}</span><b>${b>=0&&k.lines[0][0]!==a?'+':''}${(Math.round(b*10)/10).toFixed(Math.abs(b-Math.round(b))<.05?0:1)}</b>`).join('')+`<span class="sum">Total, rounded</span><b class="sum">${k.total}</b>`;
@@ -713,7 +722,7 @@ function snapshot(){const c=ch(),u=tpl(),w=W[S.wid],k=cost(),r=result(k.total);
  {const sw=w2();if(sw)sw.profiles.forEach(p=>rows.push({name:sw.name,cw:!!sw.cw,range:p.range,ap:p.ap,keywords:p.keywords,hi:true}))}
  const g=S.gren&&D.grenades.find(x=>x.id===S.gren);if(g)rows.push({name:g.name,range:g.range,ap:g.ap,keywords:g.keywords});
  {const sd=sideOf(),gone=sideGone();const bg=grenGone()&&builtGren();base.filter(p=>p.range!=='CC'&&!(gone&&sd&&p.name===sd.name)&&!(bg&&p.name===bg.name)).forEach(p=>rows.push(p))}
- return{v:1,cwMain:!!w.cw,grenOff:grenGone(),wkAdd:{...(S.wkAdd||{})},dual:dualOn(),portrait:S.portrait||'',pv:S.pv||'',defPortrait:S.portrait?'':defPortKey(),wid2:S.wid2==='none'&&sideOf()?'none':(w2()?S.wid2:''),weapon2:w2()?w2().name:'',hidePts:!!S.hidePts,facName:isCustomFac()?(S.facName||'').trim():'',facCol:isCustomFac()?(S.facCol||''):'',fid:c.fid,team:destOf(),dest:S.dest||'',cid:c.id,tpl:u.id,wid:w.id,mode:S.mode,gren:S.gren,cc:S.cc,kwAdd:{...S.kwAdd},kwDel:[...S.kwDel],tune:{...S.tune},ev:S.ev,name:S.name.trim()||(u.naked?(u.species&&ch().species?'Custom '+ch().species.n:'Custom unit'):''),/* Josh 2026-12-19: species blanks default to 'Custom <species>' */naked:!!u.naked,
+ return{v:1,cwMain:!!w.cw,grenOff:grenGone(),wkAdd:{...(S.wkAdd||{})},dual:dualOn(),portrait:S.portrait||'',pv:S.pv||'',utype:utype(),defPortrait:S.portrait?'':defPortKey(),wid2:S.wid2==='none'&&sideOf()?'none':(w2()?S.wid2:''),weapon2:w2()?w2().name:'',hidePts:!!S.hidePts,facName:isCustomFac()?(S.facName||'').trim():'',facCol:isCustomFac()?(S.facCol||''):'',fid:c.fid,team:destOf(),dest:S.dest||'',cid:c.id,tpl:u.id,wid:w.id,mode:S.mode,gren:S.gren,cc:S.cc,kwAdd:{...S.kwAdd},kwDel:[...S.kwDel],tune:{...S.tune},ev:S.ev,name:S.name.trim()||(u.naked?(u.species&&ch().species?'Custom '+ch().species.n:'Custom unit'):''),/* Josh 2026-12-19: species blanks default to 'Custom <species>' */naked:!!u.naked,
   ccUp:cc&&cm==='both'?{...cc}:null,cardType:S.legend?'Legend':(r.kws.includes('Support')?'Support':'Core')===u.tier?u.cardType:(r.kws.includes('Support')?'Support':'Core')+' Unit',baseId:u.id,card:u.naked?(destOf()==='custom'&&!(S.facCol||'')?'tpl:neutral':(CARD_TPL[c.fid]?'tpl:'+c.fid:u.card)):u.card,tplNeutral:!!(u.naked&&destOf()==='custom'&&!(S.facCol||'')),unitName:u.name,tier:S.legend||u.tier==='Legend'?'Legend':(r.kws.includes('Support')?'Support':'Core'),legend:!!S.legend,weapon:w.name,pts:k.total,forced:!!k.forced,designer:!!k.designer,calcPts:k.calc,official:k.official,stats:r.stats,kws:r.kws,changed:r.changed,rows,saved:Date.now()}}
 // cross-faction: recolour the card frame from the home faction's palette to the fielding faction's (portrait left alone)
 // anchors sampled from the real cards: lightness and saturation of the dark, mid and light frame colours
@@ -767,7 +776,8 @@ async function drawCard(cv,e){if(!e.card)return;const tok=(cv._tok=(cv._tok||0)+
  // subtitle
  x.fillStyle=hb;x.fillRect(sx-6,88,Math.min(560,tl-sx+40),26);x.fillStyle='rgba(255,255,255,.85)';x.textAlign='left';x.font='500 17px Saira';
  const tf=e.team||e.fid,fac=(tf==='custom'&&e.facName?e.facName:FACNAME[tf]||(D.factions.find(f=>f.id===tf)||{}).name||'').toUpperCase();
- x.fillText(`${fac} • ${e.tier==='Legend'?'LEGEND':e.tier==='Support'?'SUPPORT UNIT':'CORE UNIT'} • ${e.official&&tf===e.fid?'STANDARD':'CUSTOM'}`,sx,102);
+ const ut=e.official||!e.utype||e.utype==='Other'?'':e.utype.toUpperCase()+' ';
+ x.fillText(`${fac} • ${ut}${e.tier==='Legend'?'LEGEND':e.tier==='Support'?'SUPPORT UNIT':'CORE UNIT'} • ${e.official&&tf===e.fid?'STANDARD':'CUSTOM'}`,sx,102);
  // points tag
  const tb=(()=>{const d=x.getImageData(956,66,10,16).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}return`rgb(${r/n|0},${g/n|0},${b/n|0})`})();
  x.fillStyle=tb;x.fillRect(tl+26,52,968-(tl+26),40);x.fillStyle='#fff';x.textAlign='right';
@@ -813,7 +823,7 @@ async function exportUnit(e){const cv=document.createElement('canvas');cv.width=
   defaultWeapon:e.weapon,pts:e.pts,stats:{...e.stats},keywords:[...e.kws],weapons,
   ...(e.ccUp?{ccUpgrade:{name:e.ccUp.name,cost:e.ccUp.cost,range:e.ccUp.range,ap:e.ccUp.ap,keywords:[...(e.ccUp.keywords||[])],replaces:e.ccUp.replaces}}:{}),
   notes:`Custom unit built from ${e.unitName}${e.baseId?' ('+e.baseId+')':''} with the custom unit builder.${e.designer||e.forced?' Points marked * are a designer set price: the person who made this unit set or changed them, so they are not priced by the standard rules.':''}${e.team==='custom'?' Custom faction'+(e.facName?' "'+e.facName+'"':'')+': '+e.fid+' unit.':(e.team||e.fid)!==e.fid?' Cross-faction: '+e.fid+' unit fielded by '+e.team+'.':''}`,
-  custom:{faction:e.team||e.fid,factionName:e.team==='custom'?(e.facName||'Custom'):undefined,factionColor:e.team==='custom'&&e.facCol?e.facCol:undefined,homeFaction:e.fid,crossFaction:e.team!=='custom'&&(e.team||e.fid)!==e.fid,customFaction:e.team==='custom',baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official,forcedPrice:!!e.forced,designerPrice:!!(e.designer||e.forced),calculatedPts:e.forced?e.calcPts:undefined,builder:builderState(e)},
+  custom:{unitType:e.utype||undefined,faction:e.team||e.fid,factionName:e.team==='custom'?(e.facName||'Custom'):undefined,factionColor:e.team==='custom'&&e.facCol?e.facCol:undefined,homeFaction:e.fid,crossFaction:e.team!=='custom'&&(e.team||e.fid)!==e.fid,customFaction:e.team==='custom',baseUnit:e.baseId||null,baseName:e.unitName,mode:e.mode||'advanced',official:!!e.official,forcedPrice:!!e.forced,designerPrice:!!(e.designer||e.forced),calculatedPts:e.forced?e.calcPts:undefined,builder:builderState(e)},
   card:cv.toDataURL('image/jpeg',0.9)}}
 async function exportFile(list,send){const units=[];for(const e of list)units.push(await exportUnit(e));
  const fid=new Set(list.map(e=>e.fid));
@@ -868,8 +878,8 @@ function renderKwDefs(){const q=$('#kwq').value.trim().toLowerCase(),tag=kwKinds
  $('#kwDefs').innerHTML=rows.map(r=>`<div class="kwdef"><h3>${esc(starKw(r.n))} ${r.g.unit?'<span class="tag">unit</span>':''}${r.g.weapon?'<span class="tag">weapon</span>':''}${r.house?'<span class="tag std">custom keyword</span>':''}${r.mine?`<span class="tag">${r.mine.pts>0?'+':''}${r.mine.pts} pts${r.mine.max>1?' per level, max '+r.mine.max:''}</span><button class="btn sm" data-cked="${esc(r.n)}">Edit</button><button class="btn sm" data-ckdel="${esc(r.n)}">Delete</button>`:''}</h3><p>${esc(r.t)}</p></div>`).join('')||'<p class="note">No keyword matches.</p>'}
 function setTab(t){['build','saved','weapons','kw','model'].forEach(k=>{$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)});try{$('#t-'+t).scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}if(t==='saved')renderSaved();if(t==='model')renderModel();if(t==='kw')renderKwDefs()}
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
-$('#fac').addEventListener('change',e=>{S.fid=e.target.value;S.dest='';S.portrait='';S.pv='';const fc=facCH(),c=fc.find(c=>c.id===S.cid)||fc.find(c=>c.spartan)||fc[0];S.cid=c.id;S.tpl=c.units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillUnits();fillTpl();fillWeapons();render()});
-$('#unit').addEventListener('change',e=>{S.portrait='';S.pv='';S.cid=e.target.value;S.tpl=ch().units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillTpl();fillWeapons();render()});
+$('#fac').addEventListener('change',e=>{S.fid=e.target.value;S.dest='';S.portrait='';S.pv='';S.utype='';const fc=facCH(),c=fc.find(c=>c.id===S.cid)||fc.find(c=>c.spartan)||fc[0];S.cid=c.id;S.tpl=c.units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillUnits();fillTpl();fillWeapons();render()});
+$('#unit').addEventListener('change',e=>{S.portrait='';S.pv='';S.utype='';S.cid=e.target.value;S.tpl=ch().units[0].id;S.tune=blankTune();S.ev=false;S.kwAdd={};S.kwDel=[];S.gren='';S.grenOff=false;S.wid2='';S.dual=false;S.wkAdd={};S.cc='both';S.forcePts='';S.wid=wDefault(tpl());fillTpl();fillWeapons();render()});
 $('#tpl').addEventListener('change',e=>{S.tpl=e.target.value;S.wid=wDefault(tpl());S.grenOff=false;S.gren='';fillTpl();render()});
 $('#wq').addEventListener('input',fillWeapons);
 $('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;S.wid=b.dataset.w;
@@ -889,7 +899,7 @@ const UNIT_LINK_BASE=location.origin+location.pathname;const B32='abcdefghijklmn
 function b32e(u8){let o='',b=0,v=0;for(const x of u8){v=(v<<8)|x;b+=8;while(b>=5){o+=B32[(v>>>(b-5))&31];b-=5}}if(b)o+=B32[(v<<(5-b))&31];return o}
 function b32d(t){const o=[];let b=0,v=0;for(const c of t){const i=B32.indexOf(c);if(i<0)throw new Error('bad code');v=(v<<5)|i;b+=5;if(b>=8){o.push((v>>>(b-8))&255);b-=8}}return new Uint8Array(o)}
 async function zipU(u8,dir){const cs=dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
-const LINK_KEYS=['legend','mode','fid','team','dest','cid','tpl','wid','gren','grenOff','cc','kwAdd','kwDel','tune','name','hidePts','facName','facCol','wid2','dual','wkAdd','pv'];
+const LINK_KEYS=['legend','mode','fid','team','dest','cid','tpl','wid','gren','grenOff','cc','kwAdd','kwDel','tune','name','hidePts','facName','facCol','wid2','dual','wkAdd','pv','utype'];
 // a unit link holds the builder settings, not the card or the portrait (too big for a link)
 async function unitLink(e){const b=builderState(e);const o={v:1};LINK_KEYS.forEach(k=>{if(b[k]!==undefined&&b[k]!==''&&b[k]!==false)o[k]=b[k]});
  if(b.forced||Object.keys(b.keywordPrices).length){o.pts=e.pts}
@@ -907,7 +917,7 @@ async function openUnitCode(h){const m=String(h).trim().match(/cu-([a-z2-7]+)/);
   const r=mergeCustomKw(o.ck);const rw=mergeCustomW(o.cw);r.added.push(...rw.added);r.clash.push(...rw.clash);const st={...o};delete st.ck;delete st.cw;delete st.v;if(o.pts!=null){st.forced=true;st.pts=o.pts}
   if(openState(st)){let t='Opened a shared unit. Press Save unit to keep it.';if(r.added.length)t+=' Added: '+r.added.join(', ')+'.';if(r.clash.length)t+=' Your own '+r.clash.join(', ')+' was kept.';toast(t);return true}return false}
  catch(err){toast('That unit link is damaged or incomplete.');return false}}
-function openState(s){if(!CH.find(c=>c.id===s.cid)||!W[s.wid]){toast('That unit is no longer in the data');return false}S={...defState(),mode:s.mode||'advanced',fid:s.team==='custom'?'custom':s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,legend:!!s.legend,forcePts:s.forced?String(s.pts):'',facName:s.facName||'',facCol:s.facCol||'',wid2:s.wid2||'',portrait:s.portrait||'',pv:s.pv||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render();return true}
+function openState(s){if(!CH.find(c=>c.id===s.cid)||!W[s.wid]){toast('That unit is no longer in the data');return false}S={...defState(),mode:s.mode||'advanced',fid:s.team==='custom'?'custom':s.fid,cid:s.cid,tpl:s.tpl,wid:s.wid,gren:s.gren||'',grenOff:!!s.grenOff,cc:s.cc||'both',kwAdd:{...(s.kwAdd||{})},kwDel:[...(s.kwDel||[])],tune:{...blankTune(),...s.tune},ev:!!s.ev,name:s.name||'',dest:s.dest||'',hidePts:!!s.hidePts,legend:!!s.legend,forcePts:s.forced?String(s.pts):'',facName:s.facName||'',facCol:s.facCol||'',wid2:s.wid2||'',portrait:s.portrait||'',pv:s.pv||'',utype:s.utype||'',dual:!!s.dual,wkAdd:{...(s.wkAdd||{})}};if(S.ev){S.ev=false;if(!tpl().keywords.some(k=>k.startsWith('Evade')))S.kwAdd.Evade=1;S.mode='full'}fillFactions();fillUnits();fillTpl();fillWeapons();setTab('build');render();return true}
 let impOpen=false;$('#impBtn').addEventListener('click',()=>{impOpen=false;$('#impFile').click()});
 $('#impBuild').addEventListener('click',()=>{impOpen=true;$('#impFile').click()});
 $('#impFile').addEventListener('change',async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
@@ -985,6 +995,7 @@ $('#kwDefs').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#kwf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;KWF=b.dataset.kf;renderKwDefs()});
 $('#dual').addEventListener('change',e=>{S.dual=e.target.checked;render()});
 $('#pDel').addEventListener('click',()=>{S.portrait='';render()});
+$('#utype').addEventListener('change',e=>{S.utype=e.target.value===inferType(ch())?'':e.target.value;render()});
 $('#pVar').addEventListener('change',e=>{S.pv=e.target.value;render()});
 $('#slist').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;S.wid2=b.dataset.s;render()});
 $('#sq').addEventListener('input',()=>fillSec());
