@@ -207,7 +207,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
    </div>
    <div class="panel" id="kwPanel">
     <h2 class="h">Keywords</h2>
-    <p class="note" style="margin-top:0">Remove any keyword the unit has, or add any unit keyword. Prices are house estimates; edit them below. Energy Shield and Tactician use the Fine-tune steppers.</p>
+    <p class="note" style="margin-top:0">Remove any keyword the unit has, or add any unit keyword. Prices are house estimates; edit them below. Energy Shield and Tactician can be set here or with the Fine-tune steppers; both stay in step.</p>
     <div id="kwList"></div>
     <label class="l" for="kwSel">Add a keyword</label>
     <div class="kwadd"><select class="f" id="kwSel"></select><select class="f" id="kwLvl" aria-label="Level"></select><button class="btn" id="kwAdd">Add</button></div>
@@ -630,6 +630,11 @@ function fillKw(){const u=tpl(),fmt=v=>(v>0?'+':'')+(Math.round(v*10)/10);
  const isEv=k=>/^Evade/.test(k),have=u.keywords.filter(k=>!KW_FIXED.has(kwKey(k)));
  const rows=have.map(k=>{const del=S.kwDel.includes(kwKey(k));return`<div class="kwrow${del?' del':''}"><span title="${esc(kwDesc(kwKey(k)))}">${esc(k)}</span><b>${del?fmt(-kwPrice(kwKey(k),kwLvl(k))):''}</b><button class="btn sm" data-kwdel="${esc(kwKey(k))}">${del?'Keep':'Remove'}</button></div>`})
   .concat(Object.entries(S.kwAdd).map(([n,l])=>`<div class="kwrow"><span title="${esc(kwDesc(n))}">${esc(starKw(KW_LEVELLED[n]?n+'('+l+')':n))} <span class="tag std">added</span></span><b>${fmt(kwPrice(n,l))}</b><button class="btn sm" data-kwrm="${esc(n)}">Remove</button></div>`));
+ // Josh 2026-12-22: Energy Shield and Tactician also live in the keyword list (same values as the Fine-tune steppers)
+ {const bm=kwMap(u.keywords);TUNE_KW.forEach(([n,k])=>{const base=bm[n]||0,lv=base+(S.tune[k]||0),[lo,hi]=tuneLimits(k),max=base+hi;if(!lv&&!base)return;
+  const pr=tuneKwCost(k,base,S.tune[k]||0),tag=lv!==base?' <span class="tag std">'+(lv>base?'added':'changed')+'</span>':'';
+  if(!lv){rows.push(`<div class="kwrow del"><span title="${esc(kwDesc(n))}">${esc(n)}(${base})</span><b>${fmt(pr)}</b><button class="btn sm" data-tkw="${k}" data-lv="${base}">Keep</button></div>`);return}
+  rows.push(`<div class="kwrow"><span title="${esc(kwDesc(n))}">${esc(n)} <select class="f" data-tkwsel="${k}" aria-label="${esc(n)} level" style="width:auto;display:inline-block;padding:2px 6px">${Array.from({length:max},(_,i)=>`<option${i+1===lv?' selected':''}>${i+1}</option>`).join('')}</select>${tag}</span><b>${pr?fmt(pr):''}</b><button class="btn sm" data-tkw="${k}" data-lv="0">Remove</button></div>`)})}
  wkOn().forEach(([n,l])=>rows.push(`<div class="kwrow"><span title="${esc(kwDesc(n))}">${esc(starKw(wkLabel(n,l)))} <span class="tag std">on ${esc(W[S.wid].name)}</span></span><b>${fmt(wkPrice(n,l))}</b><button class="btn sm" data-wkrm="${esc(n)}">Remove</button></div>`));
  $('#kwList').innerHTML=rows.join('')||'<p class="note">No keywords to edit.</p>';
  {const wo=Object.keys(WKW).filter(n=>!(S.wkAdd||{})[n]).sort(),cur=$('#wkSel').value;$('#wkWrap').hidden=!Object.keys(WKW).length;
@@ -637,10 +642,16 @@ function fillKw(){const u=tpl(),fmt=v=>(v>0?'+':'')+(Math.round(v*10)/10);
   const m=(WKW[$('#wkSel').value]||{}).max||1;$('#wkLvl').innerHTML=m>1?Array.from({length:m},(_,i)=>`<option>${i+1}</option>`).join(''):'<option value="1">–</option>';$('#wkLvl').disabled=m<2;$('#wkAddBtn').disabled=!wo.length}
  const hk=new Set(u.keywords.map(kwKey).concat(Object.keys(S.kwAdd)));
  const evAct=u.keywords.some(k=>isEv(k)&&!S.kwDel.includes(kwKey(k)))||Object.keys(S.kwAdd).some(isEv);
- const opts=Object.keys(KWP).filter(n=>!hk.has(n)&&!(isEv(n)&&evAct)).sort();
- const cur=$('#kwSel').value;$('#kwSel').innerHTML=opts.map(n=>`<option value="${esc(n)}">${esc(n)} (${KWP[n]>0?'+':''}${KWP[n]}${KW_LEVELLED[n]?' per level':''})</option>`).join('');if(opts.includes(cur))$('#kwSel').value=cur;
- const lv=KW_LEVELLED[$('#kwSel').value];$('#kwLvl').innerHTML=lv?Array.from({length:lv},(_,i)=>`<option>${i+1}</option>`).join(''):'<option value="1">–</option>';$('#kwLvl').disabled=!lv;$('#kwAdd').disabled=!opts.length;
+ const rk=kwMap(result().kws),opts=Object.keys(KWP).concat(TUNE_KW.filter(([n])=>!rk[n]).map(([n])=>n)).filter(n=>!hk.has(n)||(TUNE_KW.some(t=>t[0]===n)&&!rk[n])).filter(n=>!(isEv(n)&&evAct)).sort();
+ const cur=$('#kwSel').value;$('#kwSel').innerHTML=opts.map(n=>`<option value="${esc(n)}">${esc(n)} (${tkwLabel(n)||((KWP[n]>0?'+':'')+KWP[n]+(KW_LEVELLED[n]?' per level':''))})</option>`).join('');if(opts.includes(cur))$('#kwSel').value=cur;
+ const lv=KW_LEVELLED[$('#kwSel').value]||tkwMax($('#kwSel').value);$('#kwLvl').innerHTML=lv?Array.from({length:lv},(_,i)=>`<option>${i+1}</option>`).join(''):'<option value="1">–</option>';$('#kwLvl').disabled=!lv;$('#kwAdd').disabled=!opts.length;
  $('#kwPrices').innerHTML=`<table><thead><tr><th>Keyword</th><th class="n">Points</th></tr></thead><tbody>${Object.keys(KWP).sort().map(n=>`<tr><td title="${esc(kwDesc(n))}">${esc(n)}${KW_LEVELLED[n]?' (per level)':''}</td><td class="n"><input type="number" step="0.5" data-kwp="${esc(n)}" value="${KWP[n]}" aria-label="${esc(n)} points"></td></tr>`).join('')}</tbody></table>`}
+const TUNE_KW=[['Energy Shield','ES'],['Tactician','TAC']];
+const tuneKwCost=(k,base,t)=>k==='ES'?esCost(base,t):t*M.c.TAC;
+const tkwKey=n=>(TUNE_KW.find(t=>t[0]===n)||[])[1];
+const tkwMax=n=>{const k=tkwKey(n);if(!k)return 0;return(kwMap(tpl().keywords)[n]||0)+tuneLimits(k)[1]};
+const tkwLabel=n=>{const k=tkwKey(n);if(!k)return'';return k==='ES'?'levels cost 2 / 3 / 3 / 5, max 4':'+'+M.c.TAC+' per level'};
+const setTkw=(k,lv)=>{const n=TUNE_KW.find(t=>t[1]===k)[0],base=kwMap(tpl().keywords)[n]||0,[lo,hi]=tuneLimits(k);S.tune[k]=Math.max(lo,Math.min(hi,lv-base))};
 const kwDesc=n=>{const d=D.keywords[n]||D.keywords[n.replace(/\(.*\)$/,'')]||'';return(typeof d==='string'?d:JSON.stringify(d)).slice(0,300)};
 
 /* Closest official unit (design aid; not on the card or in exports). Distance = builder step prices. */
@@ -1025,10 +1036,12 @@ $('#ccSel').addEventListener('change',e=>{S.cc=e.target.value;render()});
 $('#destSel').addEventListener('change',e=>{S.dest=e.target.value;render()});
 $('#baseTog').addEventListener('click',()=>{BASEMIN=!BASEMIN;LS.set('cub-basemin',BASEMIN);render()});
 $('#kwSel').addEventListener('change',fillKw);
-$('#kwAdd').addEventListener('click',()=>{const n=$('#kwSel').value;if(!n)return;if(S.kwDel.includes(n)){S.kwDel=S.kwDel.filter(x=>x!==n)}else S.kwAdd[n]=KW_LEVELLED[n]?+$('#kwLvl').value||1:1;render()});
+$('#kwAdd').addEventListener('click',()=>{const n=$('#kwSel').value;if(!n)return;if(tkwKey(n)){setTkw(tkwKey(n),+$('#kwLvl').value||1);render();return}if(S.kwDel.includes(n)){S.kwDel=S.kwDel.filter(x=>x!==n)}else S.kwAdd[n]=KW_LEVELLED[n]?+$('#kwLvl').value||1:1;render()});
 $('#kwList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.kwdel){const n=b.dataset.kwdel;S.kwDel=S.kwDel.includes(n)?S.kwDel.filter(x=>x!==n):[...S.kwDel,n]}
+ if(b.dataset.tkw)setTkw(b.dataset.tkw,+b.dataset.lv);
  if(b.dataset.kwrm)delete S.kwAdd[b.dataset.kwrm];if(b.dataset.wkrm&&S.wkAdd)delete S.wkAdd[b.dataset.wkrm];render()});
+$('#kwList').addEventListener('change',e=>{const sl=e.target.closest('[data-tkwsel]');if(!sl)return;setTkw(sl.dataset.tkwsel,+sl.value);render()});
 $('#wkSel').addEventListener('change',fillKw);
 $('#wkAddBtn').addEventListener('click',()=>{const n=$('#wkSel').value;if(!n)return;S.wkAdd={...(S.wkAdd||{}),[n]:+$('#wkLvl').value||1};render()});
 $('#kwPrices').addEventListener('change',e=>{const i=e.target.closest('[data-kwp]');if(!i)return;const v=parseFloat(i.value);if(isNaN(v))return;KWP[i.dataset.kwp]=v;
