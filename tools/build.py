@@ -58,6 +58,12 @@ FIRETEAM_INBOX_JS = """
 """ % INBOX_KEY
 
 
+def link_js(app):
+    # optional link + switch button between the two Play modes (tools/link/)
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'link')
+    return ''.join(open(os.path.join(d, f), encoding='utf-8').read() for f in ('common.js', app + '.js'))
+
+
 def in_main(html, js, app):
     # the apps wrap their main script in a { } block, so add code inside it
     end = '\n}\n</script>'
@@ -102,6 +108,10 @@ def patch(app, html):
         html = in_main(html, UNITS_SEND_JS, app)
     if app == 'fireteam':
         html = in_main(html, FIRETEAM_INBOX_JS, app)
+        html = rep(html, "if(tt){disarmTurn();turn++;", "if(tt){disarmTurn();if(fplNext())return;turn++;", app)
+        html = in_main(html, link_js(app), app)
+    if app == 'scenarios':
+        html = in_main(html, link_js(app), app)
     # the site is always dark: resolve light-dark(a,b) to b so older browsers (before Chrome 123) get the colours too
     html = re.sub(r'light-dark\(([^,()]+),([^()]+)\)', lambda m: m.group(2).strip(), html)
     assert 'light-dark(' not in html, app
