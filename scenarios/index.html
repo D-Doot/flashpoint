@@ -440,7 +440,7 @@ function poolDlg(){const dlg=$('#dlg');const list=()=>`<div class="pad"><h3 styl
  show();if(!dlg.open)dlg.showModal()}
 
 function itemSpot(s,setup){const w=(s.board||'8x8')==='16x8'?16:8,g2=s.grid&&!s.useImg?s.grid:null;let c,r,n=0;
- do{c=1+Math.floor(Math.random()*w);r=d8();n++}while(setup&&g2&&n<200&&['red','blue'].includes((g2.cells[(c-1)+','+(r-1)]||{}).f));
+ do{c=1+Math.floor(Math.random()*w);r=d8();n++}while(g2&&n<500&&((setup&&['red','blue'].includes((g2.cells[(c-1)+','+(r-1)]||{}).f))||(S.game&&S.game.items&&S.game.items[(c-1)+','+(r-1)])));
  S.lastSpot=[c-1,r-1];return `col ${c}, row ${r}${w===16?(c<=8?' (left mat)':' (right mat)'):''}`}
 function endPhase(s,g){const dlg=$('#dlg');const win=g.target&&['red','blue'].filter(k=>g.score[k]>=g.target);
  dlg.innerHTML=`<div class="pad"><h3 style="font-size:26px">End Phase, round ${g.round}</h3>
