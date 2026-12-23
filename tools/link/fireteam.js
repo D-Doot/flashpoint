@@ -17,12 +17,11 @@ function fplToggle(){const l=fplGet();if(l.on){l.on=false;fplSet(l);fplDress();r
  const g=store.get(FPL_SGAME,null);if(!g||g.round===turn)return fplOn(turn);
  $('#rpIn').innerHTML=`<h3>Which round is it?</h3><div class="sub">The fireteam is on turn ${turn} and the scenario is on round ${g.round}. Pick the one to use for both. Trackers and scores stay as they are.</div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px"><button data-rpclose>Cancel</button><button class="pri" data-fplr="${g.round}">Round ${g.round}</button><button class="pri" data-fplr="${turn}">Round ${turn}</button></div>`;$('#rp').hidden=false}
 function fplDress(){const on=fplGet().on,b=$('#fplLink');b.setAttribute('aria-pressed',on);b.textContent=on?'Scenario: linked':'Link scenario';
- $('#fplGo').classList.toggle('on',on);
- const nav=$('#tvNav');if(nav.children.length&&!nav.querySelector('.fpgo'))nav.insertAdjacentHTML('beforeend',`<button type="button" class="fpgo" aria-label="Switch to the scenario" title="Switch to the scenario">${FPL_ICON}<span> Scenario</span></button>`);
- const n2=nav.querySelector('.fpgo');if(n2)n2.classList.toggle('on',on)}
+ $('#fplGo').classList.toggle('on',on);}
 {const st=document.createElement('style');st.textContent=`.tvt #fplGo{vertical-align:middle;margin:0 12px 0 0;min-height:40px;padding:2px 12px;border:1px solid #5a6650;border-radius:6px;background:#1c2219;color:#e9ece4;font:700 16px "Saira Condensed",Saira,sans-serif;cursor:pointer;white-space:nowrap}
-#tvNav .fpgo{order:4;flex:none;min-width:46px;padding:0 10px;font:700 16px "Saira Condensed",Saira,sans-serif}#tv.mob .tvbar:has(~#tvNav .fpgo) #fplGo{display:none}@media(max-width:600px){#tvNav .fpgo{padding:0}#tvNav .fpgo span{display:none}}.tvt #fplGo.on,#tvNav .fpgo.on{border-color:#3ec7f2;color:#3ec7f2}`;document.head.appendChild(st);
- $('#tvTurn2').insertAdjacentHTML('afterend',`<button type="button" class="fpgo" id="fplGo" title="Switch to the scenario's Play tab">${FPL_ICON} Scenario</button>`);
+.tvt #fplGo.on{border-color:#3ec7f2;color:#3ec7f2}
+@media(max-width:600px){.tvt .turn,.tvt .nxt,.tvt #fplGo{margin-right:6px}.tvt .turn{font-size:20px;padding:3px 8px}.tvt .turn.rsT{font-size:17px;padding:5px 8px}.tvt .nxt{padding-left:10px;padding-right:10px}.tvt #fplGo{min-width:44px;padding:2px 8px}.tvt #fplGo span{display:none}}`;document.head.appendChild(st);
+ $('#tvTurn2').insertAdjacentHTML('afterend',`<button type="button" class="fpgo" id="fplGo" aria-label="Switch to the scenario" title="Switch to the scenario's Play tab">${FPL_ICON}<span> Scenario</span></button>`);
  $('#tvTeam').insertAdjacentHTML('beforebegin','<button type="button" id="fplLink" title="Optional: keep the round and new games in step with the scenario\'s Play tab"></button>');
  const r0=renderTV;renderTV=function(){r0();fplDress()};
  $('#tv').addEventListener('click',e=>{if(e.target.closest('.fpgo'))return fplSwitch('scenarios','fireteam');if(e.target.closest('#fplLink'))return fplToggle();
