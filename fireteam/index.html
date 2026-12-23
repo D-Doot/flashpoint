@@ -3466,7 +3466,7 @@ $('#tv').addEventListener('click',e=>{const ocd=e.target.closest('#tv .ovr [data
  const tt=e.target.closest('#tvTurn,#tvTurn2,#tvTurn3');if(tt&&!tt.classList.contains('armed')){tt.classList.add('armed');tt.textContent=tt.id==='tvTurn3'?`Tap: turn ${turn+1}`:tt.id==='tvTurn2'?`Tap again: turn ${turn+1}`:`Tap again: start turn ${turn+1}`;clearTimeout(tvArmT);tvArmT=setTimeout(disarmTurn,4000);return}
  if(!tt)disarmTurn();
  if(e.target.closest('#tvResetYes')){$('#rp').hidden=true;game={};store.set(GAME,game);turn=1;store.set('hfp-builder-turn-v1',turn);toast('Trackers cleared for a new game.',false);return renderTV()}
- if(tt){disarmTurn();turn++;store.set('hfp-builder-turn-v1',turn);let rg=0;Object.values(game).forEach(g=>{if(!g)return;g.act=0;const ms=mset(g,'sh');if(ms.size){const a=[...ms].sort((x,y)=>x-y);a.pop();g.sh=a;rg++}});store.set(GAME,game);toast(`Turn ${turn}: activations cleared${rg?`, ${rg} unit${rg>1?'s':''} regained 1 shield`:''}.`,false);return renderTV()}
+ if(tt){disarmTurn();if(fplNext())return;turn++;store.set('hfp-builder-turn-v1',turn);let rg=0;Object.values(game).forEach(g=>{if(!g)return;g.act=0;const ms=mset(g,'sh');if(ms.size){const a=[...ms].sort((x,y)=>x-y);a.pop();g.sh=a;rg++}});store.set(GAME,game);toast(`Turn ${turn}: activations cleared${rg?`, ${rg} unit${rg>1?'s':''} regained 1 shield`:''}.`,false);return renderTV()}
  const pkb=e.target.closest('[data-pk]');if(pkb){pkU=pkb.dataset.pk;pkPend=null;pkQ='';return renderPK()}
  const rs=e.target.closest('[data-respawn]');if(rs){const id=rs.dataset.respawn,o_=game[id]||{};const a_=o_.act,n_=(o_.rs||0)+1;game[id]={rs:n_};if(a_)game[id].act=a_;store.set(GAME,game);toast(`Unit respawned (${n_} this game): health, shields, one-use kit and bought loadout restored.`,false);return renderTV()}
  if(e.target.closest('#tvReset')){$('#rpIn').innerHTML=`<h3>Start a new game?</h3><div class="sub">This clears every unit's health, shields, used items, activations and picked-up gear, and resets the turn counter to 1. Your fireteam itself is not changed.</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button data-rpclose>Cancel</button><button class="pri" id="tvResetYes">Yes, new game</button></div>`;$('#rp').hidden=false;return}const s_=e.target.closest('[data-tvs]');if(s_){prefs.tvSize=s_.dataset.tvs;store.set(PREF,prefs);return renderTV()}const c=e.target.closest('[data-card]');if(c&&!(c.closest('#tvGrid .tray')&&nearBox(c,e)))showCard(c.dataset.card)});
@@ -3543,6 +3543,59 @@ $('#saved').addEventListener('click',e=>{const s=store.get(SAVES,[]);
   importCustom(q.map(o=>({name:'Custom unit builder',text:async()=>JSON.stringify(o)})))}
  take();addEventListener('storage',e=>{if(e.key===K)take()});addEventListener('pageshow',take);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)take()})})();
+
+// ---- Play mode link between the fireteam builder and the scenarios (site only) ----
+// Linking is optional. While on, both Play modes share one round number and one "new game".
+// The shared record: {on, s: stamp of the last linking, n: stamp of the last new game, r: round}
+const FPL_K='fp-link-v1',FPL_TURN='hfp-builder-turn-v1',FPL_SGAME='hfp-scenarios-game-v1';
+const fplGet=()=>{try{return JSON.parse(localStorage.getItem(FPL_K)||'null')||{on:false}}catch(e){return{on:false}}};
+const fplSet=l=>{try{localStorage.setItem(FPL_K,JSON.stringify(l))}catch(e){}};
+const fplHost=(()=>{try{return window.parent!==window&&window.parent.fpTabs&&window.parent.fpTabs.play?window.parent.fpTabs:null}catch(e){return null}})();
+const FPL_ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
+// show the other app's Play mode; outside the toolkit's tabs, reopen both tools as tabs so each keeps its place
+function fplSwitch(to,from){if(fplHost)fplHost.play(to);else location.href='../#play='+to+'&with='+from}
+let fplMine=store.get('hfp-link-ft-v1',{});
+const fplKeep=(l,hi)=>{fplMine={s:l.s,n:l.n,r:turn,hi};store.set('hfp-link-ft-v1',fplMine);store.set(FPL_TURN,turn);store.set(GAME,game)};
+// move to round r. Activations clear and shields regain 1 per round, but never twice for the same round (the scenario can step back)
+function fplTo(l,r){const steps=Math.max(0,r-(fplMine.hi||1));let rg=0;turn=r;
+ if(steps)Object.values(game).forEach(g=>{if(!g)return;g.act=0;const a=[...mset(g,'sh')].sort((x,y)=>x-y);if(a.length){a.splice(Math.max(0,a.length-steps));g.sh=a;rg++}});
+ fplKeep(l,Math.max(fplMine.hi||1,r));
+ toast(steps?`Round ${r}: activations cleared${rg?`, ${rg} unit${rg>1?'s':''} regained shields`:''}.`:`Back in step on round ${r}. Trackers are unchanged.`,false)}
+function fplSync(){const l=fplGet();if(l.on){
+  if(l.s!==fplMine.s){turn=l.r;fplKeep(l,l.r)}
+  else if(l.n!==fplMine.n){disarmTurn();game={};turn=l.r;fplKeep(l,l.r);toast('New game: trackers cleared.',false)}
+  else if(l.r!==fplMine.r){disarmTurn();fplTo(l,l.r)}}
+ fplDress();if($('#tv').classList.contains('show')&&D&&S)renderTV()}
+// Next turn pressed here while linked: advance the shared round
+function fplNext(){const l=fplGet();if(!l.on)return false;l.r=turn+1;fplSet(l);fplTo(l,l.r);renderTV();return true}
+function fplOn(r){const l={on:true,s:Date.now(),n:0,r};fplSet(l);fplSync();toast(`Linked to the scenario on round ${r}. Rounds and new games now stay in step.`,false)}
+function fplToggle(){const l=fplGet();if(l.on){l.on=false;fplSet(l);fplDress();return toast('Unlinked. Both keep what they have.',false)}
+ const g=store.get(FPL_SGAME,null);if(!g||g.round===turn)return fplOn(turn);
+ $('#rpIn').innerHTML=`<h3>Which round is it?</h3><div class="sub">The fireteam is on turn ${turn} and the scenario is on round ${g.round}. Pick the one to use for both. Trackers and scores stay as they are.</div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px"><button data-rpclose>Cancel</button><button class="pri" data-fplr="${g.round}">Round ${g.round}</button><button class="pri" data-fplr="${turn}">Round ${turn}</button></div>`;$('#rp').hidden=false}
+function fplDress(){const on=fplGet().on,b=$('#fplLink');b.setAttribute('aria-pressed',on);b.textContent=on?'Scenario: linked':'Link scenario';
+ $('#fplGo').classList.toggle('on',on);
+ const nav=$('#tvNav');if(nav.children.length&&!nav.querySelector('.fpgo'))nav.insertAdjacentHTML('beforeend',`<button type="button" class="fpgo" aria-label="Switch to the scenario" title="Switch to the scenario">${FPL_ICON}<span> Scenario</span></button>`);
+ const n2=nav.querySelector('.fpgo');if(n2)n2.classList.toggle('on',on)}
+{const st=document.createElement('style');st.textContent=`.tvt #fplGo{vertical-align:middle;margin:0 12px 0 0;min-height:40px;padding:2px 12px;border:1px solid #5a6650;border-radius:6px;background:#1c2219;color:#e9ece4;font:700 16px "Saira Condensed",Saira,sans-serif;cursor:pointer;white-space:nowrap}
+#tvNav .fpgo{order:4;flex:none;min-width:46px;padding:0 10px;font:700 16px "Saira Condensed",Saira,sans-serif}#tv.mob .tvbar:has(~#tvNav .fpgo) #fplGo{display:none}@media(max-width:600px){#tvNav .fpgo{padding:0}#tvNav .fpgo span{display:none}}.tvt #fplGo.on,#tvNav .fpgo.on{border-color:#3ec7f2;color:#3ec7f2}`;document.head.appendChild(st);
+ $('#tvTurn2').insertAdjacentHTML('afterend',`<button type="button" class="fpgo" id="fplGo" title="Switch to the scenario's Play tab">${FPL_ICON} Scenario</button>`);
+ $('#tvTeam').insertAdjacentHTML('beforebegin','<button type="button" id="fplLink" title="Optional: keep the round and new games in step with the scenario\'s Play tab"></button>');
+ const r0=renderTV;renderTV=function(){r0();fplDress()};
+ $('#tv').addEventListener('click',e=>{if(e.target.closest('.fpgo'))return fplSwitch('scenarios','fireteam');if(e.target.closest('#fplLink'))return fplToggle();
+  const p=e.target.closest('[data-fplr]');if(p){$('#rp').hidden=true;return fplOn(+p.dataset.fplr)}
+  const l=fplGet();if(!l.on)return;
+  if(e.target.closest('#tvReset'))$('#rpIn .sub').textContent+=' The scenario is linked, so its round, score and log restart too. To keep them, cancel and unlink first.';
+  if(e.target.closest('#tvResetYes')){l.n=Date.now();l.r=1;fplSet(l);fplKeep(l,1)}});
+ addEventListener('storage',e=>{if(e.key===FPL_K)fplSync()});fplSync();
+ // full screen covers the toolkit page, not just this tab, so it survives switching to the scenario
+ if(fplHost){document.addEventListener('click',e=>{const b=e.target.closest('#tvFs,#tvFsX');if(b){e.stopPropagation();fplHost.fs(b.id==='tvFs').catch(()=>toast('Full screen is blocked here. Use your browser\'s full-screen key (F11) instead.',false))}else if(e.target.closest('#tvClose'))fplHost.fs(false)},true);
+  window.fpFs=on=>{$('#tv').classList.toggle('fs',on);setTimeout(mobScroll,150)};window.fpFs(fplHost.isFs())}
+ // arriving from the scenario: straight back to Play mode, restoring the last fireteam if this tab has only just loaded
+ window.fpPlay=()=>{if(!D||!S)return setTimeout(window.fpPlay,150);if($('#tv').classList.contains('show'))return;
+  if(!S.units.length&&lastSession)$('#resumeYes').click();
+  if(!S.units.length){if(fplHost)fplHost.fs(false);return toast('Add some units first, then open Play mode.',false)}
+  if(turn>1||Object.keys(game).length)openTV();else $('#tvOpen').click()};/* the list check only runs before a game, not on the way back into one */
+ if(fplHost&&fplHost.want('fireteam'))window.fpPlay()}
 
 }
 </script>
