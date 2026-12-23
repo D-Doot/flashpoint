@@ -232,6 +232,15 @@ function gridSVG(g,edit){
    if(c.v&&c.t!=='VP')o+=`<text x="${cx}" y="${cy-U*.1}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${U*.3}" fill="#fff">${esc(lab)}</text><text x="${cx}" y="${cy+U*.18}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${U*.22}" fill="#fff">${esc(String(c.v).slice(0,5))}</text>`;
    else o+=tx(lab,lab.length>2?U*.28:U*.42)}
  }
+ // play overlays: weapon-drop labels, dropped weapons, items, tap targets
+ for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.cells[x+','+y];if(!c||!c.o)continue;const X=U+x*U,Y=U+y*U;
+  if(c.pw){o+=`<rect x="${X+1}" y="${Y+1}" width="${U-2}" height="${U-2}" rx="3" fill="#f4f3ee" fill-opacity=".95"/><image href="maps/icon-weapon.png" x="${X+U*.12}" y="${Y+U*.2}" width="${U*.76}" height="${U*.43}"/>`;
+   const nm=String(c.pw),sp=nm.length>11?nm.lastIndexOf(' ',Math.ceil(nm.length/2)+2):-1,l1=sp>0?nm.slice(0,sp):nm,l2=sp>0?nm.slice(sp+1):'';
+   o+=`<text x="${X+U/2}" y="${Y+U*(l2?.72:.8)}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${U*.15}" fill="#111">${esc(l1)}</text>${l2?`<text x="${X+U/2}" y="${Y+U*.88}" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="700" font-size="${U*.15}" fill="#111">${esc(l2)}</text>`:''}`}
+  if(c.pi){const sz=c.pw?U*.4:U*.62,ix=c.pw?X+U-sz-1:X+(U-sz)/2,iy=c.pw?Y+U-sz-1:Y+(U-sz)/2;o+=`<image href="maps/icon-item.png" x="${ix}" y="${iy}" width="${sz}" height="${sz}"/>`;
+   if(c.pi>1)o+=`<circle cx="${ix+sz}" cy="${iy+4}" r="${U*.12}" fill="#c0392b"/><text x="${ix+sz}" y="${iy+5}" text-anchor="middle" dominant-baseline="central" font-size="${U*.15}" font-weight="800" fill="#fff">${c.pi}</text>`}
+  if(c.wl)o+=`<rect x="${X+2}" y="${Y+2}" width="${U*.42}" height="${U*.22}" rx="3" fill="#111" fill-opacity=".8"/><text x="${X+2+U*.21}" y="${Y+2+U*.11}" text-anchor="middle" dominant-baseline="central" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="${U*.17}" fill="#fff">${esc(c.wl)}</text>`;
+  o+=`<rect data-po="${c.o}" x="${X}" y="${Y}" width="${U}" height="${U}" fill="transparent" style="cursor:pointer"/>`}
  // edges: respawn markers
  const sides={top:[g.w,(i)=>[U+i*U+U/2,U*.5,180]],bottom:[g.w,(i)=>[U+i*U+U/2,U*(g.h+1.5),0]],left:[g.h,(i)=>[U*.5,U+i*U+U/2,90]],right:[g.h,(i)=>[U*(g.w+1.5),U+i*U+U/2,270]]};
  for(const sd in sides){const [n,f]=sides[sd];for(let i=0;i<n;i++){const k=sd+':'+i,c=g.edges[k],[x,y,r]=f(i);
@@ -432,7 +441,7 @@ function poolDlg(){const dlg=$('#dlg');const list=()=>`<div class="pad"><h3 styl
 
 function itemSpot(s,setup){const w=(s.board||'8x8')==='16x8'?16:8,g2=s.grid&&!s.useImg?s.grid:null;let c,r,n=0;
  do{c=1+Math.floor(Math.random()*w);r=d8();n++}while(setup&&g2&&n<200&&['red','blue'].includes((g2.cells[(c-1)+','+(r-1)]||{}).f));
- return `col ${c}, row ${r}${w===16?(c<=8?' (left mat)':' (right mat)'):''}`}
+ S.lastSpot=[c-1,r-1];return `col ${c}, row ${r}${w===16?(c<=8?' (left mat)':' (right mat)'):''}`}
 function endPhase(s,g){const dlg=$('#dlg');const win=g.target&&['red','blue'].filter(k=>g.score[k]>=g.target);
  dlg.innerHTML=`<div class="pad"><h3 style="font-size:26px">End Phase, round ${g.round}</h3>
  <ol style="padding-left:20px"><li>Check the victory conditions. ${s.score?`${esc(g.names.red)} ${g.score.red}, ${esc(g.names.blue)} ${g.score.blue}${g.target?' (target '+g.target+')':''}.`:''} ${win&&win.length?'<b>'+win.map(k=>esc(g.names[k])).join(' and ')+' reached the target.</b>':''}${s.rounds&&g.round>=s.rounds?' <b>This was the last round.</b>':''}</li>
@@ -476,7 +485,7 @@ function renderPlay(){
  </div>
  <div class="play">${team('red')}${team('blue')}
 ${achPanel(s,g)}
- <div class="panel pad" style="grid-column:1/3;grid-row:${ACH?3:2}">${mapFigure(s,true,true)}
+ <div class="panel pad" style="grid-column:1/3;grid-row:${ACH?3:2}">${playMap(s,g)}
   <div class="md">${(s.sections||[]).filter(x=>/victory|rules/i.test(x.h)).map(x=>'<h3>'+esc(x.h)+'</h3>'+md(x.md)).join('')}</div></div>
  <aside style="grid-row:1/${ACH?4:3}" class="side3 panel pad">
   <h3 style="font-size:22px">Start of round ${g.round}</h3><div class="notes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>
@@ -504,6 +513,9 @@ ${achPanel(s,g)}
  document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const [k,n]=b.dataset.sc.split(':');g.score[k]=Math.max(0,g.score[k]+ +n);logG(`${g.names[k]} ${n>0?'+':''}${n} → ${g.score[k]}`);renderPlay()});
  document.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{const [i,k,n]=b.dataset.cn.split(':'),c=s.counters[i];let v=g.counters[i][k]+ +n;v=Math.max(0,c.max?Math.min(c.max,v):v);g.counters[i][k]=v;logG(`${c.label}${k!=='v'?' ('+g.names[k]+')':''}: ${v}`);renderPlay()});
  const ao=$('#achOpen');if(ao)ao.onclick=()=>achPage(s,g);
+ document.querySelectorAll('[data-pmode]').forEach(b=>b.onclick=()=>{S.pmode=b.dataset.pmode;renderPlay()});
+ document.querySelectorAll('[data-po]').forEach(r=>r.onclick=()=>playTap(s,g,r.dataset.po));
+ const pu=$('#pkUndo');if(pu)pu.onclick=()=>undoPick(g);
  $('#rNext').onclick=()=>endPhase(s,g);
  $('#first').onchange=e=>{g.first=e.target.value||null;if(g.first)logG(g.names[g.first]+' takes the first Turn');renderPlay()};
  document.querySelectorAll('[data-wd]').forEach(c=>c.onchange=()=>{g.wd[c.dataset.wd]=c.checked;if(!c.checked&&g.wdw)delete g.wdw[c.dataset.wd];saveGame();renderPlay()});
@@ -517,11 +529,32 @@ ${achPanel(s,g)}
   S.rollLast.W=`${tries.join(', ')} → marker ${m}: ${w?w:'the weapon pool is empty'}${full&&w?' (all full: it replaces '+(old||'the weapon there')+')':''}`;if(w)g.wd[m]=true;logG('Weapon Drop '+S.rollLast.W);saveGame();renderPlay()};
  const wp=$('#wpool');if(wp)wp.onchange=e=>{g.pool=e.target.value;g.deck=null;saveGame();toast('Weapon pool: '+poolById(g.pool).name);renderPlay()};
  const wpm=$('#wpm');if(wpm)wpm.onclick=poolDlg;
- const di=$('#dI');if(di)di.onclick=()=>{S.rollLast.I=itemSpot(s,g.round===1);logG('Item at '+S.rollLast.I);renderPlay()};
- const di8=$('#dI8');if(di8)di8.onclick=()=>{const a=[];for(let i=0;i<8;i++)a.push(itemSpot(s,true));S.rollLast.I=a.join(' · ');logG('8 set-up Items: '+S.rollLast.I);renderPlay()};
+ const addItem=()=>{if(s.grid&&!s.useImg&&S.lastSpot){g.items=g.items||{};const k=S.lastSpot.join(',');g.items[k]=(g.items[k]||0)+1}};
+ const di=$('#dI');if(di)di.onclick=()=>{S.rollLast.I=itemSpot(s,g.round===1);addItem();logG('Item at '+S.rollLast.I);saveGame();renderPlay()};
+ const di8=$('#dI8');if(di8)di8.onclick=()=>{const a=[];for(let i=0;i<8;i++){a.push(itemSpot(s,true));addItem()}saveGame();S.rollLast.I=a.join(' · ');logG('8 set-up Items: '+S.rollLast.I);renderPlay()};
  $('#dS').onclick=()=>{S.rollLast.S=d8();logG('Scatter: '+S.rollLast.S);renderPlay()};
  $('#dD').onclick=()=>{S.rollLast.D=String(d8());logG('D8: '+S.rollLast.D);renderPlay()};
 }
+function wdCells(s){if(!s.grid||s.btb)return {};const l=Object.keys(s.grid.cells).filter(k=>s.grid.cells[k].t==='W').map(k=>k.split(',').map(Number)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]).slice(0,4);const o={};l.forEach((p,i)=>o[WD[i]]=p.join(','));return o}
+function playMap(s,g){if(!(s.grid&&!s.useImg))return mapFigure(s,true,true);g.items=g.items||{};g.wdw=g.wdw||{};
+ const gr=JSON.parse(JSON.stringify(s.grid));for(let y=0;y<gr.h;y++)for(let x=0;x<gr.w;x++){const k=x+','+y;(gr.cells[k]=gr.cells[k]||{}).o=k;if(g.items[k])gr.cells[k].pi=g.items[k]}
+ const wc=wdCells(s);for(const m in wc){const c=gr.cells[wc[m]];c.wl=m;if(g.wd[m]&&g.wdw[m])c.pw=g.wdw[m]}
+ S.pmode=S.pmode||'pick';const mb=(k,l)=>`<button class="btn sm" data-pmode="${k}" aria-pressed="${S.pmode===k}" style="${S.pmode===k?'background:var(--acc,#c8d64a);color:#111':''}">${l}</button>`;
+ return `<div class="row noprint small" style="gap:6px;margin-bottom:6px"><span class="mute">Tap the map to:</span>${mb('pick','Pick up')}${mb('item','Place item')}${s.btb?'':mb('weapon','Place weapon')}${g.lastPick?`<button class="btn sm" id="pkUndo">Undo: ${esc(g.lastPick.label)}</button>`:''}</div>`+mapFigure({...s,grid:gr},true,true)}
+function playTap(s,g,o){const wc=wdCells(s),m=Object.keys(wc).find(k=>wc[k]===o);g.items=g.items||{};g.wdw=g.wdw||{};
+ if(S.pmode==='pick'){if(m&&g.wd[m]&&g.wdw[m]){const w=g.wdw[m];g.wd[m]=false;delete g.wdw[m];g.lastPick={k:'w',m,w,label:'picked up '+w};logG(`${w} picked up from Weapon Drop ${m}`)}
+  else if(g.items[o]){g.items[o]--;if(!g.items[o])delete g.items[o];g.lastPick={k:'i',o,label:'picked up item'};logG('Item picked up at '+o.split(',').map(n=>+n+1).join(', '))}
+  else{toast('Nothing to pick up there');return}}
+ else if(S.pmode==='item'){g.items[o]=(g.items[o]||0)+1;g.lastPick={k:'ia',o,label:'placed item'};logG('Item placed at col '+o.split(',').map(n=>+n+1).join(', row '))}
+ else if(S.pmode==='weapon'){if(!m){toast('Tap one of the Weapon Drop cubes (1-2, 3-4, 5-6, 7-8)');return}
+  const dlg=$('#dlg'),p=poolById(g.pool||'all1');dlg.innerHTML=`<div class="pad"><h3 style="font-size:24px">Weapon at Weapon Drop ${m}</h3><div class="row" style="margin:8px 0"><button class="btn pri" data-pw2="">Random from ${esc(p.name)}</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px">${WPN.map(w=>`<button class="btn sm" data-pw2="${esc(w)}">${esc(w)}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn" id="pw2X">Cancel</button></div></div>`;
+  dlg.showModal();$('#pw2X').onclick=()=>dlg.close();
+  dlg.querySelectorAll('[data-pw2]').forEach(b=>b.onclick=()=>{let w=b.dataset.pw2;if(!w){w=drawWeapon(g);if(!w){toast('The weapon pool is empty');return}}else if(!p.inf&&g.deck&&g.deck[w])g.deck[w]--;
+   g.wd[m]=true;g.wdw[m]=w;g.lastPick={k:'wa',m,label:'placed '+w};logG(`${w} placed at Weapon Drop ${m}`);dlg.close();saveGame();renderPlay()});return}
+ saveGame();renderPlay()}
+function undoPick(g){const l=g.lastPick;if(!l)return;g.items=g.items||{};g.wdw=g.wdw||{};
+ if(l.k==='w'){g.wd[l.m]=true;g.wdw[l.m]=l.w}else if(l.k==='i'){g.items[l.o]=(g.items[l.o]||0)+1}else if(l.k==='ia'){g.items[l.o]--;if(!g.items[l.o])delete g.items[l.o]}else if(l.k==='wa'){g.wd[l.m]=false;delete g.wdw[l.m]}
+ logG('Undone: '+l.label);delete g.lastPick;saveGame();renderPlay()}
 function achPanel(s,g){if(!ACH)return '';g.ach=g.ach||{red:{},blue:{}};
  const tot=k=>ACH.list.filter(a=>g.ach[k][a.name]).reduce((t,a)=>t+a.vp,0),cnt=k=>Object.keys(g.ach[k]).length;
  return `<div class="panel pad row" style="grid-column:1/3;grid-row:2;justify-content:space-between"><div><b style="font-family:'Saira Condensed';font-size:20px">Achievements</b> <span class="small"><span style="color:var(--red);font-weight:700">${esc(g.names.red)} ${cnt('red')} (${tot('red')} VP)</span> · <span style="color:var(--blue);font-weight:700">${esc(g.names.blue)} ${cnt('blue')} (${tot('blue')} VP)</span></span></div><button class="btn pri" id="achOpen">Open Achievements</button></div>`}
