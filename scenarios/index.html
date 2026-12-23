@@ -123,6 +123,13 @@ dialog::backdrop{background:#0008}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 @media print{.hdr,.list,.noprint{display:none!important}.browse,.dgrid{display:block}body{background:#fff;color:#000}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#achv{position:fixed;inset:0;z-index:50;background:var(--bg,#14180f);overflow:auto}
+#achv .pvbar{position:sticky;top:0;background:#26301f;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:2}
+#achv .apage{max-width:860px;margin:12px auto;padding:0 12px 30px}
+#achv .atab{width:100%;border-collapse:collapse}#achv .atab th,#achv .atab td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+#achv .atab .c{text-align:center;width:90px}
+#achv .achk{display:inline-flex;align-items:center;justify-content:center;width:56px;height:48px;border-radius:8px;border:2px solid var(--line);cursor:pointer}
+#achv .achk input{width:26px;height:26px;cursor:pointer}#achv .achk.red:has(input:checked){background:#c0392b55;border-color:#c0392b}#achv .achk.blue:has(input:checked){background:#2471b855;border-color:#2471b8}
 #pv{position:fixed;inset:0;z-index:50;background:#e9ebe4;overflow:auto;color:#111}
 #pv .pvbar{position:sticky;top:0;background:#26301f;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
 #pv .pvbar .btn{background:#3a4630;color:#fff;border-color:#5a6a4a}
@@ -469,9 +476,9 @@ function renderPlay(){
  </div>
  <div class="play">${team('red')}${team('blue')}
 ${achPanel(s,g)}
- <div class="panel pad" style="grid-column:1/3;grid-row:${ACH&&usesAch(s)&&sc?3:2}">${mapFigure(s,true,true)}
+ <div class="panel pad" style="grid-column:1/3;grid-row:${ACH?3:2}">${mapFigure(s,true,true)}
   <div class="md">${(s.sections||[]).filter(x=>/victory|rules/i.test(x.h)).map(x=>'<h3>'+esc(x.h)+'</h3>'+md(x.md)).join('')}</div></div>
- <aside style="grid-row:1/${ACH&&usesAch(s)&&sc?4:3}" class="side3 panel pad">
+ <aside style="grid-row:1/${ACH?4:3}" class="side3 panel pad">
   <h3 style="font-size:22px">Start of round ${g.round}</h3><div class="notes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>
   ${s.btb&&!s.elim&&g.respawn==='none'?'<div class="small mute">Kills score double with no respawns.</div>':''}
   ${shared?'<div style="margin-top:10px">'+shared+'</div>':''}
@@ -496,7 +503,7 @@ ${achPanel(s,g)}
  ['red','blue'].forEach(k=>{$('#nm-'+k).onchange=e=>{g.names[k]=e.target.value||k;saveGame()}});
  document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const [k,n]=b.dataset.sc.split(':');g.score[k]=Math.max(0,g.score[k]+ +n);logG(`${g.names[k]} ${n>0?'+':''}${n} → ${g.score[k]}`);renderPlay()});
  document.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{const [i,k,n]=b.dataset.cn.split(':'),c=s.counters[i];let v=g.counters[i][k]+ +n;v=Math.max(0,c.max?Math.min(c.max,v):v);g.counters[i][k]=v;logG(`${c.label}${k!=='v'?' ('+g.names[k]+')':''}: ${v}`);renderPlay()});
- document.querySelectorAll('[data-ach]').forEach(c=>c.onchange=()=>{const k=c.dataset.ach,n=c.dataset.an,a=ACH.list.find(x=>x.name===n);if(c.checked){g.ach[k][n]=1;g.score[k]+=a.vp}else{delete g.ach[k][n];g.score[k]=Math.max(0,g.score[k]-a.vp)}logG(`${g.names[k]} ${c.checked?'scored':'removed'} ${n} (${a.vp} VP) → ${g.score[k]}`);renderPlay();const d=document.querySelector('details.panel');if(d)d.open=true});
+ const ao=$('#achOpen');if(ao)ao.onclick=()=>achPage(s,g);
  $('#rNext').onclick=()=>endPhase(s,g);
  $('#first').onchange=e=>{g.first=e.target.value||null;if(g.first)logG(g.names[g.first]+' takes the first Turn');renderPlay()};
  document.querySelectorAll('[data-wd]').forEach(c=>c.onchange=()=>{g.wd[c.dataset.wd]=c.checked;if(!c.checked&&g.wdw)delete g.wdw[c.dataset.wd];saveGame();renderPlay()});
@@ -515,9 +522,19 @@ ${achPanel(s,g)}
  $('#dS').onclick=()=>{S.rollLast.S=d8();logG('Scatter: '+S.rollLast.S);renderPlay()};
  $('#dD').onclick=()=>{S.rollLast.D=String(d8());logG('D8: '+S.rollLast.D);renderPlay()};
 }
-function achPanel(s,g){if(!ACH||!usesAch(s)||!s.score)return '';g.ach=g.ach||{red:{},blue:{}};
- const col=k=>`<div><div style="font-weight:700;color:${k==='red'?'var(--red)':'var(--blue)'}">${esc(g.names[k])} <span class="mute small">${ACH.list.filter(a=>g.ach[k][a.name]).reduce((t,a)=>t+a.vp,0)} VP</span></div>${ACH.list.map(a=>`<label class="row small" style="flex-wrap:nowrap;align-items:flex-start;margin:4px 0" title="${esc(a.desc)}"><input type="checkbox" data-ach="${k}" data-an="${esc(a.name)}" ${g.ach[k][a.name]?'checked':''} style="margin-top:4px"><span><b>${esc(a.name)}</b> <span class="mute">(${a.vp}) ${esc(a.desc)}</span></span></label>`).join('')}</div>`;
- return `<details class="panel pad" style="grid-column:1/3;grid-row:2" ${Object.keys(g.ach.red).length+Object.keys(g.ach.blue).length?'open':''}><summary>Achievements (once each per game, ticking adds the VPs)</summary><div class="bld" style="gap:14px;margin-top:6px">${col('red')}${col('blue')}</div></details>`}
+function achPanel(s,g){if(!ACH)return '';g.ach=g.ach||{red:{},blue:{}};
+ const tot=k=>ACH.list.filter(a=>g.ach[k][a.name]).reduce((t,a)=>t+a.vp,0),cnt=k=>Object.keys(g.ach[k]).length;
+ return `<div class="panel pad row" style="grid-column:1/3;grid-row:2;justify-content:space-between"><div><b style="font-family:'Saira Condensed';font-size:20px">Achievements</b> <span class="small"><span style="color:var(--red);font-weight:700">${esc(g.names.red)} ${cnt('red')} (${tot('red')} VP)</span> · <span style="color:var(--blue);font-weight:700">${esc(g.names.blue)} ${cnt('blue')} (${tot('blue')} VP)</span></span></div><button class="btn pri" id="achOpen">Open Achievements</button></div>`}
+function achPage(s,g){let pv=$('#achv');if(!pv){pv=document.createElement('div');pv.id='achv';document.body.appendChild(pv)}
+ const tot=k=>ACH.list.filter(a=>g.ach[k][a.name]).reduce((t,a)=>t+a.vp,0);
+ const draw=()=>{pv.innerHTML=`<div class="pvbar"><b style="font-family:'Saira Condensed';font-size:22px;margin-right:auto">Achievements</b><span class="small"><b style="color:#ff8a7a">${esc(g.names.red)}: ${tot('red')} VP</b> · <b style="color:#8ec5ff">${esc(g.names.blue)}: ${tot('blue')} VP</b></span><button class="btn pri" id="achX">Done</button></div>
+  <div class="apage"><p class="small mute">Each Achievement can be scored once per game by each team. Ticking one adds its VP to that team's score, and unticking takes them off again.${usesAch(s)?'':' This scenario\'s rules don\'t mention Achievements, so only tick them if you\'ve agreed to play with them.'}${s.btb?' Big Team Battles: each Achievement is worth 1 VP unless otherwise stated; the app uses the values shown.':''}</p>
+  <table class="atab"><thead><tr><th>Achievement</th><th class="c" style="color:var(--red)">${esc(g.names.red)}</th><th class="c" style="color:var(--blue)">${esc(g.names.blue)}</th></tr></thead><tbody>
+  ${ACH.list.map(a=>`<tr><td><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:flex-start">${ACH.icons&&ACH.icons[a.tier]?`<img src="${esc(ACH.icons[a.tier])}" alt="${esc(a.tier)}" style="width:30px;height:30px;flex:none">`:''}<div><b>${esc(a.name)}</b> <span class="small mute">${esc(a.tier)} · ${a.vp} VP</span><div class="small">${esc(a.desc)}</div></div></div></td>
+   ${['red','blue'].map(k=>`<td class="c"><label class="achk ${k}"><input type="checkbox" data-ach="${k}" data-an="${esc(a.name)}" ${g.ach[k][a.name]?'checked':''} aria-label="${esc(g.names[k])}: ${esc(a.name)}"></label></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('#achX').onclick=()=>{pv.remove();document.body.classList.remove('achon');renderPlay()};
+  pv.querySelectorAll('[data-ach]').forEach(c=>c.onchange=()=>{const k=c.dataset.ach,n=c.dataset.an,a=ACH.list.find(x=>x.name===n);if(c.checked){g.ach[k][n]=1;g.score[k]+=a.vp}else{delete g.ach[k][n];g.score[k]=Math.max(0,g.score[k]-a.vp)}logG(`${g.names[k]} ${c.checked?'scored':'removed'} ${n} (${a.vp} VP) → ${g.score[k]}`);saveGame();const y=pv.scrollTop;draw();pv.scrollTop=y})};
+ document.body.classList.add('achon');draw();pv.scrollTop=0}
 function bindPlayTop(){$('#pNew').onclick=()=>{const id=$('#pSel').value;const go2=()=>{newGame(id);renderPlay()};if(S.game&&S.game.log.length>2)confirmDlg('Start a new game? The current score and log will be cleared.',go2);else go2()};
  const v=$('#pView');if(v)v.onclick=()=>{S.sel=S.game.sid;go('browse')}}
 
