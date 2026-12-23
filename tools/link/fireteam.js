@@ -18,12 +18,30 @@ function fplToggle(){const l=fplGet();if(l.on){l.on=false;fplSet(l);fplDress();r
  $('#rpIn').innerHTML=`<h3>Which round is it?</h3><div class="sub">The fireteam is on turn ${turn} and the scenario is on round ${g.round}. Pick the one to use for both. Trackers and scores stay as they are.</div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px"><button data-rpclose>Cancel</button><button class="pri" data-fplr="${g.round}">Round ${g.round}</button><button class="pri" data-fplr="${turn}">Round ${turn}</button></div>`;$('#rp').hidden=false}
 function fplDress(){const on=fplGet().on,b=$('#fplLink');b.setAttribute('aria-pressed',on);b.textContent=on?'Scenario: linked':'Link scenario';
  $('#fplGo').classList.toggle('on',on);}
+// ---- the linked scenario's objectives come first, highlighted, in Pick up / drop and Quick swap ----
+// Only objectives a model carries (or the VIP marker): King of the Hill's planted flags have no card, so it isn't here
+const FPL_OBJ={'oddball':['oddball'],'oddball-reloaded':['oddball-reloaded'],'capture-the-flag':['flag'],'capture-the-flag-op':['flag-op'],'stockpile':['power-seed'],'big-team-invasion-elimination':['power-seed'],'assault':['bomb'],'assault-elimination':['bomb'],'vip':['vip']};
+function fplObjs(){if(!fplGet().on)return[];const g=store.get(FPL_SGAME,null);if(!g)return[];if(FPL_OBJ[g.sid])return FPL_OBJ[g.sid];
+ // custom scenarios: go by what their own text talks about
+ const c=store.get('hfp-scenarios-custom-v1',[]).find(x=>x.id===g.sid);if(!c)return[];
+ const t=[c.name,c.intro,...(c.sections||[]).map(x=>x.md)].join('\n'),o=[];
+ if(/oddball/i.test(t))o.push(/reloaded/i.test(t)||c.basedOn==='oddball-reloaded'?'oddball-reloaded':'oddball');
+ if(/capture the flag|(enemy|opponent)\S*( colou?r)? flag|carr\w+ (the|a|their) flag/i.test(t))o.push(/capture the flag\W+op\b/i.test(t)||c.basedOn==='capture-the-flag-op'?'flag-op':'flag');
+ if(/power seed/i.test(t))o.push('power-seed');if(/\bbomb\b/i.test(t))o.push('bomb');if(/\bvip\b/i.test(t))o.push('vip');return o}
+function fplMarkObjs(root){const ids=fplObjs();if(!ids.length)return;
+ const mark=r=>{r.classList.add('fpobj');r.querySelector('span').insertAdjacentHTML('beforeend','<small class="fpin">In this scenario</small>')};
+ const rows=[...root.querySelectorAll('[data-take^="o|"],[data-qso],[data-qsw]')].filter(b=>!b.dataset.qsw||qsS&&qsS.k==='obj').map(b=>[(b.dataset.take||'').slice(2)||b.dataset.qso||b.dataset.qsw,b.closest('.pkr')]).filter(x=>ids.includes(x[0]));
+ rows.reverse().forEach(([,r])=>{r.parentNode.prepend(r);mark(r)});
+ const v=root.querySelector('[data-vip]');if(v&&ids.includes('vip'))mark(v.closest('.pkr'));
+ const tab=root.querySelector('[data-pktab="o"]');if(tab&&ids.some(i=>i!=='vip'))tab.classList.add('fptab')}
 {const st=document.createElement('style');st.textContent=`.tvt #fplGo{vertical-align:middle;margin:0 12px 0 0;min-height:40px;padding:2px 12px;border:1px solid #5a6650;border-radius:6px;background:#1c2219;color:#e9ece4;font:700 16px "Saira Condensed",Saira,sans-serif;cursor:pointer;white-space:nowrap}
 .tvt #fplGo.on{border-color:#3ec7f2;color:#3ec7f2}
+.pkr.fpobj{background:#3ec7f21f;border:1px solid #3ec7f2;border-radius:6px;padding:6px 8px;margin-bottom:6px}.pkr .fpin{color:#3ec7f2;font-weight:700}.tabs2 .fptab:not([aria-pressed=true]){border-color:#3ec7f2;color:#3ec7f2}
 @media(max-width:600px){.tvt .turn,.tvt .nxt,.tvt #fplGo{margin-right:6px}.tvt .turn{font-size:20px;padding:3px 8px}.tvt .turn.rsT{font-size:17px;padding:5px 8px}.tvt .nxt{padding-left:10px;padding-right:10px}.tvt #fplGo{min-width:44px;padding:2px 8px}.tvt #fplGo span{display:none}}`;document.head.appendChild(st);
  $('#tvTurn2').insertAdjacentHTML('afterend',`<button type="button" class="fpgo" id="fplGo" aria-label="Switch to the scenario" title="Switch to the scenario's Play tab">${FPL_ICON}<span> Scenario</span></button>`);
  $('#tvTeam').insertAdjacentHTML('beforebegin','<button type="button" id="fplLink" title="Optional: keep the round and new games in step with the scenario\'s Play tab"></button>');
  const r0=renderTV;renderTV=function(){r0();fplDress()};
+ const p0=renderPK,q0=qsRender;renderPK=function(){p0();if(!$('#pk').hidden)fplMarkObjs($('#pkIn'))};qsRender=function(){q0();if(qsS)fplMarkObjs($('#rpIn'))};
  $('#tv').addEventListener('click',e=>{if(e.target.closest('.fpgo'))return fplSwitch('scenarios','fireteam');if(e.target.closest('#fplLink'))return fplToggle();
   const p=e.target.closest('[data-fplr]');if(p){$('#rp').hidden=true;return fplOn(+p.dataset.fplr)}
   const l=fplGet();if(!l.on)return;
