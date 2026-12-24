@@ -398,16 +398,16 @@ const isHuman=w=>w==='Missile Pod'||/[A-Z]+-?\d/.test(w);const WPN=WPN_DROP.slic
 const HEAVY=['M247 Machine Gun','Missile Pod','Plasma Cannon','Scrap Cannon'],noH=l=>l.filter(w=>!HEAVY.includes(w));
 const allOf=(list,n)=>Object.fromEntries(list.map(w=>[w,n]));
 const POOLS_STD=[
- {id:'all1',name:'All weapons, one of each (with heavy weapons)',items:allOf(WPN,1)},
- {id:'all1nh',name:'All weapons, one of each (no heavy weapons)',items:allOf(noH(WPN),1)},
- {id:'all2',name:'All weapons, two of each (with heavy weapons)',items:allOf(WPN,2)},
- {id:'all2nh',name:'All weapons, two of each (no heavy weapons)',items:allOf(noH(WPN),2)},
- {id:'allinf',name:'All weapons, unlimited (with heavy weapons)',items:allOf(WPN,1),inf:true},
- {id:'allinfnh',name:'All weapons, unlimited (no heavy weapons)',items:allOf(noH(WPN),1),inf:true},
- {id:'alien',name:'Alien weapons only, unlimited (with heavy weapons)',items:allOf(WPN_DA,1),inf:true},
- {id:'aliennh',name:'Alien weapons only, unlimited (no heavy weapons)',items:allOf(noH(WPN_DA),1),inf:true},
- {id:'human',name:'Human weapons only, unlimited (with heavy weapons)',items:allOf(WPN_DH,1),inf:true},
- {id:'humannh',name:'Human weapons only, unlimited (no heavy weapons)',items:allOf(noH(WPN_DH),1),inf:true},
+ {id:'all1',name:'All weapons, one of each (with support weapons)',items:allOf(WPN,1)},
+ {id:'all1nh',name:'All weapons, one of each (no support weapons)',items:allOf(noH(WPN),1)},
+ {id:'all2',name:'All weapons, two of each (with support weapons)',items:allOf(WPN,2)},
+ {id:'all2nh',name:'All weapons, two of each (no support weapons)',items:allOf(noH(WPN),2)},
+ {id:'allinf',name:'All weapons, unlimited (with support weapons)',items:allOf(WPN,1),inf:true},
+ {id:'allinfnh',name:'All weapons, unlimited (no support weapons)',items:allOf(noH(WPN),1),inf:true},
+ {id:'alien',name:'Alien weapons only, unlimited (with support weapons)',items:allOf(WPN_DA,1),inf:true},
+ {id:'aliennh',name:'Alien weapons only, unlimited (no support weapons)',items:allOf(noH(WPN_DA),1),inf:true},
+ {id:'human',name:'Human weapons only, unlimited (with support weapons)',items:allOf(WPN_DH,1),inf:true},
+ {id:'humannh',name:'Human weapons only, unlimited (no support weapons)',items:allOf(noH(WPN_DH),1),inf:true},
  {id:'melee',name:'Melee weapons only (unlimited)',items:allOf(['Energy Sword','Gravity Hammer'],1),inf:true},
  {id:'griff',name:'Griffball (Gravity Hammers only)',items:{'Gravity Hammer':1},inf:true},
  {id:'swords',name:'Swords only (Energy Swords only)',items:{'Energy Sword':1},inf:true}];
