@@ -395,13 +395,19 @@ function bindDetail(s,root){if(!s)return;const R=$(root);bindRot(R);
 const WD=['1-2','3-4','5-6','7-8'];
 const WPN_H="BR55 Battle Rifle|BR75 Battle Rifle|CQS48 Bulldog|H-165 Target Locator|M319 Grenade Launcher|M392 DMR|M41 SPNKr|M45 Shotgun|M6 Spartan Laser|M6C/SOCOM|M6G Magnum|M7057 Flamethrower|M7S SMG|M90 Shotgun|MA40 Assault Rifle|MA5K 'Avenger' Carbine|MLRS-2 Hydra|S7 Sniper Rifle|VK78 Commando".split('|'),WPN_A="Beam Rifle|Brute Shot|Cindershot|Concussion Rifle|Covenant Carbine|Disruptor|Energy Sword|Focus Rifle|Fuel Rod Gun|Gravity Hammer|Heatwave|Mangler|Mauler|Needle Rifle|Needler|Plasma Caster|Plasma Launcher|Plasma Pistol|Plasma Repeater|Plasma Rifle|Pulse Carbine|Ravager|Sentinel Beam|Shock Rifle|Skewer|Spike Rifle|Stalker Rifle|Storm Rifle".split('|'),WPN_DROP="Covenant Carbine|M41 SPNKr|Shock Rifle|Heatwave|Fuel Rod Gun|MLRS-2 Hydra|Stalker Rifle|Plasma Repeater|M7057 Flamethrower|M6 Spartan Laser|Needle Rifle|M6G Magnum|Brute Shot|Skewer|Mauler|BR75 Battle Rifle|Energy Sword|Focus Rifle|S7 Sniper Rifle|Gravity Hammer|M247 Machine Gun|Missile Pod|Plasma Cannon|Scrap Cannon".split('|');
 const isHuman=w=>w==='Missile Pod'||/[A-Z]+-?\d/.test(w);const WPN=WPN_DROP.slice().sort(),WPN_DH=WPN.filter(isHuman),WPN_DA=WPN.filter(w=>!isHuman(w));
+const HEAVY=['M247 Machine Gun','Missile Pod','Plasma Cannon','Scrap Cannon'],noH=l=>l.filter(w=>!HEAVY.includes(w));
 const allOf=(list,n)=>Object.fromEntries(list.map(w=>[w,n]));
 const POOLS_STD=[
- {id:'all1',name:'All weapons, one of each',items:allOf(WPN,1)},
- {id:'all2',name:'All weapons, two of each',items:allOf(WPN,2)},
- {id:'allinf',name:'All weapons, unlimited',items:allOf(WPN,1),inf:true},
- {id:'alien',name:'Alien weapons only (unlimited)',items:allOf(WPN_DA,1),inf:true},
- {id:'human',name:'Human weapons only (unlimited)',items:allOf(WPN_DH,1),inf:true},
+ {id:'all1',name:'All weapons, one of each (with heavy weapons)',items:allOf(WPN,1)},
+ {id:'all1nh',name:'All weapons, one of each (no heavy weapons)',items:allOf(noH(WPN),1)},
+ {id:'all2',name:'All weapons, two of each (with heavy weapons)',items:allOf(WPN,2)},
+ {id:'all2nh',name:'All weapons, two of each (no heavy weapons)',items:allOf(noH(WPN),2)},
+ {id:'allinf',name:'All weapons, unlimited (with heavy weapons)',items:allOf(WPN,1),inf:true},
+ {id:'allinfnh',name:'All weapons, unlimited (no heavy weapons)',items:allOf(noH(WPN),1),inf:true},
+ {id:'alien',name:'Alien weapons only, unlimited (with heavy weapons)',items:allOf(WPN_DA,1),inf:true},
+ {id:'aliennh',name:'Alien weapons only, unlimited (no heavy weapons)',items:allOf(noH(WPN_DA),1),inf:true},
+ {id:'human',name:'Human weapons only, unlimited (with heavy weapons)',items:allOf(WPN_DH,1),inf:true},
+ {id:'humannh',name:'Human weapons only, unlimited (no heavy weapons)',items:allOf(noH(WPN_DH),1),inf:true},
  {id:'melee',name:'Melee weapons only (unlimited)',items:allOf(['Energy Sword','Gravity Hammer'],1),inf:true},
  {id:'griff',name:'Griffball (Gravity Hammers only)',items:{'Gravity Hammer':1},inf:true},
  {id:'swords',name:'Swords only (Energy Swords only)',items:{'Energy Sword':1},inf:true}];
