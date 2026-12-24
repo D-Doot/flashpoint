@@ -1156,5 +1156,34 @@
    "label": "Victory Points",
    "target": 50
   }
+ },
+ {
+  "id": "last-man-standing-elimination",
+  "name": "Last Man Standing <<Elimination>>",
+  "source": "Josh screenshot 2026-12-24",
+  "tag": null,
+  "flavour": "You are hard out of luck trooper, EVAC ain’t coming! Hold as long as you can…",
+  "intro": "",
+  "sections": [
+   {
+    "h": "Scenario Rules",
+    "md": "Both teams are attempting to kill each other, whilst scouting the terrain for valuable intelligence. Areas in grey on the map represent vital areas of interest.\n\nPlace Man Cannons in the yellow box as below."
+   },
+   {
+    "h": "Victory Conditions",
+    "md": "This game mode lasts up to 6 Rounds, or until one Team scores 100 Victory Points.\n\n- Killing all models in the Enemy Team is worth 50 Victory Points.\n\n- Each model that is not “Downed” or “Pinned” in the grey areas of the map at the end of a Round is worth 2 Victory Points.\n\n- Score VPs as appropriate for each Achievement you accomplish"
+   }
+  ],
+  "map": null,
+  "tokens": [],
+  "set": "Other",
+  "elim": true,
+  "board": "16x8",
+  "rounds": 6,
+  "score": {
+   "label": "Victory Points",
+   "target": 100
+  },
+  "roundNotes": {}
  }
 ]
